@@ -1,0 +1,84 @@
+{
+  "id": "ten_he_ten_skill",
+  "name": "Tên Đầy Đủ Của Chiêu Thức",
+  "shortName": "Tên Ngắn",
+  "element": "kim | moc | thuy | hoa | tho",
+  "skill_type": "projectile_360 | fly_instant | fly_moc | trap",
+  "tags": ["projectile", "homing"],
+
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 36
+    },
+    "main_cast": {
+      "file": "main_cast.webp",
+      "mode": "col16 | bfs16 | grid | apng",
+      "cols": 16,
+      "rows": 1,
+      "frames": 16,
+      "fps": 16,
+      "size": 45
+    },
+    "sub_cast_360": {
+      "file": "",
+      "mode": "col16",
+      "size": 28,
+      "speed": 340,
+      "burstDelaySec": 0.4,
+      "burstIntervalSec": 0.45,
+      "burstCount": 3
+    },
+    "collision": {
+      "file": "collision.png",
+      "mode": "apng | bfs_seq | grid",
+      "fps": 18,
+      "size": 96,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    }
+  },
+
+  "baseStats": {
+    "damage": 100,
+    "cooldownSec": 1.0,
+    "castRange": 999,
+    "projectileSpeed": 560,
+    "projectileCount": 1,
+    "aoeRadius": 0,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+
+  "statusEffects": {
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0,
+    "burnDps": 0,
+    "burnDurationSec": 0,
+    "stunDurationSec": 0,
+    "latchDurationSec": 0,
+    "dotTickMs": 250
+  },
+
+  "trapConfig": {
+    "lookAheadDist": 65,
+    "trapRadius": 28,
+    "groundBurnSec": 3.5,
+    "tickIntervalMs": 500
+  },
+
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.30,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "Mô tả hiệu ứng mở khóa ở mốc 4 chấm (nếu có)",
+      "pip7": "Mô tả hiệu ứng mở khóa ở mốc ★7 (nếu có)"
+    }
+  }
+}

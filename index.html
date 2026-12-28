@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Võ Lâm Bàn Cờ Thủ Trận — Test Mộc & Thủy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #141920 0%, #07090c 70%);
+      color: #e6dfd3;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      background: #0d1117;
+      border: 1px solid #263240;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, #161c24 0%, #0e1319 100%);
+      border-bottom: 1px solid #232e3b;
+      gap: 8px;
+    }
+    .wave-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wave-badge {
+      font-weight: 800;
+      font-size: 15px;
+      color: #f3e6c8;
+      letter-spacing: 0.4px;
+    }
+    .wave-timer {
+      font-size: 12px;
+      color: #8ab4c9;
+      background: #101922;
+      border: 1px solid #233747;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .lives {
+      font-size: 15px;
+      letter-spacing: 2px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-mini {
+      background: #1b2430;
+      color: #cfe0eb;
+      border: 1px solid #2e3e4f;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-mini:hover { background: #263445; border-color: #4a6680; }
+    .btn-mini.active { background: #1c4c5c; color: #7ae2ff; border-color: #3bb0d1; }
+    .btn-mini.danger { background: #3b1824; color: #ff8fa3; border-color: #6b293f; }
+
+    /* Canvas */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 560 / 700;
+      background: #080b0f;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    /* Overlay Loading / Game Over */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 13, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+      text-align: center;
+      padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay h2 { color: #ff6b81; font-size: 24px; }
+    .overlay p { color: #b7c3cf; font-size: 13px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2589a6, #43d6ed);
+      color: #05161c;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Bottom HUD (Random Dice style) */
+    .bottom-hud {
+      background: linear-gradient(180deg, #11161d 0%, #0b0e13 100%);
+      border-top: 1px solid #232e3b;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summon-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sp-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0e1a22;
+      border: 1px solid #26495c;
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 120px;
+    }
+    .sp-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #5ee0ff;
+      background: #143647;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .sp-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .summon-btn {
+      flex: 1;
+      max-width: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #1d5d73, #29a3bd);
+      border: 2px solid #67e4ff;
+      color: #041820;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(77, 225, 255, 0.25);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .summon-btn:hover { filter: brightness(1.08); }
+    .summon-btn:active { transform: scale(0.96); }
+    .summon-cost {
+      background: rgba(4, 24, 32, 0.85);
+      color: #7ae8ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .hint-mini {
+      font-size: 11px;
+      color: #7f8c99;
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    /* 5 Deck Cards */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .deck-card {
+      background: #141a22;
+      border: 1.5px solid #2b3847;
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .deck-card:hover { transform: translateY(-2px); background: #1a232e; }
+    .deck-card.kim { border-color: #9e7b24; }
+    .deck-card.thuy { border-color: #266a85; }
+    .deck-card.moc { border-color: #2b7542; }
+    .deck-card.hoa { border-color: #9c3d1f; }
+    .deck-card.tho { border-color: #856b30; }
+    .deck-card img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+    .card-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #e4ebf2;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .card-type {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #9cb0c2;
+    }
+    .card-lv {
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffe066;
+    }
+    .card-cost {
+      font-size: 10px;
+      font-weight: 700;
+      color: #7ae2ff;
+      background: #0c1720;
+      border: 1px solid #203c4d;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    /* Quick Test Bar */
+    .test-strip {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #8c9aa8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+    <!-- Top HUD -->
+    <div class="top-hud">
+      <div class="wave-box">
+        <span class="wave-badge" id="waveText">Wave 1</span>
+        <span class="wave-timer" id="waveTimerText">18s</span>
+      </div>
+      <div class="lives" id="livesText">❤️❤️❤️</div>
+      <div class="top-actions">
+        <button class="btn-mini" id="speedBtn">x1</button>
+        <button class="btn-mini danger" id="bossBtn">Gọi Boss</button>
+        <button class="btn-mini" id="resetBtn">Chơi lại</button>
+      </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <div class="canvas-wrap">
+      <canvas id="arenaCanvas" width="560" height="700"></canvas>
+
+      <div class="overlay" id="loadingOverlay">
+        <p id="loadingText">Đang nạp tài nguyên Võ Lâm (Mộc & Thủy)...</p>
+      </div>
+
+      <div class="overlay hidden" id="gameOverOverlay">
+        <h2>Thất Thủ!</h2>
+        <p id="gameOverStats">Bạn đã trụ đến Wave 1</p>
+        <button class="btn-primary" id="retryBtn">Tái Chiến</button>
+      </div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="bottom-hud">
+      <div class="summon-bar">
+        <div class="sp-pill">
+          <span class="sp-label">SP</span>
+          <span class="sp-val" id="spText">240</span>
+        </div>
+
+        <button class="summon-btn" id="summonBtn">
+          <span>🎲 Triệu Hồi Phù</span>
+          <span class="summon-cost" id="summonCostText">10</span>
+        </button>
+
+        <div class="hint-mini">
+          Kéo 2 Phù giống nhau<br>để hợp thành cấp ★
+        </div>
+      </div>
+
+      <div class="deck-grid" id="deckGrid"></div>
+    </div>
+  </div>
+
+  <div class="test-strip">
+    <span>Test Full 5 Hệ + Buff/Debuff:</span>
+    <button class="btn-mini" data-force="kim_01">+ Kim 01</button>
+    <button class="btn-mini" data-force="kim_02">+ Kim 02</button>
+    <button class="btn-mini" data-force="kim_buff_01">+ Kim Buff Dice</button>
+    <button class="btn-mini" data-force="kim_buff_02">+ Kim Debuff Quái</button>
+    <button class="btn-mini" data-force="moc_doc_tieu">+ Mộc 01</button>
+    <button class="btn-mini" data-force="moc_skill_03">+ Mộc 03</button>
+    <button class="btn-mini" data-force="moc_skill_04">+ Mộc 04</button>
+    <button class="btn-mini" data-force="moc_skill_05">+ Mộc 05</button>
+    <button class="btn-mini" data-force="moc_skill_06">+ Mộc 06</button>
+    <button class="btn-mini" data-force="moc_skill_07">+ Mộc 07 (Hồi/Quay)</button>
+    <button class="btn-mini" data-force="moc_doc_tran">+ Mộc Trap 01</button>
+    <button class="btn-mini" data-force="moc_trap_02">+ Mộc Trap 02</button>
+    <button class="btn-mini" data-force="moc_trap_04">+ Mộc Trap 04</button>
+    <button class="btn-mini" data-force="moc_fly_1">+ Mộc Fly 01 (2 vòng)</button>
+    <button class="btn-mini" data-force="moc_fly_2">+ Mộc Fly 02</button>
+    <button class="btn-mini" data-force="moc_fly_3">+ Mộc Fly 03</button>
+    <button class="btn-mini" data-force="thuy_bang_cham">+ Thủy 01</button>
+    <button class="btn-mini" data-force="thuy_huyen_bang">+ Thủy 02</button>
+    <button class="btn-mini" data-force="thuy_skill_03">+ Thủy 03 (3 Tia)</button>
+    <button class="btn-mini" data-force="thuy_skill_05">+ Thủy 05 (6 Kiếm)</button>
+    <button class="btn-mini" data-force="thuy_bang_tung">+ Thủy Fly</button>
+    <button class="btn-mini" data-force="hoa_01">+ Hỏa 01</button>
+    <button class="btn-mini" data-force="hoa_02">+ Hỏa 02</button>
+    <button class="btn-mini" data-force="hoa_03">+ Hỏa 03</button>
+    <button class="btn-mini" data-force="hoa_fly_1">+ Hỏa Fly 01</button>
+    <button class="btn-mini" data-force="hoa_fly_2">+ Hỏa Fly 02</button>
+    <button class="btn-mini" data-force="tho_02">+ Thổ 02</button>
+    <button class="btn-mini" data-force="tho_03">+ Thổ 03</button>
+    <button class="btn-mini" data-force="tho_fly_1">+ Thổ Fly 01</button>
+    <button class="btn-mini" data-force="tho_fly_4">+ Thổ Fly 04 (3 Sấm)</button>
+  </div>
+
+  <script type="module">
+    import { TALISMANS, DECK_TALISMANS } from './src/data/talismans.js';
+    import { loadAllAssets } from './src/engine/assetLoader.js';
+    import { JX1DiceGame } from './src/engine/game.js';
+
+    const canvas = document.getElementById('arenaCanvas');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingText = document.getElementById('loadingText');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const gameOverStats = document.getElementById('gameOverStats');
+
+    const waveText = document.getElementById('waveText');
+    const waveTimerText = document.getElementById('waveTimerText');
+    const livesText = document.getElementById('livesText');
+    const spText = document.getElementById('spText');
+    const summonCostText = document.getElementById('summonCostText');
+    const deckGrid = document.getElementById('deckGrid');
+
+    const speedBtn = document.getElementById('speedBtn');
+    const bossBtn = document.getElementById('bossBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const summonBtn = document.getElementById('summonBtn');
+
+    const SKILL_BADGE = {
+      projectile_360: '360°',
+      fly_instant: 'Fly',
+      trap: 'Trap'
+    };
+
+    // Tạo 5 thẻ Deck ở đáy
+    const SKILL_BADGE_EXT = { ...SKILL_BADGE, fly_moc: 'Fly 3s' };
+    const cardEls = {};
+    for (const t of DECK_TALISMANS) {
+      const card = document.createElement('div');
+      card.className = `deck-card ${t.element}`;
+      card.title = t.desc;
+      card.innerHTML = `
+        <img src="${t.icon}" alt="${t.shortName}" />
+        <div class="card-name">${t.shortName}</div>
+        <div class="card-type">${t.elementLabel} · ${SKILL_BADGE_EXT[t.skill_type] || t.skill_type}</div>
+        <div class="card-lv" id="lv-${t.id}">LV.1</div>
+        <div class="card-cost" id="cost-${t.id}">SP 100</div>
+      `;
+      deckGrid.appendChild(card);
+      cardEls[t.id] = card;
+    }
+
+    const assets = await loadAllAssets(TALISMANS, (p) => {
+      loadingText.textContent = `Đang nạp tài nguyên Võ Lâm... ${Math.round(p * 100)}%`;
+    });
+    loadingOverlay.classList.add('hidden');
+
+    let game = null;
+
+    function updateUI(state) {
+      waveText.textContent = `Wave ${state.wave}`;
+      waveTimerText.textContent = `${state.waveTimer}s`;
+      livesText.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+      spText.textContent = state.sp;
+      summonCostText.textContent = state.summonCost;
+
+      for (const t of DECK_TALISMANS) {
+        const lv = state.deckLevels[t.id] || 1;
+        const lvEl = document.getElementById(`lv-${t.id}`);
+        const costEl = document.getElementById(`cost-${t.id}`);
+        if (lv >= 5) {
+          lvEl.textContent = 'MAX';
+          costEl.textContent = 'Tối đa';
+        } else {
+          lvEl.textContent = `LV.${lv}`;
+          costEl.textContent = `SP ${state.upgradeCosts[lv - 1]}`;
+        }
+      }
+
+      if (state.gameOver) {
+        gameOverStats.textContent = `Trụ được đến Wave ${state.wave} · Tiêu diệt ${state.totalKills} mục tiêu`;
+        gameOverOverlay.classList.remove('hidden');
+      } else {
+        gameOverOverlay.classList.add('hidden');
+      }
+    }
+
+    game = new JX1DiceGame(canvas, assets, updateUI);
+
+    for (const t of DECK_TALISMANS) {
+      cardEls[t.id].addEventListener('click', () => game.upgradeTalisman(t.id));
+    }
+
+    summonBtn.addEventListener('click', () => game.summonDice());
+    bossBtn.addEventListener('click', () => game.spawnBossNow());
+    resetBtn.addEventListener('click', () => game.reset());
+    retryBtn.addEventListener('click', () => game.reset());
+
+    speedBtn.addEventListener('click', () => {
+      game.speedMult = game.speedMult === 1 ? 2 : 1;
+      speedBtn.textContent = `x${game.speedMult}`;
+      speedBtn.classList.toggle('active', game.speedMult === 2);
+    });
+
+    document.querySelectorAll('[data-force]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        game.summonDice(btn.getAttribute('data-force'));
+      });
+    });
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      game.update(dt);
+      game.render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "id": "moc_fly_3",
+  "name": "Bạo Vũ Lê Hoa",
+  "shortName": "Lê Hoa",
+  "element": "moc",
+  "skill_type": "fly_moc",
+  "tags": [
+    "fly",
+    "aoe"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast01_5frame.png",
+      "mode": "apng",
+      "fps": 16,
+      "size": 56
+    },
+    "sub_cast_360": {
+      "file": "fly_main_cast03_360do.webp",
+      "mode": "col16",
+      "size": 28,
+      "speed": 340,
+      "burstDelaySec": 0.4,
+      "burstIntervalSec": 0.45,
+      "burstCount": 3
+    }
+  },
+  "baseStats": {
+    "damage": 75,
+    "cooldownSec": 2.9,
+    "castRange": 270,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "statusEffects": {
+    "latchDurationSec": 3.0,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

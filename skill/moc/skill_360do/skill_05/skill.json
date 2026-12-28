@@ -1,0 +1,58 @@
+{
+  "id": "moc_skill_03",
+  "name": "Thiên La Địa Võng",
+  "shortName": "Mộc Skill 03",
+  "element": "moc",
+  "skill_type": "projectile_360",
+  "tags": [
+    "projectile",
+    "homing"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast03.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "main_cast03.png",
+      "mode": "col16",
+      "fps": 16,
+      "size": 45
+    },
+    "collision": {
+      "file": "sollision03.png",
+      "mode": "apng",
+      "fps": 18,
+      "size": 92,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    }
+  },
+  "baseStats": {
+    "damage": 135,
+    "cooldownSec": 1.05,
+    "castRange": 999,
+    "projectileSpeed": 560,
+    "projectileCount": 1,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "statusEffects": {
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

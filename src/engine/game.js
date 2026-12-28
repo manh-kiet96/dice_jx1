@@ -1,0 +1,1831 @@
+import { TALISMANS, DECK_TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
+import { drawSpriteFrame } from './assetLoader.js';
+
+export const CANVAS_W = 560;
+export const CANVAS_H = 700;
+
+// Đường đi của quái bao quanh bàn cờ 3x5 (giống Random Dice)
+export const WAYPOINTS = [
+  { x: 56, y: 520 },
+  { x: 56, y: 130 },
+  { x: 504, y: 130 },
+  { x: 504, y: 520 }
+];
+
+// Bố cục bàn cờ 3 hàng x 5 cột ở trung tâm
+const BOARD_COLS = 5;
+const BOARD_ROWS = 3;
+const SLOT_SIZE = 58;
+const SLOT_GAP = 10;
+const BOARD_W = BOARD_COLS * SLOT_SIZE + (BOARD_COLS - 1) * SLOT_GAP; // 330
+const BOARD_H = BOARD_ROWS * SLOT_SIZE + (BOARD_ROWS - 1) * SLOT_GAP; // 194
+const BOARD_X = (CANVAS_W - BOARD_W) / 2; // 115
+const BOARD_Y = 235;
+
+const UPGRADE_COSTS = [100, 200, 400, 700, 0]; // LV 1 -> MAX (5)
+
+function normalizeAngle(a) {
+  if (!Number.isFinite(a)) return 0;
+  const twoPi = Math.PI * 2;
+  return ((((a + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+}
+
+function getDirectionFrame(angle, total = 16) {
+  let normalized = angle - Math.PI / 2;
+  normalized = ((normalized % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  return Math.round((normalized / (Math.PI * 2)) * total) % total;
+}
+
+export class JX1DiceGame {
+  constructor(canvas, assets, onUIUpdate) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.assets = assets;
+    this.onUIUpdate = onUIUpdate;
+
+    this.pathLengths = [];
+    this.totalPathLength = 0;
+    this._computePathMetrics();
+
+    this.slots = [];
+    this.reset();
+    this._bindInput();
+  }
+
+  _computePathMetrics() {
+    this.pathLengths = [];
+    let total = 0;
+    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+      const a = WAYPOINTS[i];
+      const b = WAYPOINTS[i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      this.pathLengths.push(len);
+      total += len;
+    }
+    this.totalPathLength = total;
+  }
+
+  getPointAtDistance(dist) {
+    let d = Math.max(0, Math.min(this.totalPathLength, dist));
+    for (let i = 0; i < this.pathLengths.length; i++) {
+      const segLen = this.pathLengths[i];
+      if (d <= segLen || i === this.pathLengths.length - 1) {
+        const t = segLen > 0 ? d / segLen : 0;
+        const a = WAYPOINTS[i];
+        const b = WAYPOINTS[i + 1];
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          angle: Math.atan2(b.y - a.y, b.x - a.x)
+        };
+      }
+      d -= segLen;
+    }
+    return { ...WAYPOINTS[WAYPOINTS.length - 1], angle: Math.PI / 2 };
+  }
+
+  reset() {
+    this.sp = 420;
+    this.summonCost = 10;
+    this.lives = 3;
+    this.wave = 1;
+    this.waveTimer = 18;
+    this.spawnTimer = 0.6;
+    this.enemiesSpawnedInWave = 0;
+    this.paused = false;
+    this.speedMult = 1;
+    this.gameOver = false;
+    this.shardWaveOffset = 0; // Theo plan.md: nhích +10° mỗi đợt
+    this.totalKills = 0;
+
+    this.deckLevels = {};
+    for (const t of TALISMANS) {
+      this.deckLevels[t.id] = 1;
+    }
+
+    this.slots = [];
+    for (let r = 0; r < BOARD_ROWS; r++) {
+      for (let c = 0; c < BOARD_COLS; c++) {
+        this.slots.push({
+          index: r * BOARD_COLS + c,
+          row: r,
+          col: c,
+          x: BOARD_X + c * (SLOT_SIZE + SLOT_GAP) + SLOT_SIZE / 2,
+          y: BOARD_Y + r * (SLOT_SIZE + SLOT_GAP) + SLOT_SIZE / 2,
+          talismanId: null,
+          pip: 0,
+          cooldownTimer: 0,
+          preCastTimer: 0,
+          pulse: 0,
+          castCount: 0,
+          orbitCount: 0,
+          buffDmgBonus: 0,
+          buffSpeedBonus: 0
+        });
+      }
+    }
+
+    this.enemies = [];
+    this.projectiles = [];
+    this.traps = [];
+    this.vfx = [];
+    this.delayedActions = [];
+    this.latchedEffects = []; // Hiệu ứng main_cast của Mộc bám vào quái 3s
+    this.shards = [];
+    this.floatingTexts = [];
+    this.mergeRings = [];
+
+    this.dragState = null;
+
+    // Bàn cờ bắt đầu trống để người dùng tự đặt từng Phù test riêng lẻ
+    this._emitUI();
+  }
+
+  _emitUI() {
+    if (!this.onUIUpdate) return;
+    this.onUIUpdate({
+      sp: Math.floor(this.sp),
+      summonCost: this.summonCost,
+      lives: this.lives,
+      wave: this.wave,
+      waveTimer: Math.ceil(this.waveTimer),
+      deckLevels: { ...this.deckLevels },
+      upgradeCosts: UPGRADE_COSTS,
+      paused: this.paused,
+      speedMult: this.speedMult,
+      gameOver: this.gameOver,
+      totalKills: this.totalKills,
+      emptySlots: this.slots.filter(s => !s.talismanId).length
+    });
+  }
+
+  summonDice(forcedId = null) {
+    if (this.gameOver) return false;
+    const empty = this.slots.filter(s => !s.talismanId);
+    if (empty.length === 0) {
+      this._addToast(CANVAS_W / 2, BOARD_Y - 18, 'Bàn cờ đã đầy!', '#ff8080');
+      return false;
+    }
+    if (!forcedId && this.sp < this.summonCost) {
+      this._addToast(CANVAS_W / 2, BOARD_Y - 18, 'Không đủ Linh Khí (SP)!', '#ffcf6e');
+      return false;
+    }
+
+    if (!forcedId) {
+      this.sp -= this.summonCost;
+      this.summonCost += 10;
+    }
+
+    const slot = empty[Math.floor(Math.random() * empty.length)];
+    const chosen = forcedId
+      ? TALISMAN_MAP[forcedId]
+      : DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
+
+    slot.talismanId = chosen.id;
+    slot.pip = 1;
+    slot.cooldownTimer = 0.2;
+    slot.pulse = 1;
+
+    this.mergeRings.push({ x: slot.x, y: slot.y, r: 10, maxR: 46, color: chosen.color, life: 0.35, maxLife: 0.35 });
+    this._emitUI();
+    return true;
+  }
+
+  upgradeTalisman(id) {
+    if (this.gameOver) return;
+    const lv = this.deckLevels[id] || 1;
+    if (lv >= 5) return;
+    const cost = UPGRADE_COSTS[lv - 1];
+    if (this.sp < cost) {
+      this._addToast(CANVAS_W / 2, BOARD_Y - 18, `Cần ${cost} SP để thăng cấp!`, '#ffcf6e');
+      return;
+    }
+    this.sp -= cost;
+    this.deckLevels[id] = lv + 1;
+    const t = TALISMAN_MAP[id];
+    for (const s of this.slots) {
+      if (s.talismanId === id) {
+        s.pulse = 1;
+        this.mergeRings.push({ x: s.x, y: s.y, r: 12, maxR: 42, color: t.color, life: 0.35, maxLife: 0.35 });
+      }
+    }
+    this._addToast(CANVAS_W / 2, BOARD_Y - 20, `${t.shortName} -> LV.${lv + 1}!`, t.color);
+    this._emitUI();
+  }
+
+  spawnBossNow() {
+    if (this.gameOver) return;
+    this._spawnEnemy(true);
+    this._addToast(WAYPOINTS[0].x + 55, WAYPOINTS[0].y - 30, 'BOSS XUẤT HIỆN!', '#ff5c7a');
+  }
+
+  _spawnEnemy(isBoss = false) {
+    const scale = 1 + (this.wave - 1) * 0.45;
+    const baseHp = isBoss ? 15000 * scale : (1200 + this.enemiesSpawnedInWave * 90) * scale;
+    const speed = isBoss ? 38 : 62 + Math.min(26, this.wave * 2);
+    const pos = this.getPointAtDistance(0);
+    this.enemies.push({
+      id: Math.random().toString(36).slice(2),
+      x: pos.x,
+      y: pos.y,
+      dist: 0,
+      hp: baseHp,
+      maxHp: baseHp,
+      speed,
+      radius: isBoss ? 24 : 14,
+      isBoss,
+      spReward: isBoss ? 150 : 18,
+      slowTimer: 0,
+      slowPct: 0,
+      poisonTimer: 0,
+      poisonDps: 0,
+      poisonTick: 0,
+      debuffTimer: 0,
+      debuffVulnPct: 0,
+      debuffSheet: null,
+      debuffElapsed: 0,
+      hitFlash: 0
+    });
+  }
+
+  _addToast(x, y, text, color = '#ffffff') {
+    this.floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9, vy: -38, size: 13 });
+  }
+
+  _bindInput() {
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * CANVAS_W,
+        y: ((clientY - rect.top) / rect.height) * CANVAS_H
+      };
+    };
+
+    const findSlot = (x, y) => {
+      return this.slots.find(s =>
+        Math.abs(x - s.x) <= SLOT_SIZE / 2 && Math.abs(y - s.y) <= SLOT_SIZE / 2
+      );
+    };
+
+    const onDown = (e) => {
+      if (this.gameOver) return;
+      const { x, y } = getPos(e);
+      const slot = findSlot(x, y);
+      if (slot && slot.talismanId) {
+        this.dragState = { fromIndex: slot.index, x, y };
+      }
+    };
+
+    const onMove = (e) => {
+      if (!this.dragState) return;
+      const { x, y } = getPos(e);
+      this.dragState.x = x;
+      this.dragState.y = y;
+    };
+
+    const onUp = (e) => {
+      if (!this.dragState) return;
+      const fromSlot = this.slots[this.dragState.fromIndex];
+      const toSlot = findSlot(this.dragState.x, this.dragState.y);
+
+      if (
+        toSlot &&
+        toSlot.index !== fromSlot.index &&
+        toSlot.talismanId === fromSlot.talismanId &&
+        toSlot.pip === fromSlot.pip &&
+        fromSlot.pip < 7
+      ) {
+        // Hợp nhất (Merge): nâng cấp sao +1 và đổi ngẫu nhiên phù trong bộ bài
+        const newPip = fromSlot.pip + 1;
+        const nextTalisman = DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
+
+        fromSlot.talismanId = null;
+        fromSlot.pip = 0;
+        fromSlot.cooldownTimer = 0;
+
+        toSlot.talismanId = nextTalisman.id;
+        toSlot.pip = newPip;
+        toSlot.cooldownTimer = 0.15;
+        toSlot.pulse = 1.2;
+
+        this.mergeRings.push({
+          x: toSlot.x,
+          y: toSlot.y,
+          r: 8,
+          maxR: 54,
+          color: nextTalisman.color,
+          life: 0.45,
+          maxLife: 0.45
+        });
+        this._addToast(toSlot.x, toSlot.y - 24, `Hợp thành ${newPip}★!`, nextTalisman.color);
+        this._emitUI();
+      }
+      this.dragState = null;
+    };
+
+    this.canvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    this.canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(e); }, { passive: false });
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onUp);
+  }
+
+  update(rawDt) {
+    if (this.paused || this.gameOver) return;
+    const dt = rawDt * this.speedMult;
+
+    // 1. Wave & Spawn
+    this.waveTimer -= dt;
+    if (this.waveTimer <= 0) {
+      this.wave++;
+      this.waveTimer = 18;
+      this.enemiesSpawnedInWave = 0;
+      const isBossWave = this.wave % 5 === 0;
+      if (isBossWave) {
+        this._spawnEnemy(true);
+        this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave} — BOSS!`, '#ff5c7a');
+      } else {
+        this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}`, '#7ae2ff');
+      }
+    }
+
+    this.spawnTimer -= dt;
+    if (this.spawnTimer <= 0) {
+      this._spawnEnemy(false);
+      this.enemiesSpawnedInWave++;
+      this.spawnTimer = Math.max(0.65, 1.55 - this.wave * 0.06);
+    }
+
+    // 2. Update Enemies
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const e = this.enemies[i];
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+
+      if (e.slowTimer > 0) {
+        e.slowTimer -= dt;
+        if (e.slowTimer <= 0) e.slowPct = 0;
+      }
+
+      if (e.debuffTimer > 0) {
+        e.debuffTimer -= dt;
+        e.debuffElapsed += dt;
+        if (e.debuffTimer <= 0) {
+          e.debuffVulnPct = 0;
+          e.debuffSheet = null;
+        }
+      }
+
+      if (e.poisonTimer > 0) {
+        e.poisonTimer -= dt;
+        e.poisonTick -= dt;
+        if (e.poisonTick <= 0) {
+          e.poisonTick = 0.5;
+          this._damageEnemy(e, e.poisonDps * 0.5, '#78ff82', true);
+        }
+      }
+
+      if (e.hp <= 0) {
+        this._onEnemyKilled(i);
+        continue;
+      }
+
+      const effSpeed = e.speed * (1 - e.slowPct);
+      e.dist += effSpeed * dt;
+      const pos = this.getPointAtDistance(e.dist);
+      e.x = pos.x;
+      e.y = pos.y;
+
+      if (e.dist >= this.totalPathLength) {
+        this.enemies.splice(i, 1);
+        this.lives = Math.max(0, this.lives - 1);
+        this._addToast(pos.x - 30, pos.y - 20, '-1 ❤️', '#ff4d6d');
+        if (this.lives <= 0) {
+          this.gameOver = true;
+        }
+        this._emitUI();
+      }
+    }
+
+    // 3. Tính Buff xung quanh từ các Kim Buff Dice & chạy Skill Dispatcher
+    for (const s of this.slots) {
+      s.buffDmgBonus = 0;
+      s.buffSpeedBonus = 0;
+    }
+    for (const b of this.slots) {
+      if (!b.talismanId) continue;
+      const bt = TALISMAN_MAP[b.talismanId];
+      if (bt.skill_type !== 'buff_dice') continue;
+      const blv = this.deckLevels[b.talismanId] || 1;
+      const dmgAdd = bt.buffDmgPct * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      const spdAdd = bt.buffSpeedPct * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      for (const s of this.slots) {
+        if (s.index !== b.index && s.talismanId && Math.abs(s.row - b.row) <= 1 && Math.abs(s.col - b.col) <= 1) {
+          s.buffDmgBonus += dmgAdd;
+          s.buffSpeedBonus += spdAdd;
+        }
+      }
+    }
+
+    for (const slot of this.slots) {
+      if (slot.pulse > 0) slot.pulse = Math.max(0, slot.pulse - dt * 2.5);
+      if (slot.preCastTimer > 0) slot.preCastTimer = Math.max(0, slot.preCastTimer - dt);
+      if (!slot.talismanId) continue;
+
+      const t = TALISMAN_MAP[slot.talismanId];
+      const lv = this.deckLevels[slot.talismanId] || 1;
+      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus);
+      slot.cooldownTimer -= dt;
+
+      if (slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
+        const fired = this._dispatchSkill(slot, t, lv);
+        if (fired) {
+          slot.cooldownTimer = t.cooldown * cdMult;
+          slot.preCastTimer = 0.32;
+        } else {
+          slot.cooldownTimer = 0.15;
+        }
+      }
+    }
+
+    // 4. Update Traps (Loại 3: Đặt bẫy đón đầu -> cháy trên mặt đất 3-4s gây dame mọi quái đi qua)
+    for (let i = this.traps.length - 1; i >= 0; i--) {
+      const trap = this.traps[i];
+      trap.elapsed += dt;
+
+      if (!trap.burning) {
+        trap.life -= dt;
+        for (const e of this.enemies) {
+          if (Math.hypot(e.x - trap.x, e.y - trap.y) <= trap.radius + e.radius) {
+            trap.burning = true;
+            trap.burnLife = trap.burnDuration;
+            trap.burnElapsed = 0;
+            trap.hitCooldowns = new Map();
+            break;
+          }
+        }
+        if (!trap.burning && trap.life <= 0) {
+          this.traps.splice(i, 1);
+          continue;
+        }
+      }
+
+      if (trap.burning) {
+        trap.burnLife -= dt;
+        trap.burnElapsed += dt;
+        const t = TALISMAN_MAP[trap.talismanId];
+
+        // Giảm cooldown tick của từng quái trong vùng bẫy
+        for (const [eid, cd] of trap.hitCooldowns.entries()) {
+          if (cd - dt <= 0) trap.hitCooldowns.delete(eid);
+          else trap.hitCooldowns.set(eid, cd - dt);
+        }
+
+        // Bất kỳ quái nào chạm vùng bẫy đang cháy đều dính sát thương + làm chậm
+        for (const e of this.enemies) {
+          if (Math.hypot(e.x - trap.x, e.y - trap.y) <= trap.radius + e.radius) {
+            if (!trap.hitCooldowns.has(e.id)) {
+              this._damageEnemy(e, trap.damage, t.color);
+              trap.hitCooldowns.set(e.id, 0.5);
+            }
+            e.slowPct = Math.max(e.slowPct, 0.35);
+            e.slowTimer = Math.max(e.slowTimer, 0.8);
+          }
+        }
+
+        if (trap.burnLife <= 0) {
+          this.traps.splice(i, 1);
+        }
+      }
+    }
+
+    // 5. Update Projectiles (360°, Boomerang quay về Dice, 3-tia thẳng)
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const p = this.projectiles[i];
+      if (p.delay > 0) {
+        p.delay -= dt;
+        continue;
+      }
+      p.age += dt;
+      p.life -= dt;
+
+      if (p.returning) {
+        const homeAngle = Math.atan2(p.homeY - p.y, p.homeX - p.x);
+        p.angle = homeAngle;
+        p.vx = Math.cos(homeAngle) * p.speed;
+        p.vy = Math.sin(homeAngle) * p.speed;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const arriveDist = Math.max(22, p.speed * dt * 1.25);
+        if (Math.hypot(p.homeX - p.x, p.homeY - p.y) <= arriveDist || p.life <= 0) {
+          this.projectiles.splice(i, 1);
+        }
+        continue;
+      }
+
+      if (!p.isStraight) {
+        let target = this.enemies.find(e => e.id === p.targetId);
+        if (target) {
+          p.lastTargetX = target.x;
+          p.lastTargetY = target.y;
+        } else if (!p.targetLost) {
+          // Quái mục tiêu chết: chỉ chuyển sang quái ở gần phía trước (<130px, góc ±75°),
+          // nếu không có thì bay thẳng tới điểm cuối của quái rồi tan biến đẹp mắt
+          let best = null;
+          let bestDist = 130;
+          for (const e of this.enemies) {
+            const d = Math.hypot(e.x - p.x, e.y - p.y);
+            if (d > bestDist) continue;
+            const angToE = Math.atan2(e.y - p.y, e.x - p.x);
+            if (Math.abs(normalizeAngle(angToE - p.angle)) <= Math.PI * 0.42) {
+              bestDist = d;
+              best = e;
+            }
+          }
+          if (best) {
+            target = best;
+            p.targetId = best.id;
+            p.lastTargetX = best.x;
+            p.lastTargetY = best.y;
+          } else {
+            p.targetLost = true;
+            p.life = Math.min(p.life, 0.35);
+          }
+        }
+
+        if (target && p.age >= p.homingDelay) {
+          const targetAngle = Math.atan2(target.y - p.y, target.x - p.x);
+          const diff = normalizeAngle(targetAngle - p.angle);
+          const maxTurn = p.turnRate * dt;
+          p.angle = Math.abs(diff) <= maxTurn ? targetAngle : p.angle + Math.sign(diff) * maxTurn;
+          const curSpeed = Math.min(p.speed, Math.hypot(p.vx, p.vy) + 520 * dt);
+          p.vx = Math.cos(p.angle) * curSpeed;
+          p.vy = Math.sin(p.angle) * curSpeed;
+          p.frameIndex = getDirectionFrame(p.angle, p.totalFrames);
+        } else if (p.targetLost && p.lastTargetX != null) {
+          // Nếu đã bay tới gần vị trí quái vừa chết -> tan biến gọn
+          if (Math.hypot(p.lastTargetX - p.x, p.lastTargetY - p.y) <= 18) {
+            this.projectiles.splice(i, 1);
+            continue;
+          }
+        }
+      }
+
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      // Va chạm với quái (đạn isVisualOnly bỏ qua; đạn isPiercing bay xuyên gây sát thương nhỏ)
+      if (!p.isVisualOnly) {
+        if (p.isPiercing) {
+          const t = TALISMAN_MAP[p.talismanId];
+          for (const e of this.enemies) {
+            if (!p.hitIds.has(e.id) && Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
+              p.hitIds.add(e.id);
+              this._damageEnemy(e, p.damage, t.color, true);
+            }
+          }
+        } else {
+          let hitEnemy = null;
+          for (const e of this.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
+              hitEnemy = e;
+              break;
+            }
+          }
+
+          if (hitEnemy) {
+            const t = TALISMAN_MAP[p.talismanId];
+            this._damageEnemy(hitEnemy, p.damage, t.color);
+
+            if (t.slowPct) {
+              hitEnemy.slowPct = Math.max(hitEnemy.slowPct, t.slowPct);
+              hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration);
+            }
+            if (t.poisonDps) {
+              hitEnemy.poisonDps = Math.max(hitEnemy.poisonDps, t.poisonDps * (1 + (p.lv - 1) * 0.25));
+              hitEnemy.poisonTimer = Math.max(hitEnemy.poisonTimer, t.poisonDuration);
+            }
+
+            const asset = this.assets.talismans[t.id];
+            if (asset?.collision) {
+              if (this.vfx.length < 90 && (!p.isBoomerang || p.shotIndex === 0)) {
+                this.vfx.push({
+                  sheet: asset.collision,
+                  x: hitEnemy.x,
+                  y: hitEnemy.y,
+                  targetId: hitEnemy.id,
+                  removeOnTargetDeath: !!p.isBoomerang,
+                  elapsed: 0,
+                  duration: p.isBoomerang ? 2.0 : (asset.collision.duration || (asset.collision.frames / asset.collision.fps)),
+                  targetSize: t.collisionSize || 58,
+                  loop: !!p.isBoomerang,
+                  spin: !!p.isBoomerang,
+                  dotTick: p.isBoomerang ? 0.5 : 0,
+                  dotTimer: 0.5,
+                  dotDamage: Math.round(p.damage * 0.25),
+                  dotColor: t.color
+                });
+                if (t.collisionSmallSize) {
+                  this.vfx.push({
+                    sheet: asset.collision,
+                    x: hitEnemy.x,
+                    y: hitEnemy.y,
+                    targetId: hitEnemy.id,
+                    elapsed: 0,
+                    duration: asset.collision.duration || (asset.collision.frames / asset.collision.fps),
+                    targetSize: t.collisionSmallSize,
+                    loop: false
+                  });
+                }
+              }
+            }
+
+            if (p.isBoomerang) {
+              p.returning = true;
+              p.life = 2.0;
+            } else {
+              this.projectiles.splice(i, 1);
+            }
+            continue;
+          }
+        }
+      }
+
+      if (p.life <= 0) {
+        this.projectiles.splice(i, 1);
+      }
+    }
+
+    // 5b. Update Latched Mộc Fly Effects:
+    // - Bám quái 3s rút dame mỗi 250ms; nếu quái chết giữa chừng vẫn giữ tại chỗ & gây dame cho quái sau chạm phải
+    // - Sau khi main_cast cast xong -> bung liên tiếp 3 đợt main_cast_360 phụ (không gây sát thương) rồi kết thúc đợt cast
+    for (let i = this.latchedEffects.length - 1; i >= 0; i--) {
+      const le = this.latchedEffects[i];
+      const target = this.enemies.find(e => e.id === le.targetId);
+
+      le.elapsed += dt;
+      le.life -= dt;
+      le.dotTimer -= dt;
+
+      if (target) {
+        le.x = target.x;
+        le.y = target.y;
+      }
+
+      if (le.dotTimer <= 0) {
+        le.dotTimer += le.dotInterval;
+        if (target) {
+          this._damageEnemy(target, le.dotDamage, le.color, true);
+        } else {
+          // Quái gốc đã chết -> bất kỳ quái sau nào đi qua vùng hiệu ứng tại chỗ đều dính sát thương
+          for (const e of this.enemies) {
+            if (Math.hypot(e.x - le.x, e.y - le.y) <= le.aoeRadius + e.radius) {
+              this._damageEnemy(e, le.dotDamage, le.color, true);
+            }
+          }
+        }
+      }
+
+      if (le.burstsLeft > 0) {
+        le.burstTimer -= dt;
+        if (le.burstTimer <= 0) {
+          le.burstsLeft--;
+          le.burstTimer += le.burstInterval;
+          this._spawn4WayStraightProjectiles(le.x, le.y, le.talismanId, le.lv, le.pierceDamage);
+        }
+      }
+
+      if (le.life <= 0) {
+        this.latchedEffects.splice(i, 1);
+      }
+    }
+
+    // 6. Update VFX
+    for (let i = this.vfx.length - 1; i >= 0; i--) {
+      const fx = this.vfx[i];
+      fx.elapsed += dt;
+      if (fx.fallFromY != null && fx.fallToY != null) {
+        const prog = Math.min(1, fx.elapsed / fx.duration);
+        fx.y = fx.fallFromY + (fx.fallToY - fx.fallFromY) * prog;
+      }
+      if (fx.targetId) {
+        const target = this.enemies.find(e => e.id === fx.targetId);
+        if (target) {
+          fx.x = target.x;
+          fx.y = target.y;
+          if (fx.dotTick > 0) {
+            fx.dotTimer -= dt;
+            if (fx.dotTimer <= 0) {
+              fx.dotTimer += fx.dotTick;
+              this._damageEnemy(target, fx.dotDamage, fx.dotColor || '#7aff87', true);
+            }
+          }
+        } else if (fx.removeOnTargetDeath) {
+          this.vfx.splice(i, 1);
+          continue;
+        }
+      }
+      if (!fx.hasTriggeredNext && fx.onHalf && fx.elapsed >= fx.duration * 0.5) {
+        fx.hasTriggeredNext = true;
+        fx.onHalf(fx.x, fx.y);
+      }
+      if (fx.elapsed >= fx.duration) {
+        if (fx.onComplete) fx.onComplete(fx.x, fx.y);
+        this.vfx.splice(i, 1);
+      }
+    }
+
+    // 6b. Delayed Actions (ví dụ: Thổ Fly 04 giáng 3 tia sét lệch thời gian)
+    for (let i = this.delayedActions.length - 1; i >= 0; i--) {
+      const da = this.delayedActions[i];
+      da.delay -= dt;
+      if (da.delay <= 0) {
+        da.fn();
+        this.delayedActions.splice(i, 1);
+      }
+    }
+
+    // 7. Update Shards (Mảnh vỡ tỏa 4 hướng)
+    for (let i = this.shards.length - 1; i >= 0; i--) {
+      const s = this.shards[i];
+      s.life -= dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+
+      for (const e of this.enemies) {
+        if (!s.hitIds.has(e.id) && Math.hypot(e.x - s.x, e.y - s.y) <= e.radius + 10) {
+          s.hitIds.add(e.id);
+          this._damageEnemy(e, s.damage, s.color);
+          s.life = 0;
+          break;
+        }
+      }
+
+      if (s.life <= 0) this.shards.splice(i, 1);
+    }
+
+    // 8. Floating texts & merge rings
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+    for (let i = this.mergeRings.length - 1; i >= 0; i--) {
+      const mr = this.mergeRings[i];
+      mr.life -= dt;
+      if (mr.life <= 0) this.mergeRings.splice(i, 1);
+    }
+  }
+
+  _dispatchSkill(slot, t, lv) {
+    const asset = this.assets.talismans[t.id];
+
+    // Buff Dice (Kim Buff 01): Tỏa vòng hào quang vàng 360° phủ ~4 ô Dice xung quanh
+    if (t.skill_type === 'buff_dice') {
+      this.mergeRings.push({
+        x: slot.x,
+        y: slot.y,
+        r: 14,
+        maxR: 92,
+        color: '#fff176',
+        life: 0.55,
+        maxLife: 0.55
+      });
+      if (asset?.buffWaves && asset.buffWaves.frames.length > 0) {
+        const framesLen = asset.buffWaves.frames.length;
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          const spd = 155;
+          this.projectiles.push({
+            talismanId: t.id,
+            lv: 1,
+            variantIndex: -1,
+            buffWave: true,
+            x: slot.x,
+            y: slot.y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            angle,
+            speed: spd,
+            frameIndex: getDirectionFrame(angle, framesLen),
+            totalFrames: framesLen,
+            radius: 0,
+            damage: 0,
+            life: 0.48,
+            age: 0,
+            homingDelay: 99,
+            turnRate: 0,
+            targetId: null,
+            isStraight: true,
+            isVisualOnly: true,
+            customSize: t.auraSize || 34
+          });
+        }
+      }
+      return true;
+    }
+
+    const dmg = Math.round(t.damage * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0)));
+    // Tìm quái dẫn đầu (dist lớn nhất) trong castRange
+    const inRange = this.enemies
+      .filter(e => Math.hypot(e.x - slot.x, e.y - slot.y) <= t.castRange)
+      .sort((a, b) => b.dist - a.dist);
+
+    if (inRange.length === 0) return false;
+    const target = inRange[0];
+
+    // Pre-cast VFX tại ô Phù
+    if (asset?.preCast) {
+      this.vfx.push({
+        sheet: asset.preCast,
+        x: slot.x,
+        y: slot.y,
+        elapsed: 0,
+        duration: asset.preCast.duration || (asset.preCast.frames / asset.preCast.fps),
+        targetSize: t.preCastSize || 38,
+        loop: false
+      });
+    }
+
+    if (t.skill_type === 'debuff_enemy') {
+      // Kim Buff 02: Không gây sát thương, chỉ giảm giáp (+% sát thương nhận vào) & làm chậm trên đầu quái
+      target.debuffTimer = Math.max(target.debuffTimer, t.debuffDuration || 3.5);
+      target.debuffVulnPct = Math.max(target.debuffVulnPct, t.debuffVulnPct || 0.35);
+      target.slowPct = Math.max(target.slowPct, t.debuffSlowPct || 0.3);
+      target.slowTimer = Math.max(target.slowTimer, t.debuffDuration || 3.5);
+      if (asset?.collision) target.debuffSheet = asset.collision;
+      return true;
+    }
+
+    if (t.skill_type === 'fan_straight_3') {
+      // Thủy 03 (Readme): Bung 3 tia thẳng về hướng quái/Boss lúc cast (không homing)
+      const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
+      const spread = ((t.spreadDeg || 28) * Math.PI) / 180;
+      const framesLen = asset?.projectileFrames?.length || 16;
+      for (let i = -1; i <= 1; i++) {
+        const angle = baseAngle + i * (spread / 2);
+        this.projectiles.push({
+          talismanId: t.id,
+          lv,
+          variantIndex: -1,
+          shotIndex: i,
+          x: slot.x,
+          y: slot.y,
+          vx: Math.cos(angle) * t.speed,
+          vy: Math.sin(angle) * t.speed,
+          angle,
+          speed: t.speed,
+          frameIndex: getDirectionFrame(angle, framesLen),
+          totalFrames: framesLen,
+          radius: 14,
+          damage: dmg,
+          life: 2.0,
+          age: 0,
+          homingDelay: 99,
+          turnRate: 0,
+          targetId: null,
+          isStraight: true
+        });
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'boomerang_orbit') {
+      // Mộc 07 (Readme): Bắn 1 + orbitCount tia nối đuôi, chạm nổ 2s rồi quay về Dice; mỗi 4 cast +1 orbit (max 20)
+      const totalShots = 1 + (slot.orbitCount || 0);
+      const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
+      for (let i = 0; i < totalShots; i++) {
+        const shotDmg = i === 0 ? dmg : Math.max(10, Math.round(dmg * 0.5));
+        this.projectiles.push({
+          talismanId: t.id,
+          lv,
+          variantIndex: -1,
+          shotIndex: i,
+          x: slot.x,
+          y: slot.y,
+          homeX: slot.x,
+          homeY: slot.y,
+          vx: Math.cos(baseAngle) * t.speed,
+          vy: Math.sin(baseAngle) * t.speed,
+          angle: baseAngle,
+          speed: t.speed,
+          frameIndex: 0,
+          totalFrames: 16,
+          radius: 14,
+          damage: shotDmg,
+          life: 3.0,
+          age: 0,
+          delay: i * 0.08,
+          homingDelay: 0.02,
+          turnRate: 11,
+          targetId: target.id,
+          isStraight: false,
+          isBoomerang: true
+        });
+      }
+      slot.castCount = (slot.castCount || 0) + 1;
+      if (slot.castCount % 4 === 0 && (slot.orbitCount || 0) < 20) {
+        slot.orbitCount = (slot.orbitCount || 0) + 1;
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'fly_meteor_ground') {
+      // Hỏa Fly 01 & 02: fly_main_cast_down rơi từ trên đầu quái xuống đất -> chạm đất sinh lửa cháy trên mặt đường 3s (không bám Boss)
+      const landX = target.x;
+      const landY = target.y;
+      const fallDur = 0.36;
+      const dotDmg = Math.max(15, Math.round((t.dotDamage || 65) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
+
+      if (asset?.mainCast) {
+        this.vfx.push({
+          sheet: asset.mainCast,
+          x: landX,
+          y: landY - 72,
+          fallFromY: landY - 72,
+          fallToY: landY,
+          elapsed: 0,
+          duration: fallDur,
+          targetSize: t.downSize || 64,
+          loop: false,
+          onComplete: (cx, cy) => {
+            if (asset.collision) {
+              this.vfx.push({
+                sheet: asset.collision,
+                x: cx,
+                y: cy,
+                elapsed: 0,
+                duration: asset.collision.frames / asset.collision.fps,
+                targetSize: t.collisionSize || 68,
+                loop: false
+              });
+            }
+            for (const e of this.enemies) {
+              if (Math.hypot(e.x - cx, e.y - cy) <= 36 + e.radius) {
+                this._damageEnemy(e, dmg, t.color);
+              }
+            }
+            if (asset.mainCast2) {
+              this.traps.push({
+                talismanId: t.id,
+                x: cx,
+                y: cy,
+                radius: 32,
+                damage: dotDmg,
+                elapsed: 0,
+                life: 0,
+                burning: true,
+                burnDuration: t.groundDuration || 3.0,
+                burnLife: t.groundDuration || 3.0,
+                burnElapsed: 0,
+                hitCooldowns: new Map(),
+                groundSheet: asset.mainCast2,
+                groundSize: t.groundSize || 78
+              });
+            }
+          }
+        });
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'fly_triple_bolt') {
+      // Thổ Fly 04: Gom 01 -> 02 -> 03 thành 1 tia, giáng 3 tia xuống đất và tồn tại 4 giây trên mặt đường
+      const variants = asset?.mainCastVariants || [];
+      if (variants.length === 0) return false;
+      const s1 = variants[0];
+      const s2 = variants[1] || variants[0];
+      const s3 = variants[2] || variants[0];
+      const dotDmg = Math.max(15, Math.round((t.dotDamage || 55) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
+      const groundDur = t.groundDuration || 4.0;
+      const offsets = [
+        [0, 0],
+        [-18, 6],
+        [18, -6]
+      ];
+      offsets.forEach(([ox, oy], idx) => {
+        const delay = idx * 0.16;
+        const bx = target.x + ox;
+        const by = target.y + oy;
+        const spawnUnifiedBolt = () => {
+          for (const e of this.enemies) {
+            if (Math.hypot(e.x - bx, e.y - by) <= 32 + e.radius) {
+              this._damageEnemy(e, dmg, t.color);
+            }
+          }
+          this.vfx.push({
+            sheet: s1,
+            x: bx,
+            y: by,
+            elapsed: 0,
+            duration: s1.frames / s1.fps,
+            targetSize: t.mainCastSize || 68,
+            loop: false,
+            onHalf: (cx2, cy2) => {
+              this.vfx.push({
+                sheet: s2,
+                x: cx2,
+                y: cy2,
+                elapsed: 0,
+                duration: s2.frames / s2.fps,
+                targetSize: t.mainCastSize || 68,
+                loop: false,
+                onHalf: (cx3, cy3) => {
+                  this.traps.push({
+                    talismanId: t.id,
+                    x: cx3,
+                    y: cy3,
+                    radius: 30,
+                    damage: dotDmg,
+                    elapsed: 0,
+                    life: 0,
+                    burning: true,
+                    burnDuration: groundDur,
+                    burnLife: groundDur,
+                    burnElapsed: 0,
+                    hitCooldowns: new Map(),
+                    groundSheet: s3,
+                    groundSize: t.mainCastSize || 68
+                  });
+                }
+              });
+            }
+          });
+        };
+        if (delay === 0) spawnUnifiedBolt();
+        else this.delayedActions.push({ delay, fn: spawnUnifiedBolt });
+      });
+      return true;
+    }
+
+    if (t.skill_type === 'projectile_360') {
+      // Mỗi Dice bắn 1 đường đạn với góc phóng cong nhẹ tự nhiên rồi bẻ lái mượt vào mục tiêu
+      const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
+      const launchArc = (Math.random() < 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.14);
+      const startAngle = baseAngle + launchArc;
+      let variantIndex = -1;
+      let framesLen = asset?.projectileFrames?.length || 16;
+      if (asset?.projectileVariants && asset.projectileVariants.length > 0) {
+        variantIndex = Math.floor(Math.random() * asset.projectileVariants.length);
+        framesLen = asset.projectileVariants[variantIndex].frames.length || 16;
+      }
+
+      this.projectiles.push({
+        talismanId: t.id,
+        lv,
+        variantIndex,
+        x: slot.x,
+        y: slot.y,
+        vx: Math.cos(startAngle) * t.speed * 0.78,
+        vy: Math.sin(startAngle) * t.speed * 0.78,
+        angle: startAngle,
+        speed: t.speed,
+        frameIndex: getDirectionFrame(startAngle, framesLen),
+        totalFrames: framesLen,
+        radius: 14,
+        damage: dmg,
+        life: 2.6,
+        age: 0,
+        homingDelay: 0.11,
+        turnRate: 9.2,
+        targetId: target.id,
+        isStraight: false
+      });
+      return true;
+    }
+
+    if (t.skill_type === 'fly_moc') {
+      // Bám vào quái ~3 giây, rút dame mỗi 250ms; sau khi main_cast cast xong -> bung 3 lần phụ 4 hướng bay thẳng
+      const latchDur = t.latchDuration || 3.0;
+      const dotInterval = (t.dotTickMs || 250) / 1000;
+      const burstDelay = t.burstDelay || 0.4;
+      const burstInterval = t.burstInterval || 0.45;
+
+      this._damageEnemy(target, dmg * 0.6, t.color);
+      this.latchedEffects.push({
+        talismanId: t.id,
+        lv,
+        sheet: asset?.mainCast || null,
+        sheet2: asset?.mainCast2 || null,
+        centerCollision: asset?.collision || null,
+        centerCollisionSize: t.collisionSize || 30,
+        targetId: target.id,
+        x: target.x,
+        y: target.y,
+        aoeRadius: 28,
+        elapsed: 0,
+        life: latchDur,
+        dotInterval,
+        dotTimer: dotInterval,
+        dotDamage: Math.max(8, Math.round(dmg * 0.25)),
+        burstInterval,
+        burstTimer: burstDelay,
+        burstsLeft: t.burstCount || 3,
+        pierceDamage: Math.max(6, Math.round(dmg * 0.25)),
+        targetSize: t.mainCastSize || 54,
+        targetSize2: t.mainCast2Size || 36,
+        crispContrast: !!t.crispContrast,
+        color: t.color
+      });
+      return true;
+    }
+
+    if (t.skill_type === 'fly_ground_zone') {
+      // Thủy Fly: Đánh xuống mặt đất tại vị trí quái, không bám quái, tồn tại 4s gây sát thương vùng
+      const gx = target.x;
+      const gy = target.y;
+      const dotDmg = Math.max(15, Math.round((t.dotDamage || 75) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
+      this._damageEnemy(target, dmg, t.color);
+      if (asset?.mainCast) {
+        this.traps.push({
+          talismanId: t.id,
+          x: gx,
+          y: gy,
+          radius: 46,
+          damage: dotDmg,
+          elapsed: 0,
+          life: 0,
+          burning: true,
+          burnDuration: t.groundDuration || 4.0,
+          burnLife: t.groundDuration || 4.0,
+          burnElapsed: 0,
+          hitCooldowns: new Map(),
+          groundSheet: asset.mainCast,
+          groundSize: t.mainCastSize || 72
+        });
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'fly_cascade') {
+      // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
+      this._damageEnemy(target, dmg, t.color);
+      if (asset?.mainCast) {
+        this.vfx.push({
+          sheet: asset.mainCast,
+          x: target.x,
+          y: target.y,
+          targetId: target.id,
+          elapsed: 0,
+          duration: asset.mainCast.frames / asset.mainCast.fps,
+          targetSize: t.mainCastSize || 60,
+          loop: false,
+          onHalf: (cx2, cy2) => {
+            if (asset.mainCast2) {
+              this.vfx.push({
+                sheet: asset.mainCast2,
+                x: cx2,
+                y: cy2,
+                targetId: target.id,
+                elapsed: 0,
+                duration: asset.mainCast2.frames / asset.mainCast2.fps,
+                targetSize: t.mainCast2Size || 68,
+                loop: false,
+                onHalf: (cx3, cy3) => {
+                  if (asset.mainCast3) {
+                    this.vfx.push({
+                      sheet: asset.mainCast3,
+                      x: cx3,
+                      y: cy3,
+                      targetId: target.id,
+                      elapsed: 0,
+                      duration: asset.mainCast3.frames / asset.mainCast3.fps,
+                      targetSize: t.mainCast3Size || 76,
+                      loop: false
+                    });
+                  }
+                  if (asset.collision) {
+                    this.vfx.push({
+                      sheet: asset.collision,
+                      x: cx3,
+                      y: cy3,
+                      targetId: target.id,
+                      elapsed: 0,
+                      duration: asset.collision.frames / asset.collision.fps,
+                      targetSize: t.collisionSize || 60,
+                      loop: false
+                    });
+                  }
+                }
+              });
+            }
+          }
+        });
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'fly_instant') {
+      // Giáng thẳng vào tâm quái + mảnh vỡ 4 hướng (+10° mỗi đợt)
+      const waveOffset = this.shardWaveOffset;
+      this.shardWaveOffset = (this.shardWaveOffset + (t.shardAngleStepDeg || 10)) % 360;
+
+      this._damageEnemy(target, dmg, t.color);
+      target.slowPct = Math.max(target.slowPct, 0.3);
+      target.slowTimer = Math.max(target.slowTimer, 1.2);
+
+      if (asset?.mainCast) {
+        this.vfx.push({
+          sheet: asset.mainCast,
+          x: target.x,
+          y: target.y,
+          targetId: target.id,
+          elapsed: 0,
+          duration: asset.mainCast.frames / asset.mainCast.fps,
+          targetSize: t.mainCastSize || 56,
+          loop: false,
+          onHalf: (cx, cy) => {
+            if (t.hasShards) {
+              this._spawn4WayShards(cx, cy, dmg * 0.4, t.shardColor || t.color, waveOffset);
+            }
+          }
+        });
+      }
+      return true;
+    }
+
+    if (t.skill_type === 'trap') {
+      // Tính điểm đón đầu trên đường đi (lookAheadDist)
+      if (this.traps.length >= 10) return false;
+      const aheadDist = Math.min(this.totalPathLength - 20, target.dist + (t.lookAheadDist || 65));
+      const pos = this.getPointAtDistance(aheadDist);
+      this.traps.push({
+        talismanId: t.id,
+        x: pos.x,
+        y: pos.y,
+        radius: t.trapRadius || 28,
+        damage: dmg,
+        elapsed: 0,
+        life: 8.0,
+        burning: false,
+        burnDuration: t.burnDuration || 3.5,
+        burnLife: 0,
+        burnElapsed: 0
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  _spawn4WayStraightProjectiles(cx, cy, talismanId, lv, pierceDamage = 15) {
+    const t = TALISMAN_MAP[talismanId];
+    const asset = this.assets.talismans[talismanId];
+    const framesLen = asset?.projectileFrames?.length || 16;
+    const speed = t.shardSpeed || 340;
+    const baseOffset = Math.random() * Math.PI * 2;
+
+    for (let i = 0; i < 4; i++) {
+      // 4 hướng ngẫu nhiên quanh tâm quái, bay xuyên thẳng và gây sát thương nhỏ
+      const angle = baseOffset + (i * Math.PI) / 2 + (Math.random() - 0.5) * 0.45;
+      this.projectiles.push({
+        talismanId,
+        lv,
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        angle,
+        speed,
+        frameIndex: getDirectionFrame(angle, framesLen),
+        totalFrames: framesLen,
+        radius: 10,
+        damage: pierceDamage,
+        life: 0.75,
+        age: 0,
+        homingDelay: 99,
+        turnRate: 0,
+        targetId: null,
+        isStraight: true,
+        isPiercing: true,
+        hitIds: new Set(),
+        customSize: t.shardSize || 24
+      });
+    }
+  }
+
+  _spawn4WayShards(cx, cy, damage, color, offsetDeg = 0) {
+    const baseAngles = [0, 90, 180, 270];
+    for (const deg of baseAngles) {
+      const rad = ((deg + offsetDeg) * Math.PI) / 180;
+      const speed = 260;
+      this.shards.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed,
+        angle: rad,
+        damage: Math.max(15, Math.round(damage)),
+        color,
+        life: 0.7,
+        maxLife: 0.7,
+        hitIds: new Set()
+      });
+    }
+  }
+
+  _damageEnemy(e, amount, color, isDot = false) {
+    const vulnMult = 1 + (e.debuffVulnPct || 0);
+    const dmg = Math.max(1, Math.round(amount * vulnMult));
+    e.hp -= dmg;
+    if (!isDot) e.hitFlash = 0.08;
+    this.floatingTexts.push({
+      x: e.x + (Math.random() - 0.5) * 18,
+      y: e.y - e.radius - 6,
+      text: `${dmg}`,
+      color: isDot ? '#7aff87' : color,
+      life: 0.55,
+      maxLife: 0.55,
+      vy: -34,
+      size: isDot ? 11 : 13
+    });
+  }
+
+  _onEnemyKilled(index) {
+    const e = this.enemies[index];
+    this.sp += e.spReward;
+    this.totalKills++;
+    this._addToast(e.x, e.y - 16, `+${e.spReward} SP`, '#ffe066');
+    this.enemies.splice(index, 1);
+    this._emitUI();
+  }
+
+  render() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+    // 1. Background u tối Võ Lâm + Đường đi
+    this._drawMap(ctx);
+
+    // 2. Bẫy trên đường (Traps)
+    this._drawTraps(ctx);
+
+    // 3. Bàn cờ 3x5
+    this._drawBoard(ctx);
+
+    // 4. Quái / Boss
+    this._drawEnemies(ctx);
+
+    // 5. Đạn bay 360 độ
+    this._drawProjectiles(ctx);
+
+    // 6. VFX chồng lớp
+    this._drawVFX(ctx);
+
+    // 7. Mảnh vỡ 4 hướng
+    this._drawShards(ctx);
+
+    // 8. Chữ sát thương & hiệu ứng hợp thành
+    this._drawFloatingTexts(ctx);
+
+    // 9. Kéo thả Phù
+    this._drawDragGhost(ctx);
+  }
+
+  _drawMap(ctx) {
+    if (this.assets.bg) {
+      const img = this.assets.bg;
+      const scale = Math.max(CANVAS_W / img.width, CANVAS_H / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, (CANVAS_W - dw) / 2, (CANVAS_H - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = '#0d1014';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    }
+
+    // Lớp phủ u tối + vignette cổ trang
+    const grad = ctx.createRadialGradient(CANVAS_W / 2, CANVAS_H / 2, 120, CANVAS_W / 2, CANVAS_H / 2, 460);
+    grad.addColorStop(0, 'rgba(10, 14, 18, 0.56)');
+    grad.addColorStop(1, 'rgba(4, 6, 9, 0.88)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    // Đường đi của quái
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Viền ngoài phát sáng nhẹ
+    ctx.strokeStyle = 'rgba(85, 110, 125, 0.35)';
+    ctx.lineWidth = 42;
+    ctx.beginPath();
+    WAYPOINTS.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.stroke();
+
+    // Mặt đường đá tối
+    ctx.strokeStyle = 'rgba(18, 22, 28, 0.92)';
+    ctx.lineWidth = 34;
+    ctx.stroke();
+
+    // Đường chỉ dẫn giữa
+    ctx.setLineDash([8, 10]);
+    ctx.strokeStyle = 'rgba(140, 180, 200, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Cổng Spawn (Trái dưới) & Cổng Đích (Phải dưới)
+    this._drawPortal(ctx, WAYPOINTS[0].x, WAYPOINTS[0].y, '#38f2d7', 'XUẤT');
+    this._drawPortal(ctx, WAYPOINTS[3].x, WAYPOINTS[3].y, '#ff5470', 'CỔNG');
+  }
+
+  _drawPortal(ctx, x, y, color, label) {
+    ctx.save();
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 24);
+    g.addColorStop(0, '#05070a');
+    g.addColorStop(0.65, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e8f4f8';
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + 32);
+    ctx.restore();
+  }
+
+  _drawTraps(ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const trap of this.traps) {
+      const t = TALISMAN_MAP[trap.talismanId];
+      const asset = this.assets.talismans[t.id];
+      if (trap.burning && trap.groundSheet) {
+        const frame = Math.floor(trap.burnElapsed * trap.groundSheet.fps) % trap.groundSheet.frames;
+        drawSpriteFrame(ctx, trap.groundSheet, frame, trap.x, trap.y, trap.groundSize || 78, 1.0);
+      } else if (trap.burning && asset?.collision) {
+        const total = asset.collision.frames;
+        const baseFrame = Math.floor(trap.burnElapsed * asset.collision.fps);
+        const mainSize = t.collisionSize || 112;
+        const sideSize = Math.round(mainSize * 0.82);
+
+        // Chồng 3 lớp lửa trái - phải - giữa cho bẫy cháy rực rỡ (sát thương vẫn giữ 1 nhịp / 500ms)
+        drawSpriteFrame(ctx, asset.collision, (baseFrame + 6) % total, trap.x - 16, trap.y + 4, sideSize, 0.85);
+        drawSpriteFrame(ctx, asset.collision, (baseFrame + 13) % total, trap.x + 16, trap.y - 4, sideSize, 0.85);
+        drawSpriteFrame(ctx, asset.collision, baseFrame % total, trap.x, trap.y, mainSize, 1.0);
+      } else if (asset?.trapAnim) {
+        const frame = Math.floor(trap.elapsed * asset.trapAnim.fps) % asset.trapAnim.frames;
+        drawSpriteFrame(ctx, asset.trapAnim, frame, trap.x, trap.y, t.trapSize || 48, 1.0);
+      } else {
+        ctx.strokeStyle = t.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(trap.x, trap.y, trap.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawBoard(ctx) {
+    // Khung nền bàn cờ 3x5 u tối
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 16, 22, 0.78)';
+    ctx.strokeStyle = 'rgba(96, 130, 150, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(BOARD_X - 14, BOARD_Y - 14, BOARD_W + 28, BOARD_H + 28, 16);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    const dragFrom = this.dragState ? this.slots[this.dragState.fromIndex] : null;
+
+    for (const slot of this.slots) {
+      const isValidMergeTarget =
+        dragFrom &&
+        slot.index !== dragFrom.index &&
+        slot.talismanId === dragFrom.talismanId &&
+        slot.pip === dragFrom.pip &&
+        dragFrom.pip < 7;
+
+      const rx = slot.x - SLOT_SIZE / 2;
+      const ry = slot.y - SLOT_SIZE / 2;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 26, 34, 0.92)';
+      ctx.strokeStyle = isValidMergeTarget ? '#ffe066' : 'rgba(72, 92, 108, 0.45)';
+      ctx.lineWidth = isValidMergeTarget ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, SLOT_SIZE, SLOT_SIZE, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      if (slot.talismanId && (!this.dragState || this.dragState.fromIndex !== slot.index)) {
+        this._drawDiceInSlot(ctx, slot.x, slot.y, slot.talismanId, slot.pip, slot.pulse, slot.buffDmgBonus > 0);
+        // Vẽ các luân xoay quanh Dice cho Mộc 07
+        if (slot.orbitCount > 0) {
+          const t = TALISMAN_MAP[slot.talismanId];
+          const asset = this.assets.talismans[slot.talismanId];
+          if (asset?.orbitSheet) {
+            const nowSec = performance.now() / 1000;
+            const frame = Math.floor(nowSec * asset.orbitSheet.fps) % asset.orbitSheet.frames;
+            for (let k = 0; k < slot.orbitCount; k++) {
+              const ang = nowSec * 2.6 + (k / slot.orbitCount) * Math.PI * 2;
+              const ox = slot.x + Math.cos(ang) * 28;
+              const oy = slot.y + Math.sin(ang) * 28;
+              drawSpriteFrame(ctx, asset.orbitSheet, frame, ox, oy, t?.orbitSize || 16, 1.0);
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Vòng hợp thành
+    for (const mr of this.mergeRings) {
+      const t = 1 - mr.life / mr.maxLife;
+      const r = mr.r + (mr.maxR - mr.r) * t;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - t);
+      ctx.strokeStyle = mr.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(mr.x, mr.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawDiceInSlot(ctx, x, y, talismanId, pip, pulse = 0, isBuffed = false) {
+    const t = TALISMAN_MAP[talismanId];
+    const asset = this.assets.talismans[talismanId];
+    const scale = 1 + pulse * 0.14;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Hào quang ngũ hành quanh viên Phù
+    const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 30);
+    g.addColorStop(0, t.glow);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Viền viên xúc xắc (viền vàng sáng nếu đang được Kim Buff)
+    ctx.fillStyle = '#141b24';
+    ctx.strokeStyle = isBuffed ? '#fff176' : t.border;
+    ctx.lineWidth = isBuffed ? 2.6 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-24, -24, 48, 48, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    // Icon võ lâm bên trong
+    if (asset?.icon) {
+      const cols = t.iconGrid?.cols || 1;
+      const fw = asset.icon.width / cols;
+      const fh = asset.icon.height;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(asset.icon, 0, 0, fw, fh, -16, -16, 32, 32);
+      ctx.globalAlpha = 1;
+    }
+
+    // Chấm sao (Pip 1-6 hoặc ★ 7) kiểu Random Dice
+    this._drawPips(ctx, pip, t.color);
+    ctx.restore();
+  }
+
+  _drawPips(ctx, pip, color) {
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#070b10';
+    ctx.lineWidth = 2;
+
+    if (pip >= 7) {
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeText('★', 0, 1);
+      ctx.fillText('★', 0, 1);
+      ctx.restore();
+      return;
+    }
+
+    const coords = {
+      1: [[0, 0]],
+      2: [[-10, -10], [10, 10]],
+      3: [[-11, -11], [0, 0], [11, 11]],
+      4: [[-10, -10], [10, -10], [-10, 10], [10, 10]],
+      5: [[-11, -11], [11, -11], [0, 0], [-11, 11], [11, 11]],
+      6: [[-10, -12], [10, -12], [-10, 0], [10, 0], [-10, 12], [10, 12]]
+    };
+
+    const pts = coords[pip] || coords[1];
+    for (const [px, py] of pts) {
+      ctx.beginPath();
+      ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawEnemies(ctx) {
+    for (const e of this.enemies) {
+      ctx.save();
+      // Bóng
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y + e.radius + 4, e.radius * 0.85, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thân quái / Boss
+      ctx.fillStyle = e.hitFlash > 0 ? '#e6fbff' : (e.isBoss ? '#591628' : '#2c2233');
+      ctx.strokeStyle = e.slowTimer > 0 ? '#4de1ff' : (e.poisonTimer > 0 ? '#6eff7a' : (e.isBoss ? '#ff4d6d' : '#9e7bb5'));
+      ctx.lineWidth = e.isBoss ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ký tự trên quái
+      ctx.fillStyle = e.isBoss ? '#ffd6de' : '#d8cce0';
+      ctx.font = `bold ${e.isBoss ? 12 : 10}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(e.isBoss ? 'BOSS' : 'QUÁI', e.x, e.y);
+
+      // Thanh máu
+      const bw = e.isBoss ? 48 : 30;
+      const bh = 5;
+      const bx = e.x - bw / 2;
+      const by = e.y - e.radius - 10;
+      ctx.fillStyle = '#120d14';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = e.isBoss ? '#ff3b5c' : '#e64949';
+      ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+      ctx.restore();
+
+      // Vẽ hiệu ứng debuff_collision trên đầu quái/Boss (giảm 50% size) nếu đang bị Kim Debuff
+      if (e.debuffTimer > 0 && e.debuffSheet) {
+        const frame = Math.floor(e.debuffElapsed * e.debuffSheet.fps) % e.debuffSheet.frames;
+        drawSpriteFrame(ctx, e.debuffSheet, frame, e.x, e.y - e.radius - 18, e.isBoss ? 34 : 24, 1.0);
+      }
+    }
+  }
+
+  _drawProjectiles(ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of this.projectiles) {
+      const t = TALISMAN_MAP[p.talismanId];
+      const asset = this.assets.talismans[p.talismanId];
+      if (asset?.projectileSheet) {
+        const sheet = asset.projectileSheet;
+        const frame = Math.floor(p.age * sheet.fps) % sheet.frames;
+        const spin = p.isBoomerang ? (p.age * 14) : (t.projectile?.noRotate ? 0 : p.angle);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (spin !== 0) ctx.rotate(spin);
+        drawSpriteFrame(ctx, sheet, frame, 0, 0, p.customSize || t.projectileSize || 32, 1.0);
+        ctx.restore();
+      } else {
+        let projImg = asset?.projectile?.img || null;
+        let projFrames = asset?.projectileFrames || [];
+        let projMaxDim = asset?.projectileMaxDim || 0;
+
+        if (p.buffWave && asset?.buffWaves) {
+          projImg = asset.buffWaves.img;
+          projFrames = asset.buffWaves.frames;
+          projMaxDim = asset.buffWaves.maxDim;
+        } else if (p.variantIndex >= 0 && asset?.projectileVariants?.[p.variantIndex]) {
+          const v = asset.projectileVariants[p.variantIndex];
+          projImg = v.img;
+          projFrames = v.frames;
+          projMaxDim = v.maxDim;
+        }
+
+        if (projImg && projFrames.length > 0) {
+          const total = projFrames.length;
+          const f = projFrames[p.frameIndex % total];
+          const maxD = projMaxDim || Math.max(f.sw, f.sh, 1);
+          const targetS = p.customSize || t.projectileSize || 36;
+          const scale = targetS / maxD;
+          const dw = f.sw * scale;
+          const dh = f.sh * scale;
+
+          // Chỉ bù góc dư khi số hướng <= 24; nếu >= 32 hướng (64..128 frame) thì góc đã siêu mịn
+          const residual = total <= 24
+            ? normalizeAngle(p.angle - (Math.PI / 2 + (p.frameIndex / total) * Math.PI * 2))
+            : 0;
+
+          ctx.save();
+          if (p.targetLost) ctx.globalAlpha = Math.max(0, p.life / 0.35);
+          ctx.translate(p.x, p.y);
+          if (residual !== 0) ctx.rotate(residual);
+          ctx.drawImage(projImg, f.sx, f.sy, f.sw, f.sh, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = t.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawVFX(ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const le of this.latchedEffects) {
+      if (le.sheet) {
+        const frame = Math.floor(le.elapsed * le.sheet.fps) % le.sheet.frames;
+        if (le.crispContrast) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.filter = 'contrast(1.4) brightness(0.85)';
+          drawSpriteFrame(ctx, le.sheet, frame, le.x, le.y, le.targetSize || 54, 1.0);
+          ctx.restore();
+        } else {
+          drawSpriteFrame(ctx, le.sheet, frame, le.x, le.y, le.targetSize || 54, 1.0);
+        }
+      }
+      if (le.sheet2) {
+        const frame2 = Math.floor(le.elapsed * le.sheet2.fps) % le.sheet2.frames;
+        drawSpriteFrame(ctx, le.sheet2, frame2, le.x, le.y - 10, le.targetSize2 || 38, 1.0);
+      }
+      if (le.centerCollision) {
+        const frameC = Math.floor(le.elapsed * le.centerCollision.fps) % le.centerCollision.frames;
+        drawSpriteFrame(ctx, le.centerCollision, frameC, le.x, le.y, le.centerCollisionSize || 30, 1.0);
+      }
+    }
+    for (const fx of this.vfx) {
+      const progress = fx.elapsed / fx.duration;
+      const total = fx.sheet.frames;
+      const frame = fx.loop
+        ? Math.floor(fx.elapsed * fx.sheet.fps) % total
+        : Math.min(total - 1, Math.floor(progress * total));
+      if (fx.spin) {
+        ctx.save();
+        ctx.translate(fx.x, fx.y);
+        ctx.rotate(fx.elapsed * 12);
+        drawSpriteFrame(ctx, fx.sheet, frame, 0, 0, fx.targetSize || 48, 1.0);
+        ctx.restore();
+      } else {
+        drawSpriteFrame(ctx, fx.sheet, frame, fx.x, fx.y, fx.targetSize || 48, 1.0);
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawShards(ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const s of this.shards) {
+      ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.angle);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-6, -4);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _drawFloatingTexts(ctx) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    for (const ft of this.floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.font = `bold ${ft.size}px system-ui, sans-serif`;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.restore();
+  }
+
+  _drawDragGhost(ctx) {
+    if (!this.dragState) return;
+    const fromSlot = this.slots[this.dragState.fromIndex];
+    if (!fromSlot || !fromSlot.talismanId) return;
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    this._drawDiceInSlot(ctx, this.dragState.x, this.dragState.y, fromSlot.talismanId, fromSlot.pip, 0.15);
+    ctx.restore();
+  }
+}

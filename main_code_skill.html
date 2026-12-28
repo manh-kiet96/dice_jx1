@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Skill: 16 Hướng Kiếm + Combo 4 Lớp Hiệu Ứng Nổ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0b0e;
+      color: #e6dfd3;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 10px;
+    }
+    h2 { font-size: 18px; color: #7ae2ff; letter-spacing: 0.4px; }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #16161b;
+      border: 1px solid #2b2b36;
+      padding: 12px 16px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 980px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      border-bottom: 1px solid #24242e;
+      padding-bottom: 8px;
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 96px;
+      text-align: center;
+    }
+    .tag-main { background: #163a47; color: #7ae2ff; }
+    .tag-fx1 { background: #4a3514; color: #ffd479; }
+    .tag-fx2 { background: #4a2014; color: #ff9c79; }
+    .tag-fx3 { background: #3b144a; color: #e294ff; }
+    .tag-fx4 { background: #18422b; color: #79ffb0; }
+
+    label {
+      font-size: 12px;
+      color: #c2bcb2;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 54px;
+      background: #0b0b0e;
+      color: #fff;
+      border: 1px solid #3c3c4a;
+      border-radius: 6px;
+      padding: 3px 5px;
+      font-size: 12px;
+    }
+    input[type="file"] { font-size: 11px; max-width: 185px; }
+    button {
+      background: linear-gradient(135deg, #1b6f8a, #3ec4e0);
+      color: #06181f;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.96); }
+    button.secondary { background: #282834; color: #e6dfd3; }
+    .status {
+      font-size: 12px;
+      color: #8ee6ff;
+      background: #122129;
+      border: 1px solid #244554;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+    canvas {
+      background: radial-gradient(circle at 68% 50%, #15212b 0%, #0b0c10 75%);
+      border: 1px solid #2b3e4a;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      cursor: crosshair;
+    }
+    .hint {
+      font-size: 12px;
+      color: #968f84;
+      text-align: center;
+      max-width: 880px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <h2>Test Skill: 16 Hướng Kiếm + Chuỗi 4 Hiệu Ứng Chồng Lớp & Mảnh Vỡ</h2>
+
+  <div class="panel">
+    <!-- Hàng điều khiển chính & Kiếm bay -->
+    <div class="row">
+      <button id="castBtn">Phóng Kiếm (Space)</button>
+      <button id="autoBtn" class="secondary">Tự động: TẮT</button>
+      <span class="tag tag-main">Kiếm (16 hướng)</span>
+      <label><input type="file" id="swordInput" accept="image/*" /></label>
+      <label>Số kiếm: <input type="number" id="projCount" value="6" min="1" max="36" /></label>
+      <label>Góc quạt: <input type="number" id="spreadDeg" value="95" min="0" max="360" /></label>
+      <label>Tốc độ: <input type="number" id="projSpeed" value="540" min="150" max="1200" /></label>
+      <label>Tỉ lệ: <input type="number" id="swordScale" value="0.72" min="0.2" max="2.5" step="0.05" /></label>
+      <label><input type="checkbox" id="reverseDir" /> Đảo chiều góc</label>
+    </div>
+
+    <!-- Hàng Hiệu ứng 1 -->
+    <div class="row">
+      <span class="tag tag-fx1">1. Trúng đòn</span>
+      <label><input type="file" id="fx1Input" accept="image/*" /></label>
+      <label>Frame: <input type="number" id="fx1Frames" value="7" min="1" max="40" /></label>
+      <label>FPS: <input type="number" id="fx1Fps" value="16" min="1" max="60" /></label>
+      <label>Tỉ lệ: <input type="number" id="fx1Scale" value="1.3" min="0.2" max="5" step="0.1" /></label>
+      <span style="font-size:11px;color:#8c867c;">(Xuất hiện tại tâm Boss khi kiếm chạm)</span>
+    </div>
+
+    <!-- Hàng Hiệu ứng 2 -->
+    <div class="row">
+      <span class="tag tag-fx2">2. Chồng lớp 2</span>
+      <label><input type="file" id="fx2Input" accept="image/*" /></label>
+      <label>Frame: <input type="number" id="fx2Frames" value="7" min="1" max="40" /></label>
+      <label>FPS: <input type="number" id="fx2Fps" value="16" min="1" max="60" /></label>
+      <label>Tỉ lệ: <input type="number" id="fx2Scale" value="1.5" min="0.2" max="5" step="0.1" /></label>
+      <span style="font-size:11px;color:#8c867c;">(Đè lên khi Hiệu ứng 1 chạy được 50% frame)</span>
+    </div>
+
+    <!-- Hàng Hiệu ứng 3 -->
+    <div class="row">
+      <span class="tag tag-fx3">3. Chồng lớp 3</span>
+      <label><input type="file" id="fx3Input" accept="image/*" /></label>
+      <label>Frame: <input type="number" id="fx3Frames" value="7" min="1" max="40" /></label>
+      <label>FPS: <input type="number" id="fx3Fps" value="16" min="1" max="60" /></label>
+      <label>Tỉ lệ: <input type="number" id="fx3Scale" value="1.7" min="0.2" max="5" step="0.1" /></label>
+      <span style="font-size:11px;color:#8c867c;">(Đè lên khi Hiệu ứng 2 chạy được 50% frame)</span>
+    </div>
+
+    <!-- Hàng Hiệu ứng 4: Mảnh vỡ -->
+    <div class="row">
+      <span class="tag tag-fx4">4. Mảnh vỡ 4 hướng</span>
+      <label><input type="file" id="fx4Input" accept="image/*" /></label>
+      <label>Frame: <input type="number" id="fx4Frames" value="7" min="1" max="40" /></label>
+      <label>FPS: <input type="number" id="fx4Fps" value="18" min="1" max="60" /></label>
+      <label>Tỉ lệ: <input type="number" id="fx4Scale" value="0.9" min="0.2" max="4" step="0.1" /></label>
+      <label>Tốc độ vỡ: <input type="number" id="shardSpeed" value="280" min="80" max="900" /></label>
+      <label>Thời gian bay(s): <input type="number" id="shardLife" value="1.1" min="0.3" max="4" step="0.1" /></label>
+    </div>
+  </div>
+
+  <div class="status" id="statusText">Sẵn sàng! Chưa nạp ảnh nào sẽ dùng hiệu ứng vẽ mô phỏng tạm để bạn test ngay chuỗi 4 lớp.</div>
+
+  <canvas id="gameCanvas" width="840" height="440"></canvas>
+
+  <div class="hint">
+    Tất cả ảnh hiệu ứng 1, 2, 3, 4 đều dùng chế độ hòa trộn <code>lighter</code> để tự động khử nền đen. Nhấn <b>Space</b> hoặc <b>click vào màn hình</b> để bắn.
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('statusText');
+
+    // Quản lý tài nguyên ảnh nạp vào
+    const assets = {
+      sword: { img: new Image(), loaded: false, frames: [] },
+      fx1: { img: new Image(), loaded: false },
+      fx2: { img: new Image(), loaded: false },
+      fx3: { img: new Image(), loaded: false },
+      fx4: { img: new Image(), loaded: false },
+    };
+
+    const TOTAL_DIRS = 16;
+
+    // Tự động tách nguyên từng thanh kiếm dựa trên nền đen (BFS)
+    function detectSwordFrames(img) {
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0);
+
+      const { width, height } = off;
+      const data = octx.getImageData(0, 0, width, height).data;
+      const visited = new Uint8Array(width * height);
+      const threshold = 22;
+      const boxes = [];
+
+      const isBright = (idx) => {
+        const p = idx * 4;
+        return data[p] > threshold || data[p + 1] > threshold || data[p + 2] > threshold;
+      };
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const start = y * width + x;
+          if (visited[start] || !isBright(start)) continue;
+
+          let minX = x, maxX = x, minY = y, maxY = y;
+          const queue = [start];
+          visited[start] = 1;
+          let count = 0;
+
+          while (queue.length > 0) {
+            const cur = queue.pop();
+            const cx = cur % width;
+            const cy = (cur - cx) / width;
+            count++;
+
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                const nx = cx + dx;
+                const ny = cy + dy;
+                if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+                const nIdx = ny * width + nx;
+                if (!visited[nIdx] && isBright(nIdx)) {
+                  visited[nIdx] = 1;
+                  queue.push(nIdx);
+                }
+              }
+            }
+          }
+
+          if (count > 80) {
+            const pad = 4;
+            const sx = Math.max(0, minX - pad);
+            const sy = Math.max(0, minY - pad);
+            const sw = Math.min(width - sx, maxX - minX + 1 + pad * 2);
+            const sh = Math.min(height - sy, maxY - minY + 1 + pad * 2);
+            boxes.push({ sx, sy, sw, sh, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 });
+          }
+        }
+      }
+
+      const rowHeight = height / 2;
+      boxes.sort((a, b) => {
+        const rowA = Math.floor(a.cy / rowHeight);
+        const rowB = Math.floor(b.cy / rowHeight);
+        if (rowA !== rowB) return rowA - rowB;
+        return a.cx - b.cx;
+      });
+      return boxes;
+    }
+
+    function bindFileInput(inputId, key, label, isSword = false) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          assets[key].img = img;
+          if (isSword) {
+            try {
+              assets[key].frames = detectSwordFrames(img);
+              assets[key].loaded = assets[key].frames.length > 0;
+              statusText.textContent = `Đã nạp ${label}: "${file.name}" — Tách được ${assets[key].frames.length} thanh kiếm.`;
+            } catch {
+              assets[key].loaded = false;
+              statusText.textContent = `Lỗi đọc pixel ảnh kiếm "${file.name}".`;
+            }
+          } else {
+            assets[key].loaded = true;
+            statusText.textContent = `Đã nạp ${label}: "${file.name}" (${img.width}×${img.height}px).`;
+          }
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    bindFileInput('swordInput', 'sword', 'Ảnh kiếm', true);
+    bindFileInput('fx1Input', 'fx1', 'Hiệu ứng 1');
+    bindFileInput('fx2Input', 'fx2', 'Hiệu ứng 2');
+    bindFileInput('fx3Input', 'fx3', 'Hiệu ứng 3');
+    bindFileInput('fx4Input', 'fx4', 'Mảnh vỡ 4');
+
+    const caster = { x: 110, y: 220 };
+    const boss = {
+      x: 610,
+      y: 220,
+      dir: 1,
+      speed: 95,
+      radius: 44,
+      hp: 8000,
+      maxHp: 8000,
+      hitFlash: 0,
+      shake: 0,
+    };
+
+    const projectiles = [];
+    const hitEffects = []; // Chứa lớp 1, 2, 3
+    const shards = [];     // Chứa hiệu ứng 4 (mảnh vỡ tỏa 4 hướng)
+    const floatingTexts = [];
+    let autoCast = false;
+    let autoTimer = 0;
+
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function getDirectionFrame(angle) {
+      const count = assets.sword.frames.length > 0 ? assets.sword.frames.length : TOTAL_DIRS;
+      const reverse = document.getElementById('reverseDir').checked;
+      let normalized = reverse ? (Math.PI / 2 - angle) : (angle - Math.PI / 2);
+      normalized = ((normalized % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return Math.round((normalized / (Math.PI * 2)) * count) % count;
+    }
+
+    function castSwords() {
+      const count = Math.max(1, parseInt(document.getElementById('projCount').value, 10) || 6);
+      const spreadDeg = Math.max(0, parseFloat(document.getElementById('spreadDeg').value) || 95);
+      const speed = Math.max(100, parseFloat(document.getElementById('projSpeed').value) || 540);
+      const scale = Math.max(0.2, parseFloat(document.getElementById('swordScale').value) || 0.72);
+
+      const baseAngle = Math.atan2(boss.y - caster.y, boss.x - caster.x);
+      const spreadRad = (spreadDeg * Math.PI) / 180;
+
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0 : i / (count - 1) - 0.5;
+        const angle = baseAngle + t * spreadRad;
+        projectiles.push({
+          x: caster.x,
+          y: caster.y,
+          vx: Math.cos(angle) * speed * 0.75,
+          vy: Math.sin(angle) * speed * 0.75,
+          angle,
+          speed,
+          frameIndex: getDirectionFrame(angle),
+          radius: 16,
+          damage: 110 + Math.floor(Math.random() * 40),
+          life: 4.0,
+          scale,
+          age: 0,
+          homingDelay: 0.14,
+          turnRate: 8.5 + (Math.random() - 0.5) * 2.0,
+        });
+      }
+    }
+
+    // Sinh hiệu ứng theo lớp 1 -> 2 -> 3 tại trung tâm Boss
+    function spawnLayeredHit(layer) {
+      const frames = Math.max(1, parseInt(document.getElementById(`fx${layer}Frames`).value, 10) || 7);
+      const fps = Math.max(1, parseInt(document.getElementById(`fx${layer}Fps`).value, 10) || 16);
+      const scale = Math.max(0.2, parseFloat(document.getElementById(`fx${layer}Scale`).value) || 1.3);
+
+      hitEffects.push({
+        layer,
+        x: boss.x,
+        y: boss.y,
+        elapsed: 0,
+        totalFrames: frames,
+        fps,
+        scale,
+        hasTriggeredNext: false, // Đảm bảo chỉ kích hoạt lớp tiếp theo đúng 1 lần
+      });
+    }
+
+    // Sinh hiệu ứng 4: 4 mảnh vỡ tỏa ra 4 hướng từ trung tâm Boss và liên tục đổi góc bay ngẫu nhiên
+    function spawnShardsFromCenter(cx, cy) {
+      const frames = Math.max(1, parseInt(document.getElementById('fx4Frames').value, 10) || 7);
+      const fps = Math.max(1, parseInt(document.getElementById('fx4Fps').value, 10) || 18);
+      const scale = Math.max(0.2, parseFloat(document.getElementById('fx4Scale').value) || 0.9);
+      const baseSpeed = Math.max(80, parseFloat(document.getElementById('shardSpeed').value) || 280);
+      const maxLife = Math.max(0.3, parseFloat(document.getElementById('shardLife').value) || 1.1);
+
+      // 4 hướng cơ bản chia đều vòng tròn 360° (+ chút lệch ngẫu nhiên ban đầu)
+      const baseAngles = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+      const randomOffset = Math.random() * (Math.PI / 4);
+
+      for (let i = 0; i < 4; i++) {
+        const angle = baseAngles[i] + randomOffset + (Math.random() - 0.5) * 0.25;
+        const speed = baseSpeed * (0.85 + Math.random() * 0.35);
+
+        shards.push({
+          x: cx,
+          y: cy,
+          angle,
+          speed,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          elapsed: 0,
+          life: maxLife,
+          maxLife,
+          totalFrames: frames,
+          fps,
+          scale,
+          turnTimer: 0.08 + Math.random() * 0.08, // Thời gian đổi góc bay tiếp theo
+        });
+      }
+    }
+
+    document.getElementById('castBtn').addEventListener('click', castSwords);
+    canvas.addEventListener('click', castSwords);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        castSwords();
+      }
+    });
+    const autoBtn = document.getElementById('autoBtn');
+    autoBtn.addEventListener('click', () => {
+      autoCast = !autoCast;
+      autoBtn.textContent = autoCast ? 'Tự động: BẬT' : 'Tự động: TẮT';
+    });
+
+    function update(dt) {
+      boss.y += boss.dir * boss.speed * dt;
+      if (boss.y < 100) boss.dir = 1;
+      if (boss.y > canvas.height - 100) boss.dir = -1;
+
+      if (boss.hitFlash > 0) boss.hitFlash -= dt;
+      if (boss.shake > 0) boss.shake -= dt;
+
+      if (autoCast) {
+        autoTimer -= dt;
+        if (autoTimer <= 0) {
+          castSwords();
+          autoTimer = 1.1;
+        }
+      }
+
+      // 1. Cập nhật kiếm bay (Homing vào tâm Boss)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.age += dt;
+        p.life -= dt;
+
+        if (p.age >= p.homingDelay) {
+          const targetAngle = Math.atan2(boss.y - p.y, boss.x - p.x);
+          const diff = normalizeAngle(targetAngle - p.angle);
+          const maxTurn = p.turnRate * dt;
+          p.angle = Math.abs(diff) <= maxTurn ? targetAngle : p.angle + Math.sign(diff) * maxTurn;
+
+          const currentSpeed = Math.min(p.speed, Math.hypot(p.vx, p.vy) + 520 * dt);
+          p.vx = Math.cos(p.angle) * currentSpeed;
+          p.vy = Math.sin(p.angle) * currentSpeed;
+          p.frameIndex = getDirectionFrame(p.angle);
+        }
+
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        const dist = Math.hypot(p.x - boss.x, p.y - boss.y);
+        if (dist <= boss.radius + p.radius) {
+          boss.hp -= p.damage;
+          if (boss.hp <= 0) boss.hp = boss.maxHp;
+          boss.hitFlash = 0.1;
+          boss.shake = 0.14;
+
+          // Kích hoạt Hiệu ứng 1 tại trung tâm Boss + Hiệu ứng 4 (mảnh vỡ tỏa 4 hướng)
+          spawnLayeredHit(1);
+          spawnShardsFromCenter(boss.x, boss.y);
+
+          floatingTexts.push({
+            x: boss.x + (Math.random() - 0.5) * 32,
+            y: boss.y - boss.radius - 10,
+            text: `-${p.damage}`,
+            life: 0.65,
+            maxLife: 0.65,
+          });
+
+          projectiles.splice(i, 1);
+          continue;
+        }
+
+        if (p.life <= 0) projectiles.splice(i, 1);
+      }
+
+      // 2. Cập nhật chuỗi Hiệu ứng 1 -> 2 -> 3 (tất cả đè lên trung tâm Boss)
+      for (let i = hitEffects.length - 1; i >= 0; i--) {
+        const fx = hitEffects[i];
+        fx.elapsed += dt;
+        // Luôn khóa vị trí tại trung tâm người Boss
+        fx.x = boss.x;
+        fx.y = boss.y;
+
+        const currentFrame = Math.floor(fx.elapsed * fx.fps);
+        const halfFrame = Math.max(1, Math.floor(fx.totalFrames / 2));
+
+        // Khi chạy được nửa số frame -> kích hoạt lớp đè tiếp theo
+        if (!fx.hasTriggeredNext && currentFrame >= halfFrame) {
+          fx.hasTriggeredNext = true;
+          if (fx.layer === 1) spawnLayeredHit(2);
+          else if (fx.layer === 2) spawnLayeredHit(3);
+        }
+
+        if (currentFrame >= fx.totalFrames) {
+          hitEffects.splice(i, 1);
+        }
+      }
+
+      // 3. Cập nhật Hiệu ứng 4 (Mảnh vỡ tỏa 4 hướng và liên tục đổi hướng ngẫu nhiên)
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.elapsed += dt;
+        s.life -= dt;
+        s.turnTimer -= dt;
+
+        // Hết timer -> bẻ góc ngẫu nhiên để tạo đường bay zic-zac/mảnh vỡ đẹp mắt
+        if (s.turnTimer <= 0) {
+          const deltaAngle = (Math.random() - 0.5) * (Math.PI * 0.65); // Lệch ngẫu nhiên ±58°
+          s.angle += deltaAngle;
+          s.vx = Math.cos(s.angle) * s.speed;
+          s.vy = Math.sin(s.angle) * s.speed;
+          s.turnTimer = 0.09 + Math.random() * 0.1;
+        }
+
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        if (s.life <= 0) shards.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 48 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    function drawCaster() {
+      ctx.save();
+      ctx.fillStyle = '#1e2c36';
+      ctx.strokeStyle = '#5ee0ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(caster.x, caster.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#a4f0ff';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Xuất chiêu', caster.x, caster.y + 42);
+      ctx.restore();
+    }
+
+    function drawBoss() {
+      const ox = boss.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
+      const oy = boss.shake > 0 ? (Math.random() - 0.5) * 10 : 0;
+      const bx = boss.x + ox;
+      const by = boss.y + oy;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(bx, by + boss.radius + 12, boss.radius * 0.9, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = boss.hitFlash > 0 ? '#d9fbff' : '#4a2330';
+      ctx.strokeStyle = boss.hitFlash > 0 ? '#70ebff' : '#c95c78';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(bx, by, boss.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = boss.hitFlash > 0 ? '#062028' : '#ffd8df';
+      ctx.font = 'bold 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BOSS', bx, by + 5);
+
+      const bw = 110;
+      const bh = 10;
+      const barX = bx - bw / 2;
+      const barY = by - boss.radius - 26;
+      ctx.fillStyle = '#1f1519';
+      ctx.fillRect(barX, barY, bw, bh);
+      ctx.fillStyle = '#e04141';
+      ctx.fillRect(barX, barY, bw * Math.max(0, boss.hp / boss.maxHp), bh);
+      ctx.strokeStyle = '#7a4f5c';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, bw, bh);
+    }
+
+    function drawProjectiles() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (const p of projectiles) {
+        if (assets.sword.loaded && assets.sword.frames.length > 0) {
+          const f = assets.sword.frames[p.frameIndex % assets.sword.frames.length];
+          const drawW = f.sw * p.scale;
+          const drawH = f.sh * p.scale;
+          ctx.drawImage(
+            assets.sword.img,
+            f.sx, f.sy, f.sw, f.sh,
+            p.x - drawW / 2, p.y - drawH / 2,
+            drawW, drawH
+          );
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = '#70ecff';
+          ctx.fillRect(-16, -3, 32, 6);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Vẽ đè theo đúng thứ tự: Lớp 1 -> Lớp 2 -> Lớp 3
+    function drawHitEffects() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      const layerColors = { 1: '#ffd479', 2: '#ff8a5c', 3: '#d978ff' };
+
+      for (let layer = 1; layer <= 3; layer++) {
+        const asset = assets[`fx${layer}`];
+        for (const fx of hitEffects) {
+          if (fx.layer !== layer) continue;
+
+          if (asset.loaded) {
+            const fw = asset.img.width / fx.totalFrames;
+            const fh = asset.img.height;
+            const frameIdx = Math.min(fx.totalFrames - 1, Math.floor(fx.elapsed * fx.fps));
+            const sx = frameIdx * fw;
+            const drawW = fw * fx.scale;
+            const drawH = fh * fx.scale;
+
+            ctx.drawImage(
+              asset.img,
+              sx, 0, fw, fh,
+              fx.x - drawW / 2,
+              fx.y - drawH / 2,
+              drawW, drawH
+            );
+          } else {
+            // Vẽ vòng tròn mô phỏng tạm nếu chưa nạp file ảnh cho lớp này
+            const progress = Math.min(1, (fx.elapsed * fx.fps) / fx.totalFrames);
+            const r = (18 + layer * 14) + progress * 34;
+            ctx.globalAlpha = Math.max(0, 1 - progress);
+            ctx.strokeStyle = layerColors[layer];
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Vẽ Hiệu ứng 4 (Mảnh vỡ tỏa 4 hướng + tự xoay góc theo hướng bay)
+    function drawShards() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (const s of shards) {
+        const alpha = Math.max(0, s.life / s.maxLife);
+        ctx.globalAlpha = alpha;
+
+        if (assets.fx4.loaded) {
+          const fw = assets.fx4.img.width / s.totalFrames;
+          const fh = assets.fx4.img.height;
+          const frameIdx = Math.floor(s.elapsed * s.fps) % s.totalFrames;
+          const sx = frameIdx * fw;
+          const drawW = fw * s.scale;
+          const drawH = fh * s.scale;
+
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+          ctx.drawImage(
+            assets.fx4.img,
+            sx, 0, fw, fh,
+            -drawW / 2, -drawH / 2,
+            drawW, drawH
+          );
+          ctx.restore();
+        } else {
+          // Hình mảnh vỡ mô phỏng tạm nếu chưa nạp file ảnh
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+          ctx.fillStyle = '#79ffb0';
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(-8, -5);
+          ctx.lineTo(-4, 0);
+          ctx.lineTo(-8, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawFloatingTexts() {
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = '#a8f6ff';
+        ctx.strokeStyle = '#07222b';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawCaster();
+      drawBoss();
+      drawProjectiles();
+      drawHitEffects(); // Vẽ đè Lớp 1 -> Lớp 2 -> Lớp 3 lên người Boss
+      drawShards();     // Vẽ Mảnh vỡ tỏa ra 4 hướng
+      drawFloatingTexts();
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "id": "hoa_fly_01",
+  "name": "Hỏa Fly 01",
+  "shortName": "Hỏa Fly",
+  "element": "hoa",
+  "skill_type": "fly_instant",
+  "tags": [
+    "fly",
+    "aoe"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast.png",
+      "mode": "apng",
+      "fps": 16,
+      "size": 56
+    }
+  },
+  "baseStats": {
+    "damage": 160,
+    "cooldownSec": 2.0,
+    "castRange": 270,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

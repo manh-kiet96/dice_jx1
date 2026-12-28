@@ -1,0 +1,60 @@
+{
+  "id": "kim_trap_01",
+  "name": "Kim Trận 01",
+  "shortName": "Kim Bẫy",
+  "element": "kim",
+  "skill_type": "trap",
+  "tags": [
+    "trap",
+    "aoe"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 36
+    },
+    "main_cast": {
+      "file": "skill_trap.webp",
+      "mode": "grid",
+      "cols": 16,
+      "rows": 2,
+      "frames": 30,
+      "fps": 24,
+      "size": 48
+    },
+    "collision": {
+      "file": "collision.webp",
+      "mode": "grid",
+      "cols": 8,
+      "rows": 2,
+      "frames": 16,
+      "fps": 24,
+      "size": 112
+    }
+  },
+  "baseStats": {
+    "damage": 110,
+    "cooldownSec": 2.3,
+    "castRange": 340,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "trapConfig": {
+    "lookAheadDist": 65,
+    "trapRadius": 28,
+    "groundBurnSec": 3.5,
+    "tickIntervalMs": 500
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}
