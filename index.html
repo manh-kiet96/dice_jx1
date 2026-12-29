@@ -378,8 +378,7 @@
       <span class="stage-badge" id="heroElemTop">Kim</span>
     </div>
     <div class="res-group">
-      <div class="res-pill">🪙 <span id="silverVal">600</span> Bạc</div>
-      <div class="res-pill">🏆 <span id="goldVal">20</span> Vàng</div>
+      <div class="res-pill">🪙 <span id="silverVal">500</span> Bạc</div>
       <div class="res-pill">⚔️ <span id="repVal">0</span></div>
       <button class="btn-jx" id="muteBtn" title="Âm thanh & Nhạc nền">🔊</button>
     </div>
@@ -510,13 +509,13 @@
         <div class="grid-cards">
           <div class="sub-card">
             <strong>🎁 Rương Trang Bị Ngẫu Nhiên</strong>
-            <span class="muted">Mở ra trang bị Tinh Xảo / Hiếm / Hoàng Kim</span>
-            <button class="btn-jx gold" id="buyEquipChestBtn">Mua 300 Bạc</button>
+            <span class="muted">Mở ra Vũ Khí/Bao Tay, Nhẫn hoặc Ngọc Bội</span>
+            <button class="btn-jx gold" id="buyEquipChestBtn">Mua 350 Bạc</button>
           </div>
           <div class="sub-card">
             <strong>📘 Rương Bí Kíp Class 02–03</strong>
             <span class="muted">Mở ngẫu nhiên 1 Bí Kíp võ công cao cấp</span>
-            <button class="btn-jx primary" id="buyBookChestBtn">Mua 15 Vàng</button>
+            <button class="btn-jx primary" id="buyBookChestBtn">Mua 2.500 Bạc</button>
           </div>
         </div>
       </div>
@@ -530,17 +529,17 @@
     <section class="view" id="viewPk">
       <div class="panel-card">
         <div class="panel-title"><span>🥊 Ghost PK — Đấu Bóng Cao Thủ</span></div>
-        <p class="muted" style="margin:0 0 10px;">So tài trực tiếp với đội hình bóng của cao thủ trên Bảng Xếp Hạng để nhận Vàng & Danh Vọng.</p>
+        <p class="muted" style="margin:0 0 10px;">So tài trực tiếp với đội hình bóng của cao thủ trên Bảng Xếp Hạng để nhận Bạc & Danh Vọng.</p>
         <div class="grid-cards" id="ghostList"></div>
       </div>
     </section>
 
-    <!-- 7. CẨM NANG KỸ NĂNG -->
+    <!-- 7. CẨM NANG — HỆ THỐNG SKILL TREE (CLASS 01 -> CLASS 03 & BUFF) -->
     <section class="view" id="viewGuide">
       <div class="panel-card">
-        <div class="panel-title"><span>📖 Cẩm Nang Toàn Bộ 53 Kỹ Năng</span></div>
+        <div class="panel-title"><span>🌳 Skill Tree Võ Lâm (Nhấn vào chiêu để xem chi tiết)</span></div>
         <div class="filter-tabs" id="guideFilterTabs"></div>
-        <div class="grid-cards" id="guideGrid"></div>
+        <div id="guideGrid"></div>
       </div>
     </section>
   </main>
@@ -562,7 +561,7 @@
     <div class="modal-box">
       <img src="./assets/map/title_cover.jpg" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
       <h3 style="margin:0 0 4px;color:var(--accent-gold);">Khởi Tạo Hiệp Khách</h3>
-      <p class="muted" style="margin:0;">Nhận ngay Bộ 5 Kỹ Năng Cơ Bản & 600 Bạc hành tẩu giang hồ</p>
+      <p class="muted" style="margin:0;">Nhận ngay Bộ 5 Kỹ Năng Cơ Bản & 500 Bạc hành tẩu giang hồ</p>
       <input type="text" id="heroNameInput" placeholder="Nhập danh xưng hiệp khách..." maxlength="20" value="Tiêu Phong" />
       <div class="el-pick" id="elPickGroup">
         <div class="el-opt active" data-el="kim">⚔️ Kim</div>
@@ -572,6 +571,15 @@
         <div class="el-opt" data-el="tho">⚡ Thổ</div>
       </div>
       <button class="btn-jx gold" id="confirmHeroBtn" style="width:100%;padding:10px;font-size:14px;">Bắt Đầu Hành Tẩu</button>
+    </div>
+  </div>
+
+  <!-- Modal Xem Chi Tiết Item / Kỹ Năng (khi nhấn giữ / đè hoặc bấm xem) -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-box" style="text-align:left;">
+      <h3 id="detailTitle" style="margin:0 0 8px;color:var(--accent-gold);">Thông tin</h3>
+      <div id="detailBody" class="muted" style="margin-bottom:14px;line-height:1.65;font-size:12px;"></div>
+      <button class="btn-jx gold" id="detailCloseBtn" style="width:100%;padding:9px;">Đóng</button>
     </div>
   </div>
 
@@ -633,12 +641,55 @@
       renderAllViews();
     }
 
+    function showDetailModal(title, html) {
+      document.getElementById('detailTitle').innerHTML = title;
+      document.getElementById('detailBody').innerHTML = html;
+      document.getElementById('detailModal').classList.add('show');
+    }
+
+    function showSkillDetail(t) {
+      if (!t) return;
+      const unlocked = rpg.data ? !!rpg.data.unlockedSkills[t.id] : true;
+      const lv = rpg.data ? (rpg.data.skillLevels[t.id] || 1) : 1;
+      const shards = rpg.data ? (rpg.data.skillShards[t.id] || 0) : 0;
+      showDetailModal(
+        `<img src="${t.icon}" style="width:24px;height:24px;vertical-align:middle;margin-right:6px;" />${t.name}`,
+        `<div><strong>Hệ:</strong> ${t.elementLabel} · <strong>Class 0${t.classNum || 1}</strong> · <strong>Hồi chiêu:</strong> ${t.cooldown}s</div>
+         <div><strong>Trạng thái:</strong> ${unlocked ? `Đã học (Lv.${lv}/20 · ${shards} Mảnh)` : 'Chưa mở (Cần nhặt Bí Kíp)'}</div>
+         <div><strong>Sát thương:</strong> Lv.1 = ${t.damageLv1 || t.damage} → Lv.20 = ${t.damageLv20 || t.damage}</div>
+         <div style="margin-top:6px;"><strong>Mô tả:</strong> ${t.desc || `Kỹ năng ${t.elementLabel} thuộc nhánh Class 0${t.classNum || 1}, mở khóa thêm hiệu ứng ở Lv.10 và Lv.20.`}</div>`
+      );
+    }
+
+    function showItemDetail(it) {
+      if (!it) return;
+      const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
+      showDetailModal(
+        `<span style="color:${r.color};">${it.name}</span>`,
+        `<div><strong>Phẩm chất:</strong> <span style="color:${r.color};">${r.name}</span></div>
+         <div><strong>+Công:</strong> ${Math.round(it.stats.dmgPct * 100)}% &nbsp;·&nbsp; <strong>+Tốc đánh:</strong> ${Math.round(it.stats.spdPct * 100)}%</div>
+         <div><strong>+Hội tâm:</strong> ${Math.round(it.stats.critPct * 100)}% &nbsp;·&nbsp; <strong>+Xuyên kháng:</strong> ${Math.round(it.stats.armorPenPct * 100)}%</div>
+         <div><strong>+Hiệu lực Buff:</strong> ${Math.round(it.stats.buffPowerPct * 100)}%</div>
+         <div style="margin-top:6px;">Gắn vào kỹ năng Công hoặc Buff ở tab <strong>Trang Bị</strong>.</div>`
+      );
+    }
+
+    function attachLongPress(el, onHold) {
+      let timer = null;
+      el.addEventListener('pointerdown', () => {
+        timer = setTimeout(() => { timer = null; onHold(); }, 380);
+      });
+      const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointerleave', cancel);
+      el.addEventListener('pointercancel', cancel);
+    }
+
     function renderTopBar() {
       if (!rpg.data) return;
       document.getElementById('heroNameTop').textContent = rpg.data.name;
       document.getElementById('heroElemTop').textContent = rpg.data.element.toUpperCase();
       document.getElementById('silverVal').textContent = rpg.data.silver;
-      document.getElementById('goldVal').textContent = rpg.data.gold;
       document.getElementById('repVal').textContent = rpg.data.reputation;
     }
 
@@ -662,7 +713,7 @@
         card.innerHTML = `
           <div class="row-between"><strong>Ải ${st.id}: ${st.name}</strong><span class="stage-badge">${st.waves} Wave</span></div>
           <div class="muted">${st.desc}</div>
-          <div class="muted">Thưởng: +${st.rewardSilver} Bạc · +${st.rewardGold} Vàng · Rớt Bí Kíp</div>
+          <div class="muted">Thưởng: +${st.rewardSilver} Bạc · Trang bị · Mảnh kỹ năng Deck · Bí Kíp (C2: 1%, C3: 0.5%)</div>
           <button class="btn-jx ${unlocked ? 'primary' : ''}" ${unlocked ? '' : 'disabled'}>${unlocked ? '⚔️ Vào Ải' : '🔒 Chưa mở'}</button>
         `;
         card.querySelector('button').onclick = () => unlocked && startBattleStage(st);
@@ -722,8 +773,9 @@
       for (const t of filterSkills(heroSkillFilter)) {
         const unlocked = !!rpg.data.unlockedSkills[t.id];
         const lv = rpg.data.skillLevels[t.id] || 1;
+        const shards = rpg.data.skillShards[t.id] || 0;
         const inDeck = rpg.data.deck.includes(t.id);
-        const cost = 100 + lv * 65;
+        const cost = rpg.getUpgradeCost(t.id);
         const card = document.createElement('div');
         card.className = 'sub-card';
         card.style.opacity = unlocked ? '1' : '0.6';
@@ -731,15 +783,16 @@
           <div class="row-between">
             <div style="display:flex;align-items:center;gap:6px;">
               <img src="${t.icon}" style="width:28px;height:28px;object-fit:contain;" />
-              <div><strong style="font-size:12px;">${t.name}</strong><div class="muted">${t.elementLabel} · Class 0${t.classNum || 1}</div></div>
+              <div><strong style="font-size:12px;">${t.name}</strong><div class="muted">${t.elementLabel} · Class 0${t.classNum || 1} · 🧩 ${shards} Mảnh</div></div>
             </div>
             <span class="stage-badge">${unlocked ? `Lv.${lv}/20` : 'Chưa mở'}</span>
           </div>
           <div style="display:flex;gap:5px;">
             <button class="btn-jx ${inDeck ? 'primary' : ''}" data-act="deck" style="flex:1;">${inDeck ? '✓ Trong Deck' : '+ Vào Deck'}</button>
-            <button class="btn-jx gold" data-act="up" style="flex:1;">${unlocked ? (lv >= 20 ? 'MAX' : `Luyện (${cost})`) : 'Cần Bí Kíp'}</button>
+            <button class="btn-jx gold" data-act="up" style="flex:1;">${unlocked ? (lv >= 20 ? 'MAX' : `Luyện (${cost.silver} Bạc·${cost.shards}M)`) : 'Cần Bí Kíp'}</button>
           </div>
         `;
+        attachLongPress(card, () => showSkillDetail(t));
         card.querySelector('[data-act="deck"]').onclick = () => {
           const r = rpg.toggleDeckSkill(t.id);
           sound.playSfx(r.ok ? 'click' : 'fail', 0.35);
@@ -790,6 +843,7 @@
              <button class="btn-jx">Tháo về Túi</button>`
           : `<div class="row-between"><strong>${s.label}</strong><span class="muted">Trống</span></div>`;
         if (it) {
+          attachLongPress(card, () => showItemDetail(it));
           card.querySelector('button').onclick = () => {
             rpg.unequipFromSkill(selectedEquipSkillId, s.key);
             sound.playSfx('click', 0.3);
@@ -819,6 +873,7 @@
             <button class="btn-jx gold" data-act="sell" style="flex:1;">Bán Chợ (${it.price})</button>
           </div>
         `;
+        attachLongPress(card, () => showItemDetail(it));
         card.querySelector('[data-act="equip"]').onclick = () => {
           const res = rpg.equipItemToSkill(it.uid, selectedEquipSkillId);
           sound.playSfx(res.ok ? 'click' : 'fail', 0.4);
@@ -876,7 +931,7 @@
         card.className = 'sub-card';
         card.innerHTML = `
           <div class="row-between"><strong>👻 ${g.name}</strong><span class="stage-badge">${g.rank}</span></div>
-          <div class="muted">Lực chiến: ${g.power} · Thưởng: +${g.rewardGold} Vàng, +${g.rewardRep} Danh Vọng</div>
+          <div class="muted">Lực chiến: ${g.power} · Thưởng: +${g.rewardSilver} Bạc, +${g.rewardRep} Danh Vọng</div>
           <button class="btn-jx primary">⚔️ Khiêu Chiến</button>
         `;
         card.querySelector('button').onclick = () => startGhostPk(g);
@@ -886,20 +941,50 @@
 
     function renderGuideView() {
       makeFilterTabs('guideFilterTabs', guideFilter, (k) => { guideFilter = k; renderGuideView(); });
-      const grid = document.getElementById('guideGrid');
-      grid.innerHTML = '';
-      for (const t of filterSkills(guideFilter)) {
-        const card = document.createElement('div');
-        card.className = 'sub-card';
-        card.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${t.icon}" style="width:30px;height:30px;object-fit:contain;" />
-            <div><strong>${t.name}</strong><div class="muted">${t.elementLabel} · Class 0${t.classNum || 1} · CD ${t.cooldown}s</div></div>
-          </div>
-          <div class="muted">${t.desc || `Dmg Lv.1: ${t.damageLv1 || t.damage} → Lv.20: ${t.damageLv20 || t.damage}`}</div>
-        `;
-        grid.appendChild(card);
-      }
+      const root = document.getElementById('guideGrid');
+      root.innerHTML = '';
+      const list = filterSkills(guideFilter);
+      const tiers = [
+        { cls: 1, title: '🌱 Nhánh Class 01 (Cơ Bản — Có sẵn khi tạo nhân vật)' },
+        { cls: 2, title: '⚔️ Nhánh Class 02 (Trung Cấp — Tỷ lệ rớt Bí Kíp 1% / ải & Buff)' },
+        { cls: 3, title: '👑 Nhánh Class 03 (Tuyệt Học — Tỷ lệ rớt Bí Kíp 0.5% / ải)' }
+      ];
+      tiers.forEach((tier, tIdx) => {
+        const items = list.filter(x => (x.classNum || 1) === tier.cls);
+        if (items.length === 0) return;
+        const box = document.createElement('div');
+        box.style.marginBottom = '10px';
+        box.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin:6px 0;">${tier.title}</div>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid-cards';
+        for (const t of items) {
+          const unlocked = rpg.data ? !!rpg.data.unlockedSkills[t.id] : false;
+          const lv = rpg.data ? (rpg.data.skillLevels[t.id] || 1) : 1;
+          const card = document.createElement('div');
+          card.className = 'sub-card';
+          card.style.cursor = 'pointer';
+          card.style.borderColor = unlocked ? 'var(--border-gold)' : 'var(--border-bronze)';
+          card.innerHTML = `
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <img src="${t.icon}" style="width:28px;height:28px;object-fit:contain;" />
+                <div><strong>${t.name}</strong><div class="muted">${t.elementLabel} · CD ${t.cooldown}s</div></div>
+              </div>
+              <span class="stage-badge">${unlocked ? `Lv.${lv}` : '🔒'}</span>
+            </div>
+          `;
+          card.onclick = () => showSkillDetail(t);
+          grid.appendChild(card);
+        }
+        box.appendChild(grid);
+        if (tIdx < tiers.length - 1) {
+          const arrow = document.createElement('div');
+          arrow.style.cssText = 'text-align:center;color:var(--accent-gold);font-size:16px;margin-top:6px;';
+          arrow.textContent = '⬇️';
+          box.appendChild(arrow);
+        }
+        root.appendChild(box);
+      });
     }
 
     function renderTrainCatalog() {
@@ -948,14 +1033,18 @@
           const rw = rpg.grantStageRewards(stage.id);
           sound.playSfx('reward', 0.6);
           const rar = RARITIES.find(x => x.id === rw.equipItem.rarity) || RARITIES[0];
+          const shardHtml = rw.deckShards && rw.deckShards.length
+            ? `<div style="margin-top:6px;font-size:11px;">🧩 <strong>Mảnh Kỹ Năng (Deck ra trận):</strong> ${rw.deckShards.map(s => `${s.name} +${s.gain}`).join(' · ')}</div>`
+            : '';
           const bookHtml = rw.bookDrop
             ? `<div style="margin-top:6px;padding:6px;border:1px solid var(--border-gold);border-radius:8px;background:#1a130f;">
-                 ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (Class 0${rw.bookDrop.classNum})` : `🧩 <strong>Mảnh Bí Kíp:</strong> +${rw.bookDrop.shards} mảnh ${rw.bookDrop.name}`}
+                 ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (Class 0${rw.bookDrop.classNum})` : `📜 <strong>Trùng Bí Kíp:</strong> +2 Mảnh ${rw.bookDrop.name}`}
                </div>`
-            : `<div class="muted" style="margin-top:4px;">Chưa rớt Bí Kíp lượt này</div>`;
+            : `<div class="muted" style="margin-top:4px;">Bí Kíp Class 02 (1%) / Class 03 (0.5%) chưa rớt lượt này</div>`;
           showResult('🏆 Vượt Ải Thành Công!', `
-            <div>🪙 <strong>+${rw.silver} Bạc</strong> &nbsp;·&nbsp; 🏆 <strong>+${rw.gold} Vàng</strong></div>
+            <div>🪙 <strong>+${rw.silver} Bạc</strong></div>
             <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
+            ${shardHtml}
             ${bookHtml}
           `);
         },
@@ -984,11 +1073,11 @@
         onStageComplete: () => {
           const won = game.totalKills >= ghostKills;
           if (won) {
-            rpg.data.gold += rival.rewardGold;
+            rpg.data.silver += rival.rewardSilver;
             rpg.data.reputation += rival.rewardRep;
             rpg.save();
             sound.playSfx('reward', 0.6);
-            showResult('🏆 Thắng Ghost PK!', `+${rival.rewardGold} Vàng<br/>+${rival.rewardRep} Danh Vọng<br/>Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} Đối thủ`);
+            showResult('🏆 Thắng Ghost PK!', `+${rival.rewardSilver} Bạc<br/>+${rival.rewardRep} Danh Vọng<br/>Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} Đối thủ`);
           } else {
             sound.playSfx('fail', 0.5);
             showResult('Thua Sát Nút', `Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} ${rival.name}`);
@@ -1101,6 +1190,10 @@
         sound.playSfx(r.ok ? 'reward' : 'fail', 0.45);
         toast(r.msg);
         renderAllViews();
+      };
+
+      document.getElementById('detailCloseBtn').onclick = () => {
+        document.getElementById('detailModal').classList.remove('show');
       };
 
       document.getElementById('resultOkBtn').onclick = () => {

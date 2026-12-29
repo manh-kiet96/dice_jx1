@@ -1,17 +1,16 @@
 import { TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
 
-const SAVE_KEY = 'jx1_dice_rpg_save_v2';
+const SAVE_KEY = 'jx1_dice_rpg_save_v3';
 
 export const STAGES = [
-  { id: 1, name: 'Thanh Thành Sơn', desc: 'Rừng trúc ngoại ô — Quái nhẹ', waves: 3, hpMult: 1.0, rewardSilver: 180, rewardGold: 5, dropClass2Chance: 0.35, dropClass3Chance: 0.03, rarityMax: 2, x: 18, y: 68 },
-  { id: 2, name: 'Tương Dương Thành', desc: 'Cổng thành binh biến — Boss Tinh Anh', waves: 4, hpMult: 1.6, rewardSilver: 320, rewardGold: 10, dropClass2Chance: 0.55, dropClass3Chance: 0.08, rarityMax: 2, x: 35, y: 45 },
-  { id: 3, name: 'Biện Kinh Phủ', desc: 'Trung nguyên chiến địa — Áp lực lớn', waves: 5, hpMult: 2.5, rewardSilver: 520, rewardGold: 18, dropClass2Chance: 0.75, dropClass3Chance: 0.16, rarityMax: 3, x: 52, y: 30 },
-  { id: 4, name: 'Hoa Sơn Đỉnh', desc: 'Tuyệt đỉnh luận kiếm — Boss Hoàng Kim', waves: 6, hpMult: 4.0, rewardSilver: 850, rewardGold: 30, dropClass2Chance: 0.90, dropClass3Chance: 0.30, rarityMax: 3, x: 68, y: 52 },
-  { id: 5, name: 'Lâm An Thành', desc: 'Hoàng thành thất thủ — Rớt Hoàng Kim', waves: 8, hpMult: 6.5, rewardSilver: 1400, rewardGold: 50, dropClass2Chance: 1.0, dropClass3Chance: 0.50, rarityMax: 4, x: 82, y: 36 },
-  { id: 6, name: 'Võ Lâm Minh Chủ', desc: 'Đại chiến cuối — Toàn Boss Hoàng Kim', waves: 10, hpMult: 10.0, rewardSilver: 2400, rewardGold: 90, dropClass2Chance: 1.0, dropClass3Chance: 0.75, rarityMax: 4, x: 85, y: 72 }
+  { id: 1, name: 'Thanh Thành Sơn', desc: 'Rừng trúc ngoại ô — Quái nhẹ', waves: 3, hpMult: 1.0, rewardSilver: 160, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 2, x: 18, y: 68 },
+  { id: 2, name: 'Tương Dương Thành', desc: 'Cổng thành binh biến — Boss Tinh Anh', waves: 4, hpMult: 1.7, rewardSilver: 280, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 2, x: 35, y: 45 },
+  { id: 3, name: 'Biện Kinh Phủ', desc: 'Trung nguyên chiến địa — Áp lực lớn', waves: 5, hpMult: 2.8, rewardSilver: 460, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 3, x: 52, y: 30 },
+  { id: 4, name: 'Hoa Sơn Đỉnh', desc: 'Tuyệt đỉnh luận kiếm — Boss Hoàng Kim', waves: 6, hpMult: 4.5, rewardSilver: 750, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 3, x: 68, y: 52 },
+  { id: 5, name: 'Lâm An Thành', desc: 'Hoàng thành thất thủ — Rớt Hoàng Kim', waves: 8, hpMult: 7.2, rewardSilver: 1200, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 4, x: 82, y: 36 },
+  { id: 6, name: 'Võ Lâm Minh Chủ', desc: 'Đại chiến cuối — Toàn Boss Hoàng Kim', waves: 10, hpMult: 11.5, rewardSilver: 2000, dropClass2Chance: 0.01, dropClass3Chance: 0.005, rarityMax: 4, x: 85, y: 72 }
 ];
 
-// Chỉ sử dụng đúng 3 loại trang bị gắn trực tiếp vào từng Kỹ năng (cả Công lẫn Buff)
 export const EQUIP_SLOTS = [
   { key: 'weapon', label: 'Vũ Khí / Bao Tay' },
   { key: 'ring', label: 'Nhẫn' },
@@ -49,14 +48,14 @@ export function createEquipment(slotKey, rarityId = 1) {
     rarity: rarityId,
     name,
     stats,
-    price: Math.round(120 * m * m)
+    price: Math.round(140 * m * m)
   };
 }
 
 export const GHOST_RIVALS = [
-  { id: 'ghost_1', name: 'Độc Cô Cầu Bại', power: 1800, rank: 'Cao Thủ #3', rewardGold: 25, rewardRep: 30, stageHpMult: 1.5 },
-  { id: 'ghost_2', name: 'Đông Phương Bất Bại', power: 4200, rank: 'Cao Thủ #2', rewardGold: 55, rewardRep: 65, stageHpMult: 3.0 },
-  { id: 'ghost_3', name: 'Võ Lâm Minh Chủ', power: 9500, rank: 'Top 1 Thiên Hạ', rewardGold: 120, rewardRep: 150, stageHpMult: 6.0 }
+  { id: 'ghost_1', name: 'Độc Cô Cầu Bại', power: 1800, rank: 'Cao Thủ #3', rewardSilver: 350, rewardRep: 30, stageHpMult: 1.5 },
+  { id: 'ghost_2', name: 'Đông Phương Bất Bại', power: 4200, rank: 'Cao Thủ #2', rewardSilver: 750, rewardRep: 65, stageHpMult: 3.0 },
+  { id: 'ghost_3', name: 'Võ Lâm Minh Chủ', power: 9500, rank: 'Top 1 Thiên Hạ', rewardSilver: 1600, rewardRep: 150, stageHpMult: 6.0 }
 ];
 
 function getDefaultDeckForElement(el) {
@@ -94,8 +93,7 @@ export function createNewProfile(heroName, element = 'kim') {
     created: true,
     name: heroName.trim() || 'Vô Danh Hiệp Khách',
     element,
-    silver: 600,
-    gold: 20,
+    silver: 500,
     reputation: 0,
     highestStage: 1,
     deck,
@@ -105,11 +103,11 @@ export function createNewProfile(heroName, element = 'kim') {
     skillEquipments,
     bag: [createEquipment('ring', 2), createEquipment('pendant', 1)],
     marketListings: [
-      { uid: 'mkt_1', seller: 'Thương Nhân Biện Kinh', type: 'equip', item: createEquipment('weapon', 3), priceSilver: 950 },
-      { uid: 'mkt_2', seller: 'Ẩn Sĩ Hoa Sơn', type: 'equip', item: createEquipment('pendant', 2), priceSilver: 420 },
-      { uid: 'mkt_3', seller: 'Đường Môn Khách', type: 'book', talismanId: 'moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02', priceSilver: 650 },
-      { uid: 'mkt_4', seller: 'Thiên Nhẫn Sứ', type: 'book', talismanId: 'hoa_skill_360do_phi_long_ta_i_thie_n_class_02', priceSilver: 780 },
-      { uid: 'mkt_5', seller: 'Đại Lý Quốc Sư', type: 'book', talismanId: 'thuy_luc_mach', priceSilver: 1450 }
+      { uid: 'mkt_1', seller: 'Thương Nhân Biện Kinh', type: 'equip', item: createEquipment('weapon', 3), priceSilver: 1100 },
+      { uid: 'mkt_2', seller: 'Ẩn Sĩ Hoa Sơn', type: 'equip', item: createEquipment('pendant', 2), priceSilver: 480 },
+      { uid: 'mkt_3', seller: 'Đường Môn Khách', type: 'book', talismanId: 'moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02', priceSilver: 1800 },
+      { uid: 'mkt_4', seller: 'Thiên Nhẫn Sứ', type: 'book', talismanId: 'hoa_skill_360do_phi_long_ta_i_thie_n_class_02', priceSilver: 2200 },
+      { uid: 'mkt_5', seller: 'Đại Lý Quốc Sư', type: 'book', talismanId: 'thuy_luc_mach', priceSilver: 4500 }
     ]
   };
 }
@@ -193,22 +191,26 @@ export class RPGStateManager {
     return true;
   }
 
+  getUpgradeCost(talismanId) {
+    const cur = this.data?.skillLevels?.[talismanId] || 1;
+    return {
+      silver: 120 + cur * 80,
+      shards: Math.max(1, Math.ceil(cur / 3))
+    };
+  }
+
   upgradeSkill(talismanId) {
     if (!this.data.unlockedSkills[talismanId]) {
-      if ((this.data.skillShards[talismanId] || 0) >= 1) {
-        this.data.unlockedSkills[talismanId] = true;
-        this.data.skillLevels[talismanId] = 1;
-        this.data.skillShards[talismanId] -= 1;
-        this.save();
-        return { ok: true, msg: 'Đã lĩnh ngộ Bí Kíp mới!' };
-      }
-      return { ok: false, msg: 'Chưa có Bí Kíp này!' };
+      return { ok: false, msg: 'Cần nhặt Bí Kíp để học kỹ năng này!' };
     }
     const cur = this.data.skillLevels[talismanId] || 1;
     if (cur >= 20) return { ok: false, msg: 'Đã đạt cảnh giới tối đa Lv.20!' };
-    const cost = 100 + cur * 65;
-    if (this.data.silver < cost) return { ok: false, msg: `Cần ${cost} Bạc để luyện cấp!` };
-    this.data.silver -= cost;
+    const cost = this.getUpgradeCost(talismanId);
+    const haveShards = this.data.skillShards[talismanId] || 0;
+    if (haveShards < cost.shards) return { ok: false, msg: `Cần ${cost.shards} Mảnh (hiện có ${haveShards}) — hãy mang đi ải!` };
+    if (this.data.silver < cost.silver) return { ok: false, msg: `Cần ${cost.silver} Bạc để luyện cấp!` };
+    this.data.silver -= cost.silver;
+    this.data.skillShards[talismanId] = haveShards - cost.shards;
     this.data.skillLevels[talismanId] = cur + 1;
     this.save();
     return { ok: true, msg: `Thăng cấp Lv.${cur + 1}!` };
@@ -278,19 +280,19 @@ export class RPGStateManager {
 
   buyShopPack(packType) {
     if (packType === 'equip_chest') {
-      if (this.data.silver < 300) return { ok: false, msg: 'Cần 300 Bạc!' };
-      this.data.silver -= 300;
+      if (this.data.silver < 350) return { ok: false, msg: 'Cần 350 Bạc!' };
+      this.data.silver -= 350;
       const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
       const rRoll = Math.random();
-      const rarity = rRoll < 0.08 ? 4 : (rRoll < 0.32 ? 3 : 2);
+      const rarity = rRoll < 0.05 ? 4 : (rRoll < 0.28 ? 3 : 2);
       const item = createEquipment(slot, rarity);
       this.data.bag.push(item);
       this.save();
       return { ok: true, msg: `Mở được ${item.name}!` };
     }
     if (packType === 'book_chest') {
-      if (this.data.gold < 15) return { ok: false, msg: 'Cần 15 Vàng!' };
-      this.data.gold -= 15;
+      if (this.data.silver < 2500) return { ok: false, msg: 'Cần 2500 Bạc!' };
+      this.data.silver -= 2500;
       const pool = TALISMANS.filter(t => t.classNum >= 2);
       const pick = pool[Math.floor(Math.random() * pool.length)];
       this.data.unlockedSkills[pick.id] = true;
@@ -304,38 +306,46 @@ export class RPGStateManager {
   grantStageRewards(stageId) {
     const st = STAGES.find(s => s.id === stageId) || STAGES[0];
     this.data.silver += st.rewardSilver;
-    this.data.gold += st.rewardGold;
     if (stageId >= this.data.highestStage && stageId < STAGES.length) {
       this.data.highestStage = stageId + 1;
     }
 
     const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
-    const rarity = Math.max(1, Math.min(st.rarityMax, Math.random() < 0.35 ? st.rarityMax : st.rarityMax - 1));
+    const rarity = Math.max(1, Math.min(st.rarityMax, Math.random() < 0.28 ? st.rarityMax : st.rarityMax - 1));
     const equipItem = createEquipment(slot, rarity);
     this.data.bag.push(equipItem);
 
+    // Thưởng mảnh kỹ năng cho CHÍNH các kỹ năng mang vào trận (Deck 5 kỹ năng)
+    const deckShards = [];
+    for (const tid of this.data.deck) {
+      const gain = 1 + (Math.random() < 0.35 ? 1 : 0);
+      this.data.skillShards[tid] = (this.data.skillShards[tid] || 0) + gain;
+      const t = TALISMAN_MAP[tid];
+      if (t) deckShards.push({ id: tid, name: t.shortName, gain });
+    }
+
+    // Tỷ lệ rớt Bí Kíp hiếm: Class 02 = 1%, Class 03 = 0.5%
     let bookDrop = null;
     const roll = Math.random();
     let bookPool = [];
-    if (roll < st.dropClass3Chance) {
+    if (roll < 0.005) {
       bookPool = TALISMANS.filter(t => t.classNum === 3);
-    } else if (roll < st.dropClass2Chance) {
+    } else if (roll < 0.015) {
       bookPool = TALISMANS.filter(t => t.classNum === 2);
     }
     if (bookPool.length > 0) {
       const book = bookPool[Math.floor(Math.random() * bookPool.length)];
       const wasUnlocked = !!this.data.unlockedSkills[book.id];
-      const shardGain = wasUnlocked ? (1 + Math.floor(Math.random() * 2)) : 0;
       this.data.unlockedSkills[book.id] = true;
-      this.data.skillShards[book.id] = (this.data.skillShards[book.id] || 0) + shardGain;
-      bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !wasUnlocked, shards: shardGain };
+      if (wasUnlocked) this.data.skillShards[book.id] = (this.data.skillShards[book.id] || 0) + 2;
+      bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !wasUnlocked };
     }
 
     this.save();
     return {
       silver: st.rewardSilver,
-      gold: st.rewardGold,
       equipItem,
+      deckShards,
       bookDrop
     };
   }
