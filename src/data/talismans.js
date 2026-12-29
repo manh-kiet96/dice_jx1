@@ -206,7 +206,7 @@ export const TALISMANS = [
     "speed": 590,
     "castRange": 999,
     "preCastSize": 38,
-    "collisionSize": 75,
+    "collisionSize": 98,
     "projectileSize": 52,
     "icon": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/5bfa7e73.webp",
     "iconGrid": {
@@ -231,7 +231,9 @@ export const TALISMANS = [
     },
     "collisionUnlockLv": 10,
     "poisonDps": 45,
-    "poisonDuration": 10.0
+    "poisonDuration": 10.0,
+    "mirrorHalf": "use_right",
+    "collisionPersistSec": 2.0
   },
   {
     "id": "moc_skill_360do_huye_n_a_m_tra_m_class02",
@@ -278,7 +280,8 @@ export const TALISMANS = [
     "groundBurnOnHit": true,
     "groundBurnDuration": 2.0,
     "poisonDps": 35,
-    "poisonDuration": 7.0
+    "poisonDuration": 7.0,
+    "perFrameScale": true
   },
   {
     "id": "moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02",
@@ -482,7 +485,8 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/collision.png",
       "fps": 18
     },
-    "subUnlockLv": 10
+    "subUnlockLv": 10,
+    "crispContrast": true
   },
   {
     "id": "moc_skill_fly_thie_n_lie_n_tu_sa_t_class03",
@@ -1302,7 +1306,9 @@ export const TALISMANS = [
       "fps": 20
     },
     "fanMode": "phi_long",
-    "isPiercing": true
+    "isPiercing": true,
+    "mirrorHalf": "use_left",
+    "perFrameScale": true
   },
   {
     "id": "hoa_skill_360do_thie_n_ha_vo_ca_u_class_02",

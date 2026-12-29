@@ -804,6 +804,17 @@ export class JX1DiceGame {
         } else if (fx.removeOnTargetDeath) {
           this.vfx.splice(i, 1);
           continue;
+        } else if (fx.dotTick > 0) {
+          fx.dotTimer -= dt;
+          if (fx.dotTimer <= 0) {
+            fx.dotTimer += fx.dotTick;
+            const r = fx.dotAoERadius || 34;
+            for (const e of this.enemies) {
+              if (Math.hypot(e.x - fx.x, e.y - fx.y) <= r + e.radius) {
+                this._damageEnemy(e, fx.dotDamage, fx.dotColor || '#7aff87', true, fx.dotElement);
+              }
+            }
+          }
         }
       }
       if (!fx.hasTriggeredNext && fx.onHalf && fx.elapsed >= fx.duration * 0.5) {
@@ -1569,6 +1580,7 @@ export class JX1DiceGame {
       const colY = hitEnemy.y + (t.collisionOffsetY || 0);
       const isLv10Stack = !!(p.lv >= 10 && asset?.collisionLv10);
       const colSize = (p.lv < 10 && asset?.collisionLv10) ? Math.round((t.collisionSize || 58) * 0.5) : (t.collisionSize || 58);
+      const isPersist = !!t.collisionPersistSec && !p.isBoomerang;
       this.vfx.push({
         sheet: colSheet,
         x: hitEnemy.x,
@@ -1577,13 +1589,14 @@ export class JX1DiceGame {
         targetId: hitEnemy.id,
         removeOnTargetDeath: !!p.isBoomerang,
         elapsed: 0,
-        duration: p.isBoomerang ? 2.0 : (colSheet.duration || (colSheet.frames / colSheet.fps)),
+        duration: p.isBoomerang ? 2.0 : (isPersist ? t.collisionPersistSec : (colSheet.duration || (colSheet.frames / colSheet.fps))),
         targetSize: colSize,
-        loop: !!p.isBoomerang,
+        loop: !!p.isBoomerang || isPersist,
         spin: !!p.isBoomerang,
-        dotTick: p.isBoomerang ? 0.5 : 0,
-        dotTimer: 0.5,
-        dotDamage: Math.round(p.damage * 0.25),
+        dotTick: p.isBoomerang ? 0.5 : (isPersist ? 0.4 : 0),
+        dotTimer: p.isBoomerang ? 0.5 : 0.4,
+        dotDamage: Math.round(p.damage * (isPersist ? 0.2 : 0.25)),
+        dotAoERadius: 34,
         dotColor: t.color,
         dotElement: t.element
       });
@@ -2078,8 +2091,12 @@ export class JX1DiceGame {
 
         if (projImg && projFrames.length > 0) {
           const total = projFrames.length;
-          const f = projFrames[p.frameIndex % total];
-          const maxD = projMaxDim || Math.max(f.sw, f.sh, 1);
+          const flipX = (t.mirrorHalf === 'use_left' && Math.cos(p.angle) > 0) ||
+                        (t.mirrorHalf === 'use_right' && Math.cos(p.angle) < 0);
+          const drawAngle = flipX ? (Math.PI - p.angle) : p.angle;
+          const frameIdx = flipX ? getDirectionFrame(drawAngle, total) : (p.frameIndex % total);
+          const f = projFrames[frameIdx % total];
+          const maxD = t.perFrameScale ? Math.max(f.sw, f.sh, 1) : (projMaxDim || Math.max(f.sw, f.sh, 1));
           const targetS = p.customSize || t.projectileSize || 48;
           const scale = targetS / maxD;
           const dw = f.sw * scale;
@@ -2087,12 +2104,13 @@ export class JX1DiceGame {
 
           // Chỉ bù góc dư khi số hướng <= 24; nếu >= 32 hướng (64..128 frame) thì góc đã siêu mịn
           const residual = total <= 24
-            ? normalizeAngle(p.angle - (Math.PI / 2 + (p.frameIndex / total) * Math.PI * 2))
+            ? normalizeAngle(drawAngle - (Math.PI / 2 + (frameIdx / total) * Math.PI * 2))
             : 0;
 
           ctx.save();
           if (p.targetLost) ctx.globalAlpha = Math.max(0, p.life / 0.35);
           ctx.translate(p.x, p.y);
+          if (flipX) ctx.scale(-1, 1);
           if (residual !== 0) ctx.rotate(residual);
           ctx.drawImage(projImg, f.sx, f.sy, f.sw, f.sh, -dw / 2, -dh / 2, dw, dh);
           ctx.restore();
