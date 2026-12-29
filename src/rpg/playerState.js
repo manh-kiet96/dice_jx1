@@ -1,23 +1,21 @@
 import { TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
 
-const SAVE_KEY = 'jx1_dice_rpg_save_v1';
+const SAVE_KEY = 'jx1_dice_rpg_save_v2';
 
 export const STAGES = [
-  { id: 1, name: 'Thanh Thành Sơn', desc: 'Rừng trúc ngoại ô — Quái nhẹ', waves: 3, hpMult: 1.0, rewardSilver: 180, rewardGold: 5, dropClass2Chance: 0.35, dropClass3Chance: 0.02, rarityMax: 2, x: 18, y: 68 },
-  { id: 2, name: 'Tương Dương Thành', desc: 'Cổng thành binh biến — Boss Tinh Anh', waves: 4, hpMult: 1.6, rewardSilver: 320, rewardGold: 10, dropClass2Chance: 0.55, dropClass3Chance: 0.06, rarityMax: 2, x: 35, y: 45 },
-  { id: 3, name: 'Biện Kinh Phủ', desc: 'Trung nguyên chiến địa — Áp lực lớn', waves: 5, hpMult: 2.5, rewardSilver: 520, rewardGold: 18, dropClass2Chance: 0.75, dropClass3Chance: 0.14, rarityMax: 3, x: 52, y: 30 },
-  { id: 4, name: 'Hoa Sơn Đỉnh', desc: 'Tuyệt đỉnh luận kiếm — Boss Hoàng Kim', waves: 6, hpMult: 4.0, rewardSilver: 850, rewardGold: 30, dropClass2Chance: 0.90, dropClass3Chance: 0.28, rarityMax: 3, x: 68, y: 52 },
-  { id: 5, name: 'Lâm An Thành', desc: 'Hoàng thành thất thủ — Rớt Hoàng Kim', waves: 8, hpMult: 6.5, rewardSilver: 1400, rewardGold: 50, dropClass2Chance: 1.0, dropClass3Chance: 0.45, rarityMax: 4, x: 82, y: 36 },
-  { id: 6, name: 'Võ Lâm Minh Chủ', desc: 'Đại chiến cuối — Toàn Boss Hoàng Kim', waves: 10, hpMult: 10.0, rewardSilver: 2400, rewardGold: 90, dropClass2Chance: 1.0, dropClass3Chance: 0.70, rarityMax: 4, x: 85, y: 72 }
+  { id: 1, name: 'Thanh Thành Sơn', desc: 'Rừng trúc ngoại ô — Quái nhẹ', waves: 3, hpMult: 1.0, rewardSilver: 180, rewardGold: 5, dropClass2Chance: 0.35, dropClass3Chance: 0.03, rarityMax: 2, x: 18, y: 68 },
+  { id: 2, name: 'Tương Dương Thành', desc: 'Cổng thành binh biến — Boss Tinh Anh', waves: 4, hpMult: 1.6, rewardSilver: 320, rewardGold: 10, dropClass2Chance: 0.55, dropClass3Chance: 0.08, rarityMax: 2, x: 35, y: 45 },
+  { id: 3, name: 'Biện Kinh Phủ', desc: 'Trung nguyên chiến địa — Áp lực lớn', waves: 5, hpMult: 2.5, rewardSilver: 520, rewardGold: 18, dropClass2Chance: 0.75, dropClass3Chance: 0.16, rarityMax: 3, x: 52, y: 30 },
+  { id: 4, name: 'Hoa Sơn Đỉnh', desc: 'Tuyệt đỉnh luận kiếm — Boss Hoàng Kim', waves: 6, hpMult: 4.0, rewardSilver: 850, rewardGold: 30, dropClass2Chance: 0.90, dropClass3Chance: 0.30, rarityMax: 3, x: 68, y: 52 },
+  { id: 5, name: 'Lâm An Thành', desc: 'Hoàng thành thất thủ — Rớt Hoàng Kim', waves: 8, hpMult: 6.5, rewardSilver: 1400, rewardGold: 50, dropClass2Chance: 1.0, dropClass3Chance: 0.50, rarityMax: 4, x: 82, y: 36 },
+  { id: 6, name: 'Võ Lâm Minh Chủ', desc: 'Đại chiến cuối — Toàn Boss Hoàng Kim', waves: 10, hpMult: 10.0, rewardSilver: 2400, rewardGold: 90, dropClass2Chance: 1.0, dropClass3Chance: 0.75, rarityMax: 4, x: 85, y: 72 }
 ];
 
+// Chỉ sử dụng đúng 3 loại trang bị gắn trực tiếp vào từng Kỹ năng (cả Công lẫn Buff)
 export const EQUIP_SLOTS = [
-  { key: 'weapon', label: 'Vũ Khí' },
-  { key: 'armor', label: 'Y Phục' },
-  { key: 'helm', label: 'Mũ' },
-  { key: 'boots', label: 'Hài' },
-  { key: 'pendant', label: 'Ngọc Bội' },
-  { key: 'ring', label: 'Nhẫn' }
+  { key: 'weapon', label: 'Vũ Khí / Bao Tay' },
+  { key: 'ring', label: 'Nhẫn' },
+  { key: 'pendant', label: 'Ngọc Bội' }
 ];
 
 export const RARITIES = [
@@ -28,12 +26,9 @@ export const RARITIES = [
 ];
 
 const EQUIP_PREFIXES = {
-  weapon: ['Huyền Thiết Kiếm', 'Thanh Sương Đao', 'Hỏa Long Côn', 'Định Quốc Kiếm'],
-  armor: ['Bạch Hổ Giáp', 'Nhu Tình Bào', 'An Bang Y', 'Hoàng Kim Giáp'],
-  helm: ['Tử Kim Quán', 'Thanh Phong Mão', 'Hiệp Cốt Mũ', 'Vô Tướng Khôi'],
-  boots: ['Lăng Ba Ngoa', 'Truy Phong Hài', 'Đạp Tuyết Ngoa', 'Hoàng Kim Hài'],
-  pendant: ['Ngọc Bội Thanh Tâm', 'An Bang Bội', 'Càn Khôn Bội', 'Hoàng Kim Lệnh'],
-  ring: ['Huyết Sát Giới', 'An Bang Chỉ', 'Định Quốc Giới', 'Vô Cực Nhẫn']
+  weapon: ['Huyền Thiết Kiếm', 'Thanh Sương Bao Tay', 'Hỏa Long Triền Thủ', 'Định Quốc Thần Binh'],
+  ring: ['Huyết Sát Giới', 'An Bang Chỉ', 'Định Quốc Giới', 'Vô Cực Thần Giới'],
+  pendant: ['Ngọc Bội Thanh Tâm', 'An Bang Ngọc Bội', 'Càn Khôn Bội', 'Hoàng Kim Lệnh Bội']
 };
 
 export function createEquipment(slotKey, rarityId = 1) {
@@ -42,10 +37,11 @@ export function createEquipment(slotKey, rarityId = 1) {
   const name = names[Math.min(names.length - 1, rarityId - 1)];
   const m = r.mult;
   const stats = {
-    dmgPct: slotKey === 'weapon' || slotKey === 'ring' ? +(0.08 * m).toFixed(2) : +(0.03 * m).toFixed(2),
-    spdPct: slotKey === 'boots' || slotKey === 'pendant' ? +(0.06 * m).toFixed(2) : +(0.02 * m).toFixed(2),
-    critPct: slotKey === 'ring' || slotKey === 'helm' ? +(0.04 * m).toFixed(2) : 0,
-    armorPenPct: slotKey === 'weapon' || slotKey === 'armor' ? +(0.05 * m).toFixed(2) : 0
+    dmgPct: slotKey === 'weapon' ? +(0.09 * m).toFixed(2) : (slotKey === 'ring' ? +(0.05 * m).toFixed(2) : +(0.02 * m).toFixed(2)),
+    spdPct: slotKey === 'pendant' ? +(0.08 * m).toFixed(2) : +(0.02 * m).toFixed(2),
+    critPct: slotKey === 'ring' ? +(0.05 * m).toFixed(2) : 0,
+    armorPenPct: slotKey === 'weapon' ? +(0.06 * m).toFixed(2) : 0,
+    buffPowerPct: slotKey === 'pendant' ? +(0.06 * m).toFixed(2) : +(0.04 * m).toFixed(2)
   };
   return {
     uid: `eq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -58,9 +54,9 @@ export function createEquipment(slotKey, rarityId = 1) {
 }
 
 export const GHOST_RIVALS = [
-  { id: 'ghost_1', name: 'Độc Cô Cầu Bại', power: 1800, rank: 'Cao Thủ #3', rewardGold: 25, rewardRep: 30, deck: ['kim_tam_gioi', 'moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02', 'buff_thanh_am', 'buff_tuy_diep', 'debuff_sau_vo_hinh'], stageHpMult: 1.5 },
-  { id: 'ghost_2', name: 'Đông Phương Bất Bại', power: 4200, rank: 'Cao Thủ #2', rewardGold: 55, rewardRep: 65, deck: ['hoa_skill_360do_phi_long_ta_i_thie_n_class_02', 'thuy_luc_mach', 'buff_thien_ma', 'buff_can_khon_dai_na_di', 'debuff_loan_tam_co'], stageHpMult: 3.0 },
-  { id: 'ghost_3', name: 'Võ Lâm Minh Chủ', power: 9500, rank: 'Top 1 Thiên Hạ', rewardGold: 120, rewardRep: 150, deck: ['tho_skill_360do_va_n_kie_m_quy_to_ng_class03', 'moc_cuu_cung', 'buff_am_hanh_no_hoa', 'buff_bi_to_thanh_phong', 'debuff_van_doc'], stageHpMult: 6.0 }
+  { id: 'ghost_1', name: 'Độc Cô Cầu Bại', power: 1800, rank: 'Cao Thủ #3', rewardGold: 25, rewardRep: 30, stageHpMult: 1.5 },
+  { id: 'ghost_2', name: 'Đông Phương Bất Bại', power: 4200, rank: 'Cao Thủ #2', rewardGold: 55, rewardRep: 65, stageHpMult: 3.0 },
+  { id: 'ghost_3', name: 'Võ Lâm Minh Chủ', power: 9500, rank: 'Top 1 Thiên Hạ', rewardGold: 120, rewardRep: 150, stageHpMult: 6.0 }
 ];
 
 function getDefaultDeckForElement(el) {
@@ -80,18 +76,19 @@ export function createNewProfile(heroName, element = 'kim') {
   const unlocked = {};
   const levels = {};
   const shards = {};
+  const skillEquipments = {};
 
   for (const t of TALISMANS) {
-    // Class 01 & Buff cơ bản có sẵn; Class 02/03 phải nhặt Bí Kíp để mở
     const isStarter = (t.role === 'cast' && t.classNum === 1) ||
       ['buff_thanh_am', 'buff_tuy_diep', 'debuff_sau_vo_hinh', 'buff_tinh_tam'].includes(t.id);
     unlocked[t.id] = isStarter;
     levels[t.id] = 1;
     shards[t.id] = isStarter ? 2 : 0;
+    skillEquipments[t.id] = { weapon: null, ring: null, pendant: null };
   }
 
-  const starterWeapon = createEquipment('weapon', 1);
-  const starterArmor = createEquipment('armor', 1);
+  const deck = getDefaultDeckForElement(element);
+  skillEquipments[deck[0]].weapon = createEquipment('weapon', 1);
 
   return {
     created: true,
@@ -101,19 +98,12 @@ export function createNewProfile(heroName, element = 'kim') {
     gold: 20,
     reputation: 0,
     highestStage: 1,
-    deck: getDefaultDeckForElement(element),
+    deck,
     unlockedSkills: unlocked,
     skillLevels: levels,
     skillShards: shards,
-    equipped: {
-      weapon: starterWeapon,
-      armor: starterArmor,
-      helm: null,
-      boots: null,
-      pendant: null,
-      ring: null
-    },
-    bag: [createEquipment('ring', 2)],
+    skillEquipments,
+    bag: [createEquipment('ring', 2), createEquipment('pendant', 1)],
     marketListings: [
       { uid: 'mkt_1', seller: 'Thương Nhân Biện Kinh', type: 'equip', item: createEquipment('weapon', 3), priceSilver: 950 },
       { uid: 'mkt_2', seller: 'Ẩn Sĩ Hoa Sơn', type: 'equip', item: createEquipment('pendant', 2), priceSilver: 420 },
@@ -152,37 +142,63 @@ export class RPGStateManager {
     return this.data;
   }
 
-  getEquipTotals() {
-    const out = { dmgPct: 0, spdPct: 0, critPct: 0, armorPenPct: 0 };
-    if (!this.data?.equipped) return out;
-    for (const item of Object.values(this.data.equipped)) {
+  getSkillEquipTotals(talismanId) {
+    const out = { dmgPct: 0, spdPct: 0, critPct: 0, armorPenPct: 0, buffPowerPct: 0 };
+    const eq = this.data?.skillEquipments?.[talismanId];
+    if (!eq) return out;
+    for (const item of Object.values(eq)) {
       if (!item?.stats) continue;
       out.dmgPct += item.stats.dmgPct || 0;
       out.spdPct += item.stats.spdPct || 0;
       out.critPct += item.stats.critPct || 0;
       out.armorPenPct += item.stats.armorPenPct || 0;
+      out.buffPowerPct += item.stats.buffPowerPct || 0;
     }
     return out;
   }
 
-  equipItem(uid) {
+  getAllSkillEquipMap() {
+    const map = {};
+    for (const t of TALISMANS) {
+      map[t.id] = this.getSkillEquipTotals(t.id);
+    }
+    return map;
+  }
+
+  equipItemToSkill(uid, talismanId) {
+    if (!this.data?.unlockedSkills?.[talismanId]) {
+      return { ok: false, msg: 'Kỹ năng này chưa được học!' };
+    }
     const idx = this.data.bag.findIndex(x => x.uid === uid);
-    if (idx < 0) return false;
+    if (idx < 0) return { ok: false, msg: 'Không tìm thấy trang bị!' };
     const item = this.data.bag[idx];
-    const prev = this.data.equipped[item.slotKey];
-    this.data.equipped[item.slotKey] = item;
+    if (!this.data.skillEquipments[talismanId]) {
+      this.data.skillEquipments[talismanId] = { weapon: null, ring: null, pendant: null };
+    }
+    const prev = this.data.skillEquipments[talismanId][item.slotKey];
+    this.data.skillEquipments[talismanId][item.slotKey] = item;
     this.data.bag.splice(idx, 1);
     if (prev) this.data.bag.push(prev);
+    this.save();
+    const t = TALISMAN_MAP[talismanId];
+    return { ok: true, msg: `Đã gắn ${item.name} vào ${t?.name || 'Kỹ năng'}!` };
+  }
+
+  unequipFromSkill(talismanId, slotKey) {
+    const eq = this.data?.skillEquipments?.[talismanId];
+    if (!eq || !eq[slotKey]) return false;
+    this.data.bag.push(eq[slotKey]);
+    eq[slotKey] = null;
     this.save();
     return true;
   }
 
   upgradeSkill(talismanId) {
     if (!this.data.unlockedSkills[talismanId]) {
-      // Nếu có mảnh thì mở khóa
       if ((this.data.skillShards[talismanId] || 0) >= 1) {
         this.data.unlockedSkills[talismanId] = true;
         this.data.skillLevels[talismanId] = 1;
+        this.data.skillShards[talismanId] -= 1;
         this.save();
         return { ok: true, msg: 'Đã lĩnh ngộ Bí Kíp mới!' };
       }
@@ -204,7 +220,7 @@ export class RPGStateManager {
     if (!t) return { ok: false, msg: 'Không tìm thấy kỹ năng!' };
     const idx = this.data.deck.indexOf(talismanId);
     if (idx >= 0) {
-      if (this.data.deck.length <= 1) return { ok: false, msg: 'Cần ít nhất 1 Phù!' };
+      if (this.data.deck.length <= 1) return { ok: false, msg: 'Cần ít nhất 1 Kỹ năng!' };
       this.data.deck.splice(idx, 1);
       this.save();
       return { ok: true, msg: 'Đã gỡ khỏi đội hình' };
@@ -212,9 +228,9 @@ export class RPGStateManager {
     const isCast = t.role === 'cast';
     const castCount = this.data.deck.filter(id => TALISMAN_MAP[id]?.role === 'cast').length;
     const buffCount = this.data.deck.filter(id => TALISMAN_MAP[id]?.role !== 'cast').length;
-    if (isCast && castCount >= 2) return { ok: false, msg: 'Tối đa 2 Phù Chiến Đấu!' };
-    if (!isCast && buffCount >= 3) return { ok: false, msg: 'Tối đa 3 Phù Buff/Debuff!' };
-    if (this.data.deck.length >= 5) return { ok: false, msg: 'Đội hình tối đa 5 Phù!' };
+    if (isCast && castCount >= 2) return { ok: false, msg: 'Tối đa 2 Kỹ năng Công!' };
+    if (!isCast && buffCount >= 3) return { ok: false, msg: 'Tối đa 3 Kỹ năng Buff!' };
+    if (this.data.deck.length >= 5) return { ok: false, msg: 'Đội hình tối đa 5 Kỹ năng!' };
     this.data.deck.push(talismanId);
     this.save();
     return { ok: true, msg: 'Đã đưa vào đội hình!' };
@@ -222,7 +238,7 @@ export class RPGStateManager {
 
   listEquipOnMarket(uid, askPrice) {
     const idx = this.data.bag.findIndex(x => x.uid === uid);
-    if (idx < 0) return { ok: false, msg: 'Không thấy vật phẩm!' };
+    if (idx < 0) return { ok: false, msg: 'Không thấy trang bị!' };
     const price = Math.max(50, Math.round(askPrice || 200));
     const item = this.data.bag.splice(idx, 1)[0];
     this.data.marketListings.unshift({
@@ -233,9 +249,8 @@ export class RPGStateManager {
       item,
       priceSilver: price
     });
-    // Mô phỏng thương nhân chợ trời mua nhanh 1 phần hoặc chờ
     this.save();
-    return { ok: true, msg: `Đã treo ${item.name} giá ${price} Bạc!` };
+    return { ok: true, msg: `Đã treo ${item.name} giá ${price} Bạc (thuế sàn 5%)!` };
   }
 
   buyMarketItem(uid) {
@@ -243,11 +258,10 @@ export class RPGStateManager {
     if (idx < 0) return { ok: false, msg: 'Món hàng đã bán!' };
     const listing = this.data.marketListings[idx];
     if (listing.isMine) {
-      // Hủy treo bán lấy lại đồ
       this.data.marketListings.splice(idx, 1);
       if (listing.type === 'equip') this.data.bag.push(listing.item);
       this.save();
-      return { ok: true, msg: 'Đã thu hồi vật phẩm về Túi!' };
+      return { ok: true, msg: 'Đã thu hồi trang bị về Túi!' };
     }
     if (this.data.silver < listing.priceSilver) return { ok: false, msg: `Cần ${listing.priceSilver} Bạc!` };
     this.data.silver -= listing.priceSilver;
@@ -295,15 +309,12 @@ export class RPGStateManager {
       this.data.highestStage = stageId + 1;
     }
 
-    const drops = [`+${st.rewardSilver} Bạc`, `+${st.rewardGold} Vàng`];
-    // Rớt trang bị
     const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
     const rarity = Math.max(1, Math.min(st.rarityMax, Math.random() < 0.35 ? st.rarityMax : st.rarityMax - 1));
-    const item = createEquipment(slot, rarity);
-    this.data.bag.push(item);
-    drops.push(`Trang bị: ${item.name}`);
+    const equipItem = createEquipment(slot, rarity);
+    this.data.bag.push(equipItem);
 
-    // Cơ hội rớt Bí Kíp Class 02/03
+    let bookDrop = null;
     const roll = Math.random();
     let bookPool = [];
     if (roll < st.dropClass3Chance) {
@@ -313,12 +324,19 @@ export class RPGStateManager {
     }
     if (bookPool.length > 0) {
       const book = bookPool[Math.floor(Math.random() * bookPool.length)];
+      const wasUnlocked = !!this.data.unlockedSkills[book.id];
+      const shardGain = wasUnlocked ? (1 + Math.floor(Math.random() * 2)) : 0;
       this.data.unlockedSkills[book.id] = true;
-      this.data.skillShards[book.id] = (this.data.skillShards[book.id] || 0) + 1;
-      drops.push(`Bí Kíp: ${book.name}!`);
+      this.data.skillShards[book.id] = (this.data.skillShards[book.id] || 0) + shardGain;
+      bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !wasUnlocked, shards: shardGain };
     }
 
     this.save();
-    return drops;
+    return {
+      silver: st.rewardSilver,
+      gold: st.rewardGold,
+      equipItem,
+      bookDrop
+    };
   }
 }

@@ -414,7 +414,7 @@
 
           <div class="controls-row">
             <div class="sp-box"><span>SP</span><span id="spVal">160</span></div>
-            <button class="btn-jx primary" id="summonBtn" style="padding:10px;font-size:13px;">🎲 Triệu Hồi Phù (<span id="summonCostVal">50</span> SP)</button>
+            <button class="btn-jx primary" id="summonBtn" style="padding:10px;font-size:13px;">🎲 Triệu Hồi Kỹ Năng (<span id="summonCostVal">50</span> SP)</button>
           </div>
 
           <div class="deck-row" id="deckBar"></div>
@@ -432,7 +432,7 @@
               </div>
             </div>
             <div class="row-between" style="margin-bottom:6px;">
-              <span class="muted" id="selectedInfo">Chọn Phù trên bàn để chỉnh Lv/Sao</span>
+              <span class="muted" id="selectedInfo">Chọn kỹ năng trên bàn để chỉnh Lv/Sao</span>
               <button class="btn-jx" id="delSlotBtn" style="display:none;">Xóa ô</button>
             </div>
             <div class="row-between" style="margin-bottom:6px;">
@@ -471,12 +471,12 @@
       <div class="grid-cards" id="stageList"></div>
     </section>
 
-    <!-- 3. NHÂN VẬT & ĐỘI HÌNH 5 PHÙ -->
+    <!-- 3. NHÂN VẬT & ĐỘI HÌNH 5 KỸ NĂNG -->
     <section class="view" id="viewHero">
       <div class="panel-card" style="margin-bottom:10px;">
         <div class="panel-title">
-          <span>⚔️ Đội Hình Ra Trận (Tối đa 2 Cast + 3 Buff)</span>
-          <span class="muted" id="heroEquipBonusText">+0% Công · +0% Tốc</span>
+          <span>⚔️ Đội Hình Ra Trận (Tối đa 2 Công + 3 Buff)</span>
+          <span class="muted" id="heroEquipBonusText">Gắn 3 trang bị cho từng kỹ năng ở tab Trang Bị</span>
         </div>
         <div class="deck-row" id="heroDeckPreview"></div>
       </div>
@@ -487,10 +487,14 @@
       </div>
     </section>
 
-    <!-- 4. TÚI ĐỒ & TRANG BỊ -->
+    <!-- 4. TÚI ĐỒ & TRANG BỊ GẮN VÀO KỸ NĂNG (3 Ô: VŨ KHÍ/BAO TAY, NHẪN, NGỌC BỘI) -->
     <section class="view" id="viewBag">
       <div class="panel-card" style="margin-bottom:10px;">
-        <div class="panel-title"><span>🛡️ Trang Bị Đang Mặc (6 Ô)</span></div>
+        <div class="panel-title">
+          <span>🛡️ Gắn 3 Trang Bị Cho Kỹ Năng (Công & Buff)</span>
+          <select id="equipSkillSelect" class="btn-jx" style="max-width:210px;"></select>
+        </div>
+        <div class="muted" id="skillEquipSummary" style="margin-bottom:8px;"></div>
         <div class="grid-cards" id="equippedGrid"></div>
       </div>
       <div class="panel-card">
@@ -558,7 +562,7 @@
     <div class="modal-box">
       <img src="./assets/map/title_cover.jpg" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
       <h3 style="margin:0 0 4px;color:var(--accent-gold);">Khởi Tạo Hiệp Khách</h3>
-      <p class="muted" style="margin:0;">Nhận ngay Bộ 5 Phù Cơ Bản & 600 Bạc hành tẩu giang hồ</p>
+      <p class="muted" style="margin:0;">Nhận ngay Bộ 5 Kỹ Năng Cơ Bản & 600 Bạc hành tẩu giang hồ</p>
       <input type="text" id="heroNameInput" placeholder="Nhập danh xưng hiệp khách..." maxlength="20" value="Tiêu Phong" />
       <div class="el-pick" id="elPickGroup">
         <div class="el-opt active" data-el="kim">⚔️ Kim</div>
@@ -601,6 +605,7 @@
     let trainFilter = 'all';
     let heroSkillFilter = 'all';
     let guideFilter = 'all';
+    let selectedEquipSkillId = null;
 
     function toast(msg) {
       const el = document.getElementById('toastBar');
@@ -707,9 +712,8 @@
     }
 
     function renderHeroView() {
-      const eq = rpg.getEquipTotals();
       document.getElementById('heroEquipBonusText').textContent =
-        `+${Math.round(eq.dmgPct * 100)}% Công · +${Math.round(eq.spdPct * 100)}% Tốc · +${Math.round(eq.critPct * 100)}% Chí mạng`;
+        `Đội hình hiện tại: ${rpg.data.deck.length}/5 Kỹ năng`;
       renderDeckBar('heroDeckPreview');
       makeFilterTabs('heroSkillTabs', heroSkillFilter, (k) => { heroSkillFilter = k; renderHeroView(); });
 
@@ -755,18 +759,43 @@
     }
 
     function renderBagView() {
+      const selEl = document.getElementById('equipSkillSelect');
+      const learned = TALISMANS.filter(t => rpg.data.unlockedSkills[t.id]);
+      if (!selectedEquipSkillId || !rpg.data.unlockedSkills[selectedEquipSkillId]) {
+        selectedEquipSkillId = rpg.data.deck[0] || learned[0]?.id;
+      }
+      selEl.innerHTML = learned.map(t =>
+        `<option value="${t.id}" ${t.id === selectedEquipSkillId ? 'selected' : ''}>${t.name} (${t.role === 'cast' ? 'Công' : 'Buff'})</option>`
+      ).join('');
+      selEl.onchange = () => { selectedEquipSkillId = selEl.value; renderBagView(); };
+
+      const targetSkill = TALISMAN_MAP[selectedEquipSkillId];
+      const tot = rpg.getSkillEquipTotals(selectedEquipSkillId);
+      document.getElementById('skillEquipSummary').textContent = targetSkill
+        ? `Chỉ số gắn lên "${targetSkill.name}": +${Math.round(tot.dmgPct * 100)}% Công · +${Math.round(tot.spdPct * 100)}% Tốc · +${Math.round(tot.critPct * 100)}% Crit · +${Math.round(tot.buffPowerPct * 100)}% Hiệu lực Buff`
+        : '';
+
       const eqGrid = document.getElementById('equippedGrid');
       eqGrid.innerHTML = '';
+      const curGear = rpg.data.skillEquipments?.[selectedEquipSkillId] || {};
       for (const s of EQUIP_SLOTS) {
-        const it = rpg.data.equipped[s.key];
+        const it = curGear[s.key];
         const r = it ? (RARITIES.find(x => x.id === it.rarity) || RARITIES[0]) : null;
         const card = document.createElement('div');
         card.className = 'sub-card';
         card.style.borderColor = r ? r.color : 'var(--border-bronze)';
         card.innerHTML = it
           ? `<div class="row-between"><strong style="color:${r.color};">${it.name}</strong><span class="muted">${s.label}</span></div>
-             <div class="muted">+${Math.round(it.stats.dmgPct * 100)}% Công · +${Math.round(it.stats.spdPct * 100)}% Tốc · +${Math.round(it.stats.critPct * 100)}% Crit</div>`
+             <div class="muted">+${Math.round(it.stats.dmgPct * 100)}% Công · +${Math.round(it.stats.spdPct * 100)}% Tốc · +${Math.round(it.stats.buffPowerPct * 100)}% Buff</div>
+             <button class="btn-jx">Tháo về Túi</button>`
           : `<div class="row-between"><strong>${s.label}</strong><span class="muted">Trống</span></div>`;
+        if (it) {
+          card.querySelector('button').onclick = () => {
+            rpg.unequipFromSkill(selectedEquipSkillId, s.key);
+            sound.playSfx('click', 0.3);
+            renderBagView();
+          };
+        }
         eqGrid.appendChild(card);
       }
 
@@ -784,16 +813,16 @@
         card.style.borderColor = r.color;
         card.innerHTML = `
           <div class="row-between"><strong style="color:${r.color};">${it.name}</strong><span class="muted">${r.name}</span></div>
-          <div class="muted">+${Math.round(it.stats.dmgPct * 100)}% Công · +${Math.round(it.stats.spdPct * 100)}% Tốc · +${Math.round(it.stats.armorPenPct * 100)}% Xuyên</div>
+          <div class="muted">+${Math.round(it.stats.dmgPct * 100)}% Công · +${Math.round(it.stats.spdPct * 100)}% Tốc · +${Math.round(it.stats.buffPowerPct * 100)}% Buff</div>
           <div style="display:flex;gap:5px;">
-            <button class="btn-jx primary" data-act="equip" style="flex:1;">Mặc</button>
+            <button class="btn-jx primary" data-act="equip" style="flex:1;">Gắn vào ${targetSkill?.shortName || 'Chiêu'}</button>
             <button class="btn-jx gold" data-act="sell" style="flex:1;">Bán Chợ (${it.price})</button>
           </div>
         `;
         card.querySelector('[data-act="equip"]').onclick = () => {
-          rpg.equipItem(it.uid);
-          sound.playSfx('click', 0.4);
-          toast(`Đã trang bị ${it.name}!`);
+          const res = rpg.equipItemToSkill(it.uid, selectedEquipSkillId);
+          sound.playSfx(res.ok ? 'click' : 'fail', 0.4);
+          toast(res.msg);
           renderBagView();
         };
         card.querySelector('[data-act="sell"]').onclick = () => {
@@ -913,12 +942,22 @@
         stageConfig: st,
         activeDeck: rpg.data.deck,
         skillLevels: rpg.data.skillLevels,
-        equipStats: rpg.getEquipTotals(),
+        skillEquipMap: rpg.getAllSkillEquipMap(),
         onElementCast: (el) => sound.playElement(el),
         onStageComplete: (stage) => {
-          const drops = rpg.grantStageRewards(stage.id);
+          const rw = rpg.grantStageRewards(stage.id);
           sound.playSfx('reward', 0.6);
-          showResult('🏆 Vượt Ải Thành Công!', drops.join('<br/>'));
+          const rar = RARITIES.find(x => x.id === rw.equipItem.rarity) || RARITIES[0];
+          const bookHtml = rw.bookDrop
+            ? `<div style="margin-top:6px;padding:6px;border:1px solid var(--border-gold);border-radius:8px;background:#1a130f;">
+                 ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (Class 0${rw.bookDrop.classNum})` : `🧩 <strong>Mảnh Bí Kíp:</strong> +${rw.bookDrop.shards} mảnh ${rw.bookDrop.name}`}
+               </div>`
+            : `<div class="muted" style="margin-top:4px;">Chưa rớt Bí Kíp lượt này</div>`;
+          showResult('🏆 Vượt Ải Thành Công!', `
+            <div>🪙 <strong>+${rw.silver} Bạc</strong> &nbsp;·&nbsp; 🏆 <strong>+${rw.gold} Vàng</strong></div>
+            <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
+            ${bookHtml}
+          `);
         },
         onGameOver: () => {
           sound.playSfx('fail', 0.5);
@@ -940,7 +979,7 @@
         stageConfig: { id: 99, name: 'Ghost PK', waves: 3, hpMult: rival.stageHpMult },
         activeDeck: rpg.data.deck,
         skillLevels: rpg.data.skillLevels,
-        equipStats: rpg.getEquipTotals(),
+        skillEquipMap: rpg.getAllSkillEquipMap(),
         onElementCast: (el) => sound.playElement(el),
         onStageComplete: () => {
           const won = game.totalKills >= ghostKills;
@@ -1000,7 +1039,7 @@
           document.getElementById('masterySlider').value = mlv;
           document.getElementById('delSlotBtn').style.display = 'inline-block';
         } else {
-          document.getElementById('selectedInfo').textContent = 'Chọn Phù trên bàn để chỉnh Lv/Sao';
+          document.getElementById('selectedInfo').textContent = 'Chọn kỹ năng trên bàn để chỉnh Lv/Sao';
           document.getElementById('delSlotBtn').style.display = 'none';
         }
       });

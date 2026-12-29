@@ -125,8 +125,10 @@ export class JX1DiceGame {
       dmgPct: 0,
       spdPct: 0,
       critPct: 0,
-      armorPenPct: 0
+      armorPenPct: 0,
+      buffPowerPct: 0
     };
+    this.skillEquipMap = {};
 
     this.slots = [];
     for (let r = 0; r < BOARD_ROWS; r++) {
@@ -235,6 +237,7 @@ export class JX1DiceGame {
     activeDeck = null,
     skillLevels = null,
     equipStats = null,
+    skillEquipMap = null,
     onStageComplete = null,
     onGameOver = null,
     onElementCast = null
@@ -255,6 +258,9 @@ export class JX1DiceGame {
     }
     if (equipStats) {
       this.equipStats = { ...equipStats };
+    }
+    if (skillEquipMap) {
+      this.skillEquipMap = { ...skillEquipMap };
     }
     if (!trainingMode) {
       this.sp = 160;
@@ -637,12 +643,13 @@ export class JX1DiceGame {
       if (bt.skill_type !== 'buff_dice') continue;
       const bAsset = this.assets.talismans[b.talismanId];
       const blv = this.skillMasteryLevels[b.talismanId] || 1;
-      const mult = 1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.04;
+      const bEquip = this._getSkillEquip(b.talismanId);
+      const mult = (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
       const dmgAdd = (bt.buffDmgPct || 0) * mult;
       const spdAdd = (bt.buffSpeedPct || 0) * mult;
-      const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15);
-      const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1);
-      const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1);
+      const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15) * (1 + (bEquip.buffPowerPct || 0));
+      const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1) * (1 + (bEquip.buffPowerPct || 0));
+      const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1) * (1 + (bEquip.buffPowerPct || 0));
       const stunAdd = bt.buffStunChance || 0;
       for (const s of this.slots) {
         if (s.index !== b.index && s.talismanId && (Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1)) {
@@ -666,7 +673,8 @@ export class JX1DiceGame {
 
       const t = TALISMAN_MAP[slot.talismanId];
       const lv = this.deckLevels[slot.talismanId] || 1;
-      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (this.equipStats?.spdPct || 0));
+      const sEquip = this._getSkillEquip(slot.talismanId);
+      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (sEquip.spdPct || 0));
       slot.cooldownTimer -= dt;
 
       if (slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
@@ -1003,15 +1011,20 @@ export class JX1DiceGame {
     }
   }
 
+  _getSkillEquip(talismanId) {
+    return this.skillEquipMap?.[talismanId] || this.equipStats || { dmgPct: 0, spdPct: 0, critPct: 0, armorPenPct: 0, buffPowerPct: 0 };
+  }
+
   _dispatchSkill(slot, t, deckLv) {
     const asset = this.assets.talismans[t.id];
     const lv = this.skillMasteryLevels[t.id] || 1;
     const mLv = lv;
+    const sEquip = this._getSkillEquip(t.id);
 
-    // Buff Team: Tỏa vòng hào quang + hồi SP nếu có buffSpGain
+    // Buff Team: Tỏa vòng hào quang + hồi SP nếu có buffSpGain (có nhân trang bị của Buff)
     if (t.skill_type === 'buff_dice') {
       if (t.buffSpGain) {
-        const spAdd = Math.round(t.buffSpGain * (1 + (slot.pip - 1) * 0.25));
+        const spAdd = Math.round(t.buffSpGain * (1 + (slot.pip - 1) * 0.25) * (1 + (sEquip.buffPowerPct || 0)));
         this.sp += spAdd;
         this._addToast(slot.x, slot.y - 22, `+${spAdd} SP`, '#80d8ff');
         this._emitUI();
@@ -1031,7 +1044,7 @@ export class JX1DiceGame {
     const d1 = t.damageLv1 ?? t.damage ?? 0;
     const d20 = t.damageLv20 ?? (d1 * 3.5);
     const baseAtMastery = d1 + (d20 - d1) * Math.pow((mLv - 1) / 19, 1.15);
-    const dmg = Math.round(baseAtMastery * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (this.equipStats?.dmgPct || 0)));
+    const dmg = Math.round(baseAtMastery * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (sEquip.dmgPct || 0)));
     // Tìm quái dẫn đầu (dist lớn nhất) trong castRange
     const inRange = this.enemies
       .filter(e => Math.hypot(e.x - slot.x, e.y - slot.y) <= t.castRange)
