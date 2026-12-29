@@ -426,7 +426,7 @@ function detectColumnSegments16(img) {
  * Tách tự động nhiều hàng & nhiều cột cho các sprite sheet 360° (64, 80, 96, 100, 128 frame)
  * hoặc sheet hiệu ứng nổ nhiều hàng.
  */
-function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35, colGap = 2) {
+function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35, colGap = 2, splitWide = 0, minWidth = 4) {
   const off = document.createElement('canvas');
   off.width = img.width;
   off.height = img.height;
@@ -486,8 +486,22 @@ function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35, colGap = 2)
       else mcols.push(c);
     }
 
+    const finalCols = [];
     for (const [x0, x1] of mcols) {
-      if (x1 - x0 < 4) continue;
+      const bw = x1 - x0;
+      if (splitWide > 0 && bw > splitWide * 1.35) {
+        const n = Math.max(2, Math.round(bw / splitWide));
+        const step = bw / n;
+        for (let k = 0; k < n; k++) {
+          finalCols.push([Math.floor(x0 + k * step), Math.floor(x0 + (k + 1) * step)]);
+        }
+      } else {
+        finalCols.push([x0, x1]);
+      }
+    }
+
+    for (const [x0, x1] of finalCols) {
+      if (x1 - x0 < minWidth) continue;
       let minY = ry1, maxY = ry0, pix = 0;
       for (let y = ry0; y < ry1; y++) {
         for (let x = x0; x < x1; x++) {
@@ -671,7 +685,7 @@ function sliceProjectileSheet(img, cfg) {
   } else if (cfg.mode === 'col16') {
     frames = detectColumnSegments16(img);
   } else if (cfg.mode === 'multirow') {
-    frames = detectMultiRowFrames(img, cfg.rows || 0, cfg.minPixels || 150, cfg.colGap || 2);
+    frames = detectMultiRowFrames(img, cfg.rows || 0, cfg.minPixels || 150, cfg.colGap || 2, cfg.splitWide || 0, cfg.minWidth || 4);
     if (cfg.maxFrames && frames.length > cfg.maxFrames) {
       frames = frames.slice(0, cfg.maxFrames);
     }

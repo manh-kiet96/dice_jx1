@@ -254,7 +254,7 @@ export const TALISMANS = [
     "castRange": 999,
     "preCastSize": 38,
     "collisionSize": 140,
-    "projectileSize": 120,
+    "projectileSize": 64,
     "icon": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/61605646.webp",
     "iconGrid": {
       "cols": 1,
@@ -270,7 +270,10 @@ export const TALISMANS = [
     "projectile": {
       "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/main_cast_360do.webp",
       "mode": "multirow",
-      "rows": 5
+      "rows": 5,
+      "colGap": 3,
+      "splitWide": 78,
+      "minWidth": 12
     },
     "collision": {
       "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/collision.png",
@@ -280,8 +283,7 @@ export const TALISMANS = [
     "groundBurnOnHit": true,
     "groundBurnDuration": 2.0,
     "poisonDps": 35,
-    "poisonDuration": 7.0,
-    "perFrameScale": true
+    "poisonDuration": 7.0
   },
   {
     "id": "moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02",
@@ -1281,7 +1283,7 @@ export const TALISMANS = [
     "castRange": 999,
     "preCastSize": 38,
     "collisionSize": 62,
-    "projectileSize": 152,
+    "projectileSize": 76,
     "icon": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/icon_dice.png",
     "iconGrid": {
       "cols": 1,
