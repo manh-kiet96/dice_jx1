@@ -1,0 +1,71 @@
+{
+  "id": "thuy_bang_tung",
+  "name": "Băng Tung Vô Ảnh",
+  "shortName": "Thủy Fly",
+  "element": "thuy",
+  "damageType": "bang_sat",
+  "skill_type": "fly_ground_zone",
+  "tags": [
+    "fly",
+    "aoe",
+    "ice",
+    "slow"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.webp",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast.webp",
+      "fps": 18,
+      "size": 144
+    },
+    "collision": null
+  },
+  "combat": {
+    "castRange": 270,
+    "hitCount": 1,
+    "damagePerHit": 140,
+    "castTimeSec": 0.15,
+    "cooldownSec": 2.2,
+    "projectileSpeed": null,
+    "projectileCount": 1,
+    "aoeRadius": 46,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": 4.0,
+    "groundTickMs": 500
+  },
+  "controlEffects": {
+    "slowPct": 0.3,
+    "slowDurationSec": 1.0,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

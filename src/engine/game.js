@@ -1,5 +1,5 @@
 import { TALISMANS, DECK_TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
-import { drawSpriteFrame } from './assetLoader.js';
+import { drawSpriteFrame, loadTalismanEntry } from './assetLoader.js';
 
 export const CANVAS_W = 560;
 export const CANVAS_H = 700;
@@ -23,6 +23,14 @@ const BOARD_X = (CANVAS_W - BOARD_W) / 2; // 115
 const BOARD_Y = 235;
 
 const UPGRADE_COSTS = [100, 200, 400, 700, 0]; // LV 1 -> MAX (5)
+const ELEMENTS = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
+const ELEMENT_COUNTER = {
+  kim: 'moc',
+  moc: 'tho',
+  tho: 'thuy',
+  thuy: 'hoa',
+  hoa: 'kim'
+};
 
 function normalizeAngle(a) {
   if (!Number.isFinite(a)) return 0;
@@ -85,7 +93,8 @@ export class JX1DiceGame {
   }
 
   reset() {
-    this.sp = 420;
+    this.trainingMode = true;
+    this.sp = 99999;
     this.summonCost = 10;
     this.lives = 3;
     this.wave = 1;
@@ -95,13 +104,23 @@ export class JX1DiceGame {
     this.paused = false;
     this.speedMult = 1;
     this.gameOver = false;
-    this.shardWaveOffset = 0; // Theo plan.md: nhích +10° mỗi đợt
+    this.shardWaveOffset = 0;
     this.totalKills = 0;
+    this.selectedSlotIndex = null;
 
     this.deckLevels = {};
+    this.skillMasteryLevels = {}; // Cấp Bí Kíp ngoài trận: Lv.1 -> Lv.20
     for (const t of TALISMANS) {
       this.deckLevels[t.id] = 1;
+      this.skillMasteryLevels[t.id] = 1;
     }
+
+    this.equipStats = {
+      dmgPct: 0,
+      spdPct: 0,
+      critPct: 0,
+      armorPenPct: 0
+    };
 
     this.slots = [];
     for (let r = 0; r < BOARD_ROWS; r++) {
@@ -120,7 +139,9 @@ export class JX1DiceGame {
           castCount: 0,
           orbitCount: 0,
           buffDmgBonus: 0,
-          buffSpeedBonus: 0
+          buffSpeedBonus: 0,
+          buffCritBonus: 0,
+          buffTeamSheet: null
         });
       }
     }
@@ -143,6 +164,7 @@ export class JX1DiceGame {
 
   _emitUI() {
     if (!this.onUIUpdate) return;
+    const selSlot = this.selectedSlotIndex != null ? this.slots[this.selectedSlotIndex] : null;
     this.onUIUpdate({
       sp: Math.floor(this.sp),
       summonCost: this.summonCost,
@@ -150,6 +172,9 @@ export class JX1DiceGame {
       wave: this.wave,
       waveTimer: Math.ceil(this.waveTimer),
       deckLevels: { ...this.deckLevels },
+      skillMasteryLevels: { ...this.skillMasteryLevels },
+      equipStats: { ...this.equipStats },
+      selectedSlot: selSlot && selSlot.talismanId ? { ...selSlot } : null,
       upgradeCosts: UPGRADE_COSTS,
       paused: this.paused,
       speedMult: this.speedMult,
@@ -159,36 +184,94 @@ export class JX1DiceGame {
     });
   }
 
-  summonDice(forcedId = null) {
+  async summonDice(forcedId = null) {
     if (this.gameOver) return false;
     const empty = this.slots.filter(s => !s.talismanId);
     if (empty.length === 0) {
       this._addToast(CANVAS_W / 2, BOARD_Y - 18, 'Bàn cờ đã đầy!', '#ff8080');
       return false;
     }
-    if (!forcedId && this.sp < this.summonCost) {
+    if (!forcedId && !this.trainingMode && this.sp < this.summonCost) {
       this._addToast(CANVAS_W / 2, BOARD_Y - 18, 'Không đủ Linh Khí (SP)!', '#ffcf6e');
       return false;
     }
 
-    if (!forcedId) {
+    const chosen = forcedId
+      ? TALISMAN_MAP[forcedId]
+      : DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
+    if (!chosen) return false;
+
+    await loadTalismanEntry(this.assets, chosen);
+
+    if (!forcedId && !this.trainingMode) {
       this.sp -= this.summonCost;
       this.summonCost += 10;
     }
 
     const slot = empty[Math.floor(Math.random() * empty.length)];
-    const chosen = forcedId
-      ? TALISMAN_MAP[forcedId]
-      : DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
-
     slot.talismanId = chosen.id;
     slot.pip = 1;
     slot.cooldownTimer = 0.2;
     slot.pulse = 1;
+    slot.castCount = 0;
+    slot.orbitCount = 0;
+    this.selectedSlotIndex = slot.index;
 
     this.mergeRings.push({ x: slot.x, y: slot.y, r: 10, maxR: 46, color: chosen.color, life: 0.35, maxLife: 0.35 });
     this._emitUI();
     return true;
+  }
+
+  setSkillMastery(id, lv) {
+    this.skillMasteryLevels[id] = Math.max(1, Math.min(20, lv));
+    this._emitUI();
+  }
+
+  setSlotPip(slotIndex, pip) {
+    const s = this.slots[slotIndex];
+    if (s && s.talismanId) {
+      s.pip = Math.max(1, Math.min(7, pip));
+      s.pulse = 1;
+      this._emitUI();
+    }
+  }
+
+  clearSlot(slotIndex) {
+    const s = this.slots[slotIndex];
+    if (s) {
+      s.talismanId = null;
+      s.pip = 0;
+      s.orbitCount = 0;
+      s.castCount = 0;
+      if (this.selectedSlotIndex === slotIndex) this.selectedSlotIndex = null;
+      this._emitUI();
+    }
+  }
+
+  clearBoard() {
+    for (const s of this.slots) {
+      s.talismanId = null;
+      s.pip = 0;
+      s.orbitCount = 0;
+      s.castCount = 0;
+    }
+    this.selectedSlotIndex = null;
+    this.projectiles = [];
+    this.traps = [];
+    this.latchedEffects = [];
+    this._emitUI();
+  }
+
+  clearEnemies() {
+    this.enemies = [];
+    this.traps = [];
+    this.vfx = [];
+    this.latchedEffects = [];
+    this._emitUI();
+  }
+
+  spawnEnemyNow() {
+    this._spawnEnemy(false);
   }
 
   upgradeTalisman(id) {
@@ -220,9 +303,10 @@ export class JX1DiceGame {
   }
 
   _spawnEnemy(isBoss = false) {
-    const scale = 1 + (this.wave - 1) * 0.45;
-    const baseHp = isBoss ? 15000 * scale : (1200 + this.enemiesSpawnedInWave * 90) * scale;
-    const speed = isBoss ? 38 : 62 + Math.min(26, this.wave * 2);
+    const scale = 1 + (this.wave - 1) * 0.48;
+    const baseHp = isBoss ? 85000 * scale : (2800 + this.enemiesSpawnedInWave * 180) * scale;
+    const speed = isBoss ? 36 : 58 + Math.min(24, this.wave * 2);
+    const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
     this.enemies.push({
       id: Math.random().toString(36).slice(2),
@@ -231,17 +315,19 @@ export class JX1DiceGame {
       dist: 0,
       hp: baseHp,
       maxHp: baseHp,
+      armor: isBoss ? 0.55 : 0.15, // Boss giáp rất cao (55%), quái thường 15%
+      element,
       speed,
       radius: isBoss ? 24 : 14,
       isBoss,
-      spReward: isBoss ? 150 : 18,
+      spReward: isBoss ? 350 : 25,
       slowTimer: 0,
       slowPct: 0,
       poisonTimer: 0,
       poisonDps: 0,
       poisonTick: 0,
       debuffTimer: 0,
-      debuffVulnPct: 0,
+      armorBreakPct: 0,
       debuffSheet: null,
       debuffElapsed: 0,
       hitFlash: 0
@@ -274,6 +360,8 @@ export class JX1DiceGame {
       const { x, y } = getPos(e);
       const slot = findSlot(x, y);
       if (slot && slot.talismanId) {
+        this.selectedSlotIndex = slot.index;
+        this._emitUI();
         this.dragState = { fromIndex: slot.index, x, y };
       }
     };
@@ -373,7 +461,7 @@ export class JX1DiceGame {
         e.debuffTimer -= dt;
         e.debuffElapsed += dt;
         if (e.debuffTimer <= 0) {
-          e.debuffVulnPct = 0;
+          e.armorBreakPct = 0;
           e.debuffSheet = null;
         }
       }
@@ -400,31 +488,41 @@ export class JX1DiceGame {
 
       if (e.dist >= this.totalPathLength) {
         this.enemies.splice(i, 1);
-        this.lives = Math.max(0, this.lives - 1);
-        this._addToast(pos.x - 30, pos.y - 20, '-1 ❤️', '#ff4d6d');
-        if (this.lives <= 0) {
-          this.gameOver = true;
+        if (!this.trainingMode) {
+          this.lives = Math.max(0, this.lives - 1);
+          this._addToast(pos.x - 30, pos.y - 20, '-1 ❤️', '#ff4d6d');
+          if (this.lives <= 0) {
+            this.gameOver = true;
+          }
+          this._emitUI();
         }
-        this._emitUI();
       }
     }
 
-    // 3. Tính Buff xung quanh từ các Kim Buff Dice & chạy Skill Dispatcher
+    // 3. Tính Buff Team xung quanh từ các Dice Buff & chạy Skill Dispatcher
     for (const s of this.slots) {
       s.buffDmgBonus = 0;
       s.buffSpeedBonus = 0;
+      s.buffCritBonus = 0;
+      s.buffTeamSheet = null;
     }
     for (const b of this.slots) {
       if (!b.talismanId) continue;
       const bt = TALISMAN_MAP[b.talismanId];
       if (bt.skill_type !== 'buff_dice') continue;
+      const bAsset = this.assets.talismans[b.talismanId];
       const blv = this.deckLevels[b.talismanId] || 1;
-      const dmgAdd = bt.buffDmgPct * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
-      const spdAdd = bt.buffSpeedPct * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      const dmgAdd = (bt.buffDmgPct || 0) * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      const spdAdd = (bt.buffSpeedPct || 0) * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15);
       for (const s of this.slots) {
         if (s.index !== b.index && s.talismanId && Math.abs(s.row - b.row) <= 1 && Math.abs(s.col - b.col) <= 1) {
           s.buffDmgBonus += dmgAdd;
           s.buffSpeedBonus += spdAdd;
+          s.buffCritBonus += critAdd;
+          if (bAsset?.mainCast && !s.buffTeamSheet) {
+            s.buffTeamSheet = bAsset.mainCast;
+          }
         }
       }
     }
@@ -436,7 +534,7 @@ export class JX1DiceGame {
 
       const t = TALISMAN_MAP[slot.talismanId];
       const lv = this.deckLevels[slot.talismanId] || 1;
-      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus);
+      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (this.equipStats?.spdPct || 0));
       slot.cooldownTimer -= dt;
 
       if (slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
@@ -508,6 +606,18 @@ export class JX1DiceGame {
         p.delay -= dt;
         continue;
       }
+      if (p.hoverTimer > 0) {
+        p.hoverTimer -= dt;
+        p.age += dt;
+        const target = this.enemies.find(e => e.id === p.targetId);
+        if (target) {
+          p.angle = Math.atan2(target.y - p.y, target.x - p.x);
+          p.vx = Math.cos(p.angle) * p.speed;
+          p.vy = Math.sin(p.angle) * p.speed;
+          p.frameIndex = getDirectionFrame(p.angle, p.totalFrames);
+        }
+        continue;
+      }
       p.age += dt;
       p.life -= dt;
 
@@ -518,8 +628,13 @@ export class JX1DiceGame {
         p.vy = Math.sin(homeAngle) * p.speed;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        const distHome = Math.hypot(p.homeX - p.x, p.homeY - p.y);
+        if (p.isBoomerang) {
+          const totalD = Math.max(40, p.startDist || 160);
+          p.boomScale = Math.min(1.0, Math.max(0.2, 1.0 - 0.8 * (distHome / totalD)));
+        }
         const arriveDist = Math.max(22, p.speed * dt * 1.25);
-        if (Math.hypot(p.homeX - p.x, p.homeY - p.y) <= arriveDist || p.life <= 0) {
+        if (distHome <= arriveDist || p.life <= 0) {
           this.projectiles.splice(i, 1);
         }
         continue;
@@ -556,14 +671,20 @@ export class JX1DiceGame {
         }
 
         if (target && p.age >= p.homingDelay) {
+          const distToTarget = Math.hypot(target.x - p.x, target.y - p.y);
           const targetAngle = Math.atan2(target.y - p.y, target.x - p.x);
           const diff = normalizeAngle(targetAngle - p.angle);
-          const maxTurn = p.turnRate * dt;
+          const effectiveTurn = distToTarget < 75 ? Math.max(p.turnRate, 36.0) : p.turnRate;
+          const maxTurn = effectiveTurn * dt;
           p.angle = Math.abs(diff) <= maxTurn ? targetAngle : p.angle + Math.sign(diff) * maxTurn;
-          const curSpeed = Math.min(p.speed, Math.hypot(p.vx, p.vy) + 520 * dt);
+          const curSpeed = Math.min(p.speed, Math.hypot(p.vx, p.vy) + 640 * dt);
           p.vx = Math.cos(p.angle) * curSpeed;
           p.vy = Math.sin(p.angle) * curSpeed;
           p.frameIndex = getDirectionFrame(p.angle, p.totalFrames);
+          if (p.isBoomerang) {
+            const totalD = Math.max(40, p.startDist || 160);
+            p.boomScale = Math.max(0.2, Math.min(1.0, 0.2 + 0.8 * (distToTarget / totalD)));
+          }
         } else if (p.targetLost && p.lastTargetX != null) {
           // Nếu đã bay tới gần vị trí quái vừa chết -> tan biến gọn
           if (Math.hypot(p.lastTargetX - p.x, p.lastTargetY - p.y) <= 18) {
@@ -576,14 +697,16 @@ export class JX1DiceGame {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
 
-      // Va chạm với quái (đạn isVisualOnly bỏ qua; đạn isPiercing bay xuyên gây sát thương nhỏ)
+      // Va chạm với quái (đạn isVisualOnly bỏ qua; đạn isPiercing bay xuyên gây sát thương + collision + hiệu ứng)
       if (!p.isVisualOnly) {
+        const t = TALISMAN_MAP[p.talismanId];
+        const asset = this.assets.talismans[t.id];
         if (p.isPiercing) {
-          const t = TALISMAN_MAP[p.talismanId];
           for (const e of this.enemies) {
+            if (!p.hitIds) p.hitIds = new Set();
             if (!p.hitIds.has(e.id) && Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
               p.hitIds.add(e.id);
-              this._damageEnemy(e, p.damage, t.color, true);
+              this._onProjectileHitEnemy(p, e, t, asset);
             }
           }
         } else {
@@ -596,55 +719,11 @@ export class JX1DiceGame {
           }
 
           if (hitEnemy) {
-            const t = TALISMAN_MAP[p.talismanId];
-            this._damageEnemy(hitEnemy, p.damage, t.color);
-
-            if (t.slowPct) {
-              hitEnemy.slowPct = Math.max(hitEnemy.slowPct, t.slowPct);
-              hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration);
-            }
-            if (t.poisonDps) {
-              hitEnemy.poisonDps = Math.max(hitEnemy.poisonDps, t.poisonDps * (1 + (p.lv - 1) * 0.25));
-              hitEnemy.poisonTimer = Math.max(hitEnemy.poisonTimer, t.poisonDuration);
-            }
-
-            const asset = this.assets.talismans[t.id];
-            if (asset?.collision) {
-              if (this.vfx.length < 90 && (!p.isBoomerang || p.shotIndex === 0)) {
-                this.vfx.push({
-                  sheet: asset.collision,
-                  x: hitEnemy.x,
-                  y: hitEnemy.y,
-                  targetId: hitEnemy.id,
-                  removeOnTargetDeath: !!p.isBoomerang,
-                  elapsed: 0,
-                  duration: p.isBoomerang ? 2.0 : (asset.collision.duration || (asset.collision.frames / asset.collision.fps)),
-                  targetSize: t.collisionSize || 58,
-                  loop: !!p.isBoomerang,
-                  spin: !!p.isBoomerang,
-                  dotTick: p.isBoomerang ? 0.5 : 0,
-                  dotTimer: 0.5,
-                  dotDamage: Math.round(p.damage * 0.25),
-                  dotColor: t.color
-                });
-                if (t.collisionSmallSize) {
-                  this.vfx.push({
-                    sheet: asset.collision,
-                    x: hitEnemy.x,
-                    y: hitEnemy.y,
-                    targetId: hitEnemy.id,
-                    elapsed: 0,
-                    duration: asset.collision.duration || (asset.collision.frames / asset.collision.fps),
-                    targetSize: t.collisionSmallSize,
-                    loop: false
-                  });
-                }
-              }
-            }
-
+            this._onProjectileHitEnemy(p, hitEnemy, t, asset);
             if (p.isBoomerang) {
               p.returning = true;
               p.life = 2.0;
+              p.boomScale = 0.2;
             } else {
               this.projectiles.splice(i, 1);
             }
@@ -714,7 +793,7 @@ export class JX1DiceGame {
         const target = this.enemies.find(e => e.id === fx.targetId);
         if (target) {
           fx.x = target.x;
-          fx.y = target.y;
+          fx.y = target.y + (fx.offsetY || 0);
           if (fx.dotTick > 0) {
             fx.dotTimer -= dt;
             if (fx.dotTimer <= 0) {
@@ -780,55 +859,35 @@ export class JX1DiceGame {
     }
   }
 
-  _dispatchSkill(slot, t, lv) {
+  _dispatchSkill(slot, t, deckLv) {
     const asset = this.assets.talismans[t.id];
+    const lv = this.skillMasteryLevels[t.id] || 1;
+    const mLv = lv;
 
-    // Buff Dice (Kim Buff 01): Tỏa vòng hào quang vàng 360° phủ ~4 ô Dice xung quanh
+    // Buff Team: Tỏa vòng hào quang + hồi SP nếu có buffSpGain
     if (t.skill_type === 'buff_dice') {
+      if (t.buffSpGain) {
+        const spAdd = Math.round(t.buffSpGain * (1 + (slot.pip - 1) * 0.25));
+        this.sp += spAdd;
+        this._addToast(slot.x, slot.y - 22, `+${spAdd} SP`, '#80d8ff');
+        this._emitUI();
+      }
       this.mergeRings.push({
         x: slot.x,
         y: slot.y,
-        r: 14,
-        maxR: 92,
-        color: '#fff176',
+        r: 12,
+        maxR: 86,
+        color: t.color || '#fff176',
         life: 0.55,
         maxLife: 0.55
       });
-      if (asset?.buffWaves && asset.buffWaves.frames.length > 0) {
-        const framesLen = asset.buffWaves.frames.length;
-        for (let i = 0; i < 8; i++) {
-          const angle = (i / 8) * Math.PI * 2;
-          const spd = 155;
-          this.projectiles.push({
-            talismanId: t.id,
-            lv: 1,
-            variantIndex: -1,
-            buffWave: true,
-            x: slot.x,
-            y: slot.y,
-            vx: Math.cos(angle) * spd,
-            vy: Math.sin(angle) * spd,
-            angle,
-            speed: spd,
-            frameIndex: getDirectionFrame(angle, framesLen),
-            totalFrames: framesLen,
-            radius: 0,
-            damage: 0,
-            life: 0.48,
-            age: 0,
-            homingDelay: 99,
-            turnRate: 0,
-            targetId: null,
-            isStraight: true,
-            isVisualOnly: true,
-            customSize: t.auraSize || 34
-          });
-        }
-      }
       return true;
     }
 
-    const dmg = Math.round(t.damage * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0)));
+    const d1 = t.damageLv1 ?? t.damage ?? 0;
+    const d20 = t.damageLv20 ?? (d1 * 3.5);
+    const baseAtMastery = d1 + (d20 - d1) * Math.pow((mLv - 1) / 19, 1.15);
+    const dmg = Math.round(baseAtMastery * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (this.equipStats?.dmgPct || 0)));
     // Tìm quái dẫn đầu (dist lớn nhất) trong castRange
     const inRange = this.enemies
       .filter(e => Math.hypot(e.x - slot.x, e.y - slot.y) <= t.castRange)
@@ -851,54 +910,109 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'debuff_enemy') {
-      // Kim Buff 02: Không gây sát thương, chỉ giảm giáp (+% sát thương nhận vào) & làm chậm trên đầu quái
-      target.debuffTimer = Math.max(target.debuffTimer, t.debuffDuration || 3.5);
-      target.debuffVulnPct = Math.max(target.debuffVulnPct, t.debuffVulnPct || 0.35);
-      target.slowPct = Math.max(target.slowPct, t.debuffSlowPct || 0.3);
-      target.slowTimer = Math.max(target.slowTimer, t.debuffDuration || 3.5);
-      if (asset?.collision) target.debuffSheet = asset.collision;
+      // Debuff Quái/Boss: Gắn buff_collision lên đầu tối đa 2 quái/Boss mỗi lần cast
+      const maxTargets = t.targetCount || 2;
+      const picked = inRange.slice(0, maxTargets);
+      for (const e of picked) {
+        e.debuffTimer = Math.max(e.debuffTimer, t.debuffDuration || 4.0);
+        e.armorBreakPct = Math.max(e.armorBreakPct || 0, t.debuffArmorBreakPct || 0.35);
+        e.slowPct = Math.max(e.slowPct, t.debuffSlowPct || 0.25);
+        e.slowTimer = Math.max(e.slowTimer, t.debuffDuration || 4.0);
+        if (asset?.collision) e.debuffSheet = asset.collision;
+      }
       return true;
     }
 
     if (t.skill_type === 'fan_straight_3') {
-      // Thủy 03 (Readme): Bung 3 tia thẳng về hướng quái/Boss lúc cast (không homing)
-      const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
-      const spread = ((t.spreadDeg || 28) * Math.PI) / 180;
+      const distToTarget = Math.hypot(target.x - slot.x, target.y - slot.y);
+      const leadDist = Math.min(48, (distToTarget / Math.max(1, t.speed)) * (target.speed * (1 - (target.slowPct || 0))));
+      const aimPt = this.getPointAtDistance(target.dist + leadDist);
+      const baseAngle = Math.atan2(aimPt.y - slot.y, aimPt.x - slot.x);
       const framesLen = asset?.projectileFrames?.length || 16;
-      for (let i = -1; i <= 1; i++) {
-        const angle = baseAngle + i * (spread / 2);
+      const spread = ((t.spreadDeg || 28) * Math.PI) / 180;
+      const angles = [];
+
+      if (t.fanMode === 'tam_gioi') {
+        const midSpread = (20 * Math.PI) / 180;
+        const outerOffset = (70 * Math.PI) / 180; // 20° và 160° đối xứng hai bên
+        if (lv < 10) {
+          angles.push(baseAngle);
+        } else if (lv < 20) {
+          angles.push(baseAngle - midSpread, baseAngle, baseAngle + midSpread);
+        } else {
+          angles.push(
+            baseAngle - outerOffset,
+            baseAngle - midSpread,
+            baseAngle,
+            baseAngle + midSpread,
+            baseAngle + outerOffset
+          );
+        }
+      } else if (t.fanMode === 'phi_long') {
+        const count = lv < 10 ? 1 : Math.min(lv, 18);
+        const totalSpread = Math.min(Math.PI * 0.72, (count - 1) * 0.12);
+        for (let i = 0; i < count; i++) {
+          const offset = count === 1 ? 0 : -totalSpread / 2 + (i / (count - 1)) * totalSpread;
+          angles.push(baseAngle + offset);
+        }
+      } else {
+        const c1 = t.lv1Count ?? 1;
+        const c10 = t.lv10Count ?? 2;
+        const c20 = t.lv20Count ?? 3;
+        const count = lv >= 20 ? c20 : (lv >= 10 ? c10 : c1);
+        for (let i = 0; i < count; i++) {
+          if (t.parallelSpacing) {
+            angles.push(baseAngle);
+          } else {
+            const offset = count === 1 ? 0 : (i - (count - 1) / 2) * (spread / 2);
+            angles.push(baseAngle + offset);
+          }
+        }
+      }
+
+      const perpX = -Math.sin(baseAngle);
+      const perpY = Math.cos(baseAngle);
+      angles.forEach((angle, idx) => {
+        const latOff = t.parallelSpacing ? (idx - (angles.length - 1) / 2) * t.parallelSpacing : 0;
         this.projectiles.push({
           talismanId: t.id,
           lv,
           variantIndex: -1,
-          shotIndex: i,
-          x: slot.x,
-          y: slot.y,
+          shotIndex: idx,
+          critBonus: (slot.buffCritBonus || 0) + (this.equipStats?.critPct || 0),
+          x: slot.x + perpX * latOff,
+          y: slot.y + perpY * latOff,
           vx: Math.cos(angle) * t.speed,
           vy: Math.sin(angle) * t.speed,
           angle,
           speed: t.speed,
           frameIndex: getDirectionFrame(angle, framesLen),
           totalFrames: framesLen,
-          radius: 14,
+          radius: 16,
           damage: dmg,
-          life: 2.0,
+          life: 2.1,
           age: 0,
           homingDelay: 99,
           turnRate: 0,
           targetId: null,
-          isStraight: true
+          isStraight: true,
+          isPiercing: !!t.isPiercing && angles.length >= 3,
+          hitIds: new Set()
         });
-      }
+      });
       return true;
     }
 
     if (t.skill_type === 'boomerang_orbit') {
-      // Mộc 07 (Readme): Bắn 1 + orbitCount tia nối đuôi, chạm nổ 2s rồi quay về Dice; mỗi 4 cast +1 orbit (max 20)
-      const totalShots = 1 + (slot.orbitCount || 0);
+      // Mộc 07: Lv.10+ bắt đầu tích luân mỗi 5 cast (max 10); Lv.20 max 20 luân, sát thương luân phụ 70%
+      const maxOrbits = lv >= 20 ? 20 : (lv >= 10 ? 10 : 0);
+      const activeOrbits = Math.min(slot.orbitCount || 0, maxOrbits);
+      const totalShots = 1 + activeOrbits;
       const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
+      const startDist = Math.hypot(target.x - slot.x, target.y - slot.y);
+      const subMult = lv >= 20 ? 0.7 : 0.5;
       for (let i = 0; i < totalShots; i++) {
-        const shotDmg = i === 0 ? dmg : Math.max(10, Math.round(dmg * 0.5));
+        const shotDmg = i === 0 ? dmg : Math.max(10, Math.round(dmg * subMult));
         this.projectiles.push({
           talismanId: t.id,
           lv,
@@ -908,6 +1022,8 @@ export class JX1DiceGame {
           y: slot.y,
           homeX: slot.x,
           homeY: slot.y,
+          startDist,
+          boomScale: 1.0,
           vx: Math.cos(baseAngle) * t.speed,
           vy: Math.sin(baseAngle) * t.speed,
           angle: baseAngle,
@@ -920,15 +1036,17 @@ export class JX1DiceGame {
           age: 0,
           delay: i * 0.08,
           homingDelay: 0.02,
-          turnRate: 11,
+          turnRate: 18,
           targetId: target.id,
           isStraight: false,
           isBoomerang: true
         });
       }
-      slot.castCount = (slot.castCount || 0) + 1;
-      if (slot.castCount % 4 === 0 && (slot.orbitCount || 0) < 20) {
-        slot.orbitCount = (slot.orbitCount || 0) + 1;
+      if (maxOrbits > 0) {
+        slot.castCount = (slot.castCount || 0) + 1;
+        if (slot.castCount % 5 === 0 && (slot.orbitCount || 0) < maxOrbits) {
+          slot.orbitCount = (slot.orbitCount || 0) + 1;
+        }
       }
       return true;
     }
@@ -969,11 +1087,12 @@ export class JX1DiceGame {
               }
             }
             if (asset.mainCast2) {
+              const sizeMult = lv >= 20 ? 1.5 : (lv >= 10 ? 1.25 : 1.0);
               this.traps.push({
                 talismanId: t.id,
                 x: cx,
                 y: cy,
-                radius: 32,
+                radius: Math.round(32 * sizeMult),
                 damage: dotDmg,
                 elapsed: 0,
                 life: 0,
@@ -983,7 +1102,7 @@ export class JX1DiceGame {
                 burnElapsed: 0,
                 hitCooldowns: new Map(),
                 groundSheet: asset.mainCast2,
-                groundSize: t.groundSize || 78
+                groundSize: Math.round((t.mainCastSize || t.groundSize || 78) * sizeMult)
               });
             }
           }
@@ -999,6 +1118,7 @@ export class JX1DiceGame {
       const s1 = variants[0];
       const s2 = variants[1] || variants[0];
       const s3 = variants[2] || variants[0];
+      const s4 = variants[3] || null;
       const dotDmg = Math.max(15, Math.round((t.dotDamage || 55) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
       const groundDur = t.groundDuration || 4.0;
       const offsets = [
@@ -1034,22 +1154,38 @@ export class JX1DiceGame {
                 targetSize: t.mainCastSize || 68,
                 loop: false,
                 onHalf: (cx3, cy3) => {
-                  this.traps.push({
-                    talismanId: t.id,
-                    x: cx3,
-                    y: cy3,
-                    radius: 30,
-                    damage: dotDmg,
-                    elapsed: 0,
-                    life: 0,
-                    burning: true,
-                    burnDuration: groundDur,
-                    burnLife: groundDur,
-                    burnElapsed: 0,
-                    hitCooldowns: new Map(),
-                    groundSheet: s3,
-                    groundSize: t.mainCastSize || 68
-                  });
+                  const spawnTrap = (tx, ty, sheet) => {
+                    this.traps.push({
+                      talismanId: t.id,
+                      x: tx,
+                      y: ty,
+                      radius: 30,
+                      damage: dotDmg,
+                      elapsed: 0,
+                      life: 0,
+                      burning: true,
+                      burnDuration: groundDur,
+                      burnLife: groundDur,
+                      burnElapsed: 0,
+                      hitCooldowns: new Map(),
+                      groundSheet: sheet,
+                      groundSize: t.mainCastSize || 68
+                    });
+                  };
+                  if (s4) {
+                    this.vfx.push({
+                      sheet: s3,
+                      x: cx3,
+                      y: cy3,
+                      elapsed: 0,
+                      duration: s3.frames / s3.fps,
+                      targetSize: t.mainCastSize || 68,
+                      loop: false,
+                      onHalf: (cx4, cy4) => spawnTrap(cx4, cy4, s4)
+                    });
+                  } else {
+                    spawnTrap(cx3, cy3, s3);
+                  }
                 }
               });
             }
@@ -1062,49 +1198,86 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'projectile_360') {
-      // Mỗi Dice bắn 1 đường đạn với góc phóng cong nhẹ tự nhiên rồi bẻ lái mượt vào mục tiêu
       const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
-      const launchArc = (Math.random() < 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.14);
-      const startAngle = baseAngle + launchArc;
-      let variantIndex = -1;
-      let framesLen = asset?.projectileFrames?.length || 16;
-      if (asset?.projectileVariants && asset.projectileVariants.length > 0) {
-        variantIndex = Math.floor(Math.random() * asset.projectileVariants.length);
-        framesLen = asset.projectileVariants[variantIndex].frames.length || 16;
+      const c1 = t.lv1Count ?? 1;
+      const c10 = t.lv10Count ?? c1;
+      const c20 = t.lv20Count ?? c10;
+      const count = lv >= 20 ? c20 : (lv >= 10 ? c10 : c1);
+      const isRing360 = !!t.ring360OnLv20 && lv >= 20 && count > 1;
+      const isScatter = !!t.randomScatter && count > 1;
+      const order = Array.from({ length: count }, (_, idx) => idx);
+      if (isScatter) {
+        for (let k = order.length - 1; k > 0; k--) {
+          const j = Math.floor(Math.random() * (k + 1));
+          [order[k], order[j]] = [order[j], order[k]];
+        }
       }
 
-      this.projectiles.push({
-        talismanId: t.id,
-        lv,
-        variantIndex,
-        x: slot.x,
-        y: slot.y,
-        vx: Math.cos(startAngle) * t.speed * 0.78,
-        vy: Math.sin(startAngle) * t.speed * 0.78,
-        angle: startAngle,
-        speed: t.speed,
-        frameIndex: getDirectionFrame(startAngle, framesLen),
-        totalFrames: framesLen,
-        radius: 14,
-        damage: dmg,
-        life: 2.6,
-        age: 0,
-        homingDelay: 0.11,
-        turnRate: 9.2,
-        targetId: target.id,
-        isStraight: false
-      });
+      for (let i = 0; i < count; i++) {
+        let variantIndex = -1;
+        let framesLen = asset?.projectileFrames?.length || 16;
+        if (asset?.projectileVariants && asset.projectileVariants.length > 0) {
+          variantIndex = Math.floor(Math.random() * asset.projectileVariants.length);
+          const pv = asset.projectileVariants[variantIndex];
+          if (pv && !pv.isSheet && pv.frames) {
+            framesLen = pv.frames.length || 16;
+          }
+        }
+
+        let spawnX = slot.x;
+        let spawnY = slot.y;
+        let startAngle = baseAngle + ((i === 0 ? 0 : (Math.random() < 0.5 ? 1 : -1) * 0.14));
+        if (isRing360) {
+          startAngle = (i / count) * Math.PI * 2;
+          spawnX = slot.x + Math.cos(startAngle) * 26;
+          spawnY = slot.y + Math.sin(startAngle) * 26;
+        } else if (isScatter) {
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+          const dist = 20 + Math.random() * 22;
+          spawnX = slot.x + Math.cos(ang) * dist;
+          spawnY = slot.y + Math.sin(ang) * dist;
+          startAngle = Math.atan2(target.y - spawnY, target.x - spawnX);
+        }
+        const shotDmg = (isRing360 && i > 0) ? Math.max(10, Math.round(dmg * 0.8)) : dmg;
+
+        this.projectiles.push({
+          talismanId: t.id,
+          lv,
+          variantIndex,
+          shotIndex: i,
+          critBonus: (slot.buffCritBonus || 0) + (this.equipStats?.critPct || 0),
+          x: spawnX,
+          y: spawnY,
+          vx: Math.cos(startAngle) * t.speed * 0.85,
+          vy: Math.sin(startAngle) * t.speed * 0.85,
+          angle: startAngle,
+          speed: t.speed,
+          frameIndex: getDirectionFrame(startAngle, framesLen),
+          totalFrames: framesLen,
+          radius: 15,
+          damage: shotDmg,
+          life: 2.8,
+          age: 0,
+          delay: (isRing360 || isScatter) ? 0 : i * (t.sequentialDelay || 0.09),
+          hoverTimer: isScatter ? (0.06 + order[i] * 0.11) : 0,
+          homingDelay: isRing360 ? 0.14 : (isScatter ? 0.01 : 0.04),
+          turnRate: 18.0,
+          targetId: target.id,
+          isStraight: false
+        });
+      }
       return true;
     }
 
     if (t.skill_type === 'fly_moc') {
-      // Bám vào quái ~3 giây, rút dame mỗi 250ms; sau khi main_cast cast xong -> bung 3 lần phụ 4 hướng bay thẳng
+      // Bám vào quái ~3 giây, rút dame mỗi 250ms; Lv >= subUnlockLv mới bung phi đao phụ 4 hướng
       const latchDur = t.latchDuration || 3.0;
       const dotInterval = (t.dotTickMs || 250) / 1000;
       const burstDelay = t.burstDelay || 0.4;
       const burstInterval = t.burstInterval || 0.45;
+      const canSub = (t.projectile || asset?.projectile) && (!t.subUnlockLv || lv >= t.subUnlockLv);
 
-      this._damageEnemy(target, dmg * 0.6, t.color);
+      this._damageEnemy(target, dmg * 0.6, t.color, false, t.element);
       this.latchedEffects.push({
         talismanId: t.id,
         lv,
@@ -1115,7 +1288,7 @@ export class JX1DiceGame {
         targetId: target.id,
         x: target.x,
         y: target.y,
-        aoeRadius: 28,
+        aoeRadius: lv >= 20 ? 40 : 28,
         elapsed: 0,
         life: latchDur,
         dotInterval,
@@ -1123,7 +1296,7 @@ export class JX1DiceGame {
         dotDamage: Math.max(8, Math.round(dmg * 0.25)),
         burstInterval,
         burstTimer: burstDelay,
-        burstsLeft: t.burstCount || 3,
+        burstsLeft: canSub ? (t.burstCount ?? 3) : 0,
         pierceDamage: Math.max(6, Math.round(dmg * 0.25)),
         targetSize: t.mainCastSize || 54,
         targetSize2: t.mainCast2Size || 36,
@@ -1164,10 +1337,14 @@ export class JX1DiceGame {
       // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
       this._damageEnemy(target, dmg, t.color);
       if (asset?.mainCast) {
+        const off1 = Math.round((t.mainCastSize || 60) * (t.mainCastOffsetY || 0));
+        const off2 = Math.round((t.mainCast2Size || 68) * (t.mainCast2OffsetY ?? t.mainCastOffsetY ?? 0));
+        const off3 = Math.round((t.mainCast3Size || 76) * (t.mainCast3OffsetY ?? t.mainCastOffsetY ?? 0));
         this.vfx.push({
           sheet: asset.mainCast,
           x: target.x,
-          y: target.y,
+          y: target.y + off1,
+          offsetY: off1,
           targetId: target.id,
           elapsed: 0,
           duration: asset.mainCast.frames / asset.mainCast.fps,
@@ -1178,18 +1355,20 @@ export class JX1DiceGame {
               this.vfx.push({
                 sheet: asset.mainCast2,
                 x: cx2,
-                y: cy2,
+                y: cy2 - off1 + off2,
+                offsetY: off2,
                 targetId: target.id,
                 elapsed: 0,
                 duration: asset.mainCast2.frames / asset.mainCast2.fps,
                 targetSize: t.mainCast2Size || 68,
                 loop: false,
                 onHalf: (cx3, cy3) => {
-                  if (asset.mainCast3) {
+                  if (asset.mainCast3 && lv >= (t.cast3UnlockLv ?? 10)) {
                     this.vfx.push({
                       sheet: asset.mainCast3,
                       x: cx3,
-                      y: cy3,
+                      y: cy3 - off2 + off3,
+                      offsetY: off3,
                       targetId: target.id,
                       elapsed: 0,
                       duration: asset.mainCast3.frames / asset.mainCast3.fps,
@@ -1201,12 +1380,31 @@ export class JX1DiceGame {
                     this.vfx.push({
                       sheet: asset.collision,
                       x: cx3,
-                      y: cy3,
+                      y: cy3 - off2 + off3,
+                      offsetY: off3,
                       targetId: target.id,
                       elapsed: 0,
                       duration: asset.collision.frames / asset.collision.fps,
                       targetSize: t.collisionSize || 60,
                       loop: false
+                    });
+                  }
+                  if (t.groundBurnOnCast && (asset.mainCast3 || asset.mainCast)) {
+                    this.traps.push({
+                      talismanId: t.id,
+                      x: cx3,
+                      y: cy3 - off2,
+                      radius: 36,
+                      damage: Math.max(15, Math.round(dmg * 0.3)),
+                      elapsed: 0,
+                      life: 0,
+                      burning: true,
+                      burnDuration: t.groundBurnDuration || 3.0,
+                      burnLife: t.groundBurnDuration || 3.0,
+                      burnElapsed: 0,
+                      hitCooldowns: new Map(),
+                      groundSheet: asset.mainCast3 || asset.mainCast,
+                      groundSize: t.mainCast3Size || 76
                     });
                   }
                 }
@@ -1223,15 +1421,17 @@ export class JX1DiceGame {
       const waveOffset = this.shardWaveOffset;
       this.shardWaveOffset = (this.shardWaveOffset + (t.shardAngleStepDeg || 10)) % 360;
 
-      this._damageEnemy(target, dmg, t.color);
+      this._damageEnemy(target, dmg, t.color, false, t.element);
       target.slowPct = Math.max(target.slowPct, 0.3);
       target.slowTimer = Math.max(target.slowTimer, 1.2);
 
       if (asset?.mainCast) {
+        const offY = Math.round((t.mainCastSize || 56) * (t.mainCastOffsetY || 0));
         this.vfx.push({
           sheet: asset.mainCast,
           x: target.x,
-          y: target.y,
+          y: target.y + offY,
+          offsetY: offY,
           targetId: target.id,
           elapsed: 0,
           duration: asset.mainCast.frames / asset.mainCast.fps,
@@ -1243,6 +1443,24 @@ export class JX1DiceGame {
             }
           }
         });
+        if (t.groundBurnOnCast) {
+          this.traps.push({
+            talismanId: t.id,
+            x: target.x,
+            y: target.y + offY,
+            radius: 36,
+            damage: Math.max(15, Math.round(dmg * 0.3)),
+            elapsed: 0,
+            life: 0,
+            burning: true,
+            burnDuration: t.groundBurnDuration || 2.0,
+            burnLife: t.groundBurnDuration || 2.0,
+            burnElapsed: 0,
+            hitCooldowns: new Map(),
+            groundSheet: asset.mainCast,
+            groundSize: Math.round((t.mainCastSize || 72) * 0.85)
+          });
+        }
       }
       return true;
     }
@@ -1327,20 +1545,102 @@ export class JX1DiceGame {
     }
   }
 
-  _damageEnemy(e, amount, color, isDot = false) {
-    const vulnMult = 1 + (e.debuffVulnPct || 0);
-    const dmg = Math.max(1, Math.round(amount * vulnMult));
+  _onProjectileHitEnemy(p, hitEnemy, t, asset) {
+    const isCrit = Math.random() < (0.08 + (p.critBonus || 0));
+    const finalDmg = isCrit ? p.damage * 1.6 : p.damage;
+    this._damageEnemy(hitEnemy, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element);
+
+    if (t.slowPct) {
+      const slowVal = (p.lv >= 20 && t.slowPctLv20) ? t.slowPctLv20 : t.slowPct;
+      hitEnemy.slowPct = Math.max(hitEnemy.slowPct, slowVal);
+      hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration || 1.5);
+    }
+    if (t.poisonDps) {
+      hitEnemy.poisonDps = Math.max(hitEnemy.poisonDps, t.poisonDps * (1 + (p.lv - 1) * 0.25));
+      hitEnemy.poisonTimer = Math.max(hitEnemy.poisonTimer, t.poisonDuration || 3.0);
+    }
+
+    const canCollision = !t.collisionUnlockLv || (p.lv >= t.collisionUnlockLv);
+    let colSheet = canCollision ? ((p.lv >= 10 && asset?.collisionLv10) ? asset.collisionLv10 : (asset?.collision || null)) : null;
+    if (canCollision && p.variantIndex >= 0 && asset?.collisionVariants?.[p.variantIndex]) {
+      colSheet = asset.collisionVariants[p.variantIndex];
+    }
+    if (colSheet && this.vfx.length < 90 && (!p.isBoomerang || p.shotIndex === 0)) {
+      const colY = hitEnemy.y + (t.collisionOffsetY || 0);
+      const isLv10Stack = !!(p.lv >= 10 && asset?.collisionLv10);
+      const colSize = (p.lv < 10 && asset?.collisionLv10) ? Math.round((t.collisionSize || 58) * 0.5) : (t.collisionSize || 58);
+      this.vfx.push({
+        sheet: colSheet,
+        x: hitEnemy.x,
+        y: colY,
+        offsetY: t.collisionOffsetY || 0,
+        targetId: hitEnemy.id,
+        removeOnTargetDeath: !!p.isBoomerang,
+        elapsed: 0,
+        duration: p.isBoomerang ? 2.0 : (colSheet.duration || (colSheet.frames / colSheet.fps)),
+        targetSize: colSize,
+        loop: !!p.isBoomerang,
+        spin: !!p.isBoomerang,
+        dotTick: p.isBoomerang ? 0.5 : 0,
+        dotTimer: 0.5,
+        dotDamage: Math.round(p.damage * 0.25),
+        dotColor: t.color,
+        dotElement: t.element
+      });
+      if (t.collisionSmallSize && (!asset?.collisionLv10 || isLv10Stack)) {
+        this.vfx.push({
+          sheet: colSheet,
+          x: hitEnemy.x,
+          y: colY,
+          offsetY: t.collisionOffsetY || 0,
+          targetId: hitEnemy.id,
+          elapsed: 0,
+          duration: colSheet.duration || (colSheet.frames / colSheet.fps),
+          targetSize: t.collisionSmallSize,
+          loop: false
+        });
+      }
+    }
+
+    // Huyền Âm Trảm: sau khi trúng quái rơi xuống đường cháy khoảng 2s
+    if (t.groundBurnOnHit && (asset?.collision || asset?.mainCast)) {
+      this.traps.push({
+        talismanId: t.id,
+        x: hitEnemy.x,
+        y: hitEnemy.y,
+        radius: 34,
+        damage: Math.max(12, Math.round(p.damage * 0.22)),
+        elapsed: 0,
+        life: 0,
+        burning: true,
+        burnDuration: t.groundBurnDuration || 2.0,
+        burnLife: t.groundBurnDuration || 2.0,
+        burnElapsed: 0,
+        hitCooldowns: new Map(),
+        groundSheet: asset.collision || asset.mainCast,
+        groundSize: Math.round((t.collisionSize || 60) * 0.85)
+      });
+    }
+  }
+
+  _damageEnemy(e, amount, color, isDot = false, attackElement = null) {
+    // Khắc hệ Ngũ Hành: tăng +20% sát thương
+    const isCounter = attackElement && ELEMENT_COUNTER[attackElement] === e.element;
+    const counterMult = isCounter ? 1.20 : 1.0;
+    // Giáp thực tế của quái/Boss sau khi bị Phá Giáp & Xuyên Giáp Trang Bị
+    const effArmor = Math.max(0, (e.armor || 0) - (e.armorBreakPct || 0) - (this.equipStats?.armorPenPct || 0));
+    const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor)));
     e.hp -= dmg;
-    if (!isDot) e.hitFlash = 0.08;
+    if (!isDot) e.hitFlash = 0.05;
     this.floatingTexts.push({
       x: e.x + (Math.random() - 0.5) * 18,
       y: e.y - e.radius - 6,
-      text: `${dmg}`,
-      color: isDot ? '#7aff87' : color,
+      text: isCounter ? `${dmg}!` : `${dmg}`,
+      color: isCounter ? '#ffe066' : (isDot ? '#7aff87' : color),
       life: 0.55,
       maxLife: 0.55,
       vy: -34,
-      size: isDot ? 11 : 13
+      size: isCounter ? 14 : (isDot ? 11 : 13)
     });
   }
 
@@ -1510,16 +1810,29 @@ export class JX1DiceGame {
       const ry = slot.y - SLOT_SIZE / 2;
 
       ctx.save();
+      const isSelected = this.selectedSlotIndex === slot.index;
       ctx.fillStyle = 'rgba(20, 26, 34, 0.92)';
-      ctx.strokeStyle = isValidMergeTarget ? '#ffe066' : 'rgba(72, 92, 108, 0.45)';
-      ctx.lineWidth = isValidMergeTarget ? 2.5 : 1.5;
+      ctx.strokeStyle = isValidMergeTarget ? '#ffe066' : (isSelected ? '#38f2d7' : 'rgba(72, 92, 108, 0.45)');
+      ctx.lineWidth = (isValidMergeTarget || isSelected) ? 2.5 : 1.5;
       ctx.beginPath();
       ctx.roundRect(rx, ry, SLOT_SIZE, SLOT_SIZE, 10);
       ctx.fill();
       ctx.stroke();
 
       if (slot.talismanId && (!this.dragState || this.dragState.fromIndex !== slot.index)) {
-        this._drawDiceInSlot(ctx, slot.x, slot.y, slot.talismanId, slot.pip, slot.pulse, slot.buffDmgBonus > 0);
+        this._drawDiceInSlot(ctx, slot.x, slot.y, slot.talismanId, slot.pip, slot.pulse, slot.buffDmgBonus > 0 || slot.buffSpeedBonus > 0);
+        // Hiệu ứng buff_team bay quanh Dice đang được buff
+        if (slot.buffTeamSheet) {
+          const nowSec = performance.now() / 1000;
+          const bSheet = slot.buffTeamSheet;
+          const frame = Math.floor(nowSec * bSheet.fps) % bSheet.frames;
+          for (let k = 0; k < 2; k++) {
+            const ang = nowSec * 3.0 + k * Math.PI;
+            const bx = slot.x + Math.cos(ang) * 24;
+            const by = slot.y + Math.sin(ang) * 24;
+            drawSpriteFrame(ctx, bSheet, frame, bx, by, 22, 0.95);
+          }
+        }
         // Vẽ các luân xoay quanh Dice cho Mộc 07
         if (slot.orbitCount > 0) {
           const t = TALISMAN_MAP[slot.talismanId];
@@ -1557,7 +1870,9 @@ export class JX1DiceGame {
   _drawDiceInSlot(ctx, x, y, talismanId, pip, pulse = 0, isBuffed = false) {
     const t = TALISMAN_MAP[talismanId];
     const asset = this.assets.talismans[talismanId];
-    const scale = 1 + pulse * 0.14;
+    const scale = pulse > 0.65
+      ? 1 - ((pulse - 0.65) / 0.35) * 0.12
+      : 1 + (pulse / 0.65) * 0.14;
 
     ctx.save();
     ctx.translate(x, y);
@@ -1642,27 +1957,70 @@ export class JX1DiceGame {
       ctx.ellipse(e.x, e.y + e.radius + 4, e.radius * 0.85, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Thân quái / Boss
-      ctx.fillStyle = e.hitFlash > 0 ? '#e6fbff' : (e.isBoss ? '#591628' : '#2c2233');
+      // Thân quái / Boss + ảnh Ngũ Hành / Boss vừa khít bên trong viền
+      ctx.fillStyle = e.isBoss ? '#591628' : '#2c2233';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyImg = e.isBoss ? (this.assets.bossImg || this.assets.elements?.[e.element]) : this.assets.elements?.[e.element];
+      if (bodyImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, Math.max(1, e.radius - 1), 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(bodyImg, e.x - e.radius, e.y - e.radius, e.radius * 2, e.radius * 2);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = e.isBoss ? '#ffd6de' : '#d8cce0';
+        ctx.font = `bold ${e.isBoss ? 11 : 9}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(e.isBoss ? 'BOSS' : 'QUÁI', e.x, e.y);
+      }
+
+      if (e.hitFlash > 0) {
+        ctx.fillStyle = 'rgba(230, 251, 255, 0.25)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.strokeStyle = e.slowTimer > 0 ? '#4de1ff' : (e.poisonTimer > 0 ? '#6eff7a' : (e.isBoss ? '#ff4d6d' : '#9e7bb5'));
       ctx.lineWidth = e.isBoss ? 3 : 2;
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-      ctx.fill();
       ctx.stroke();
 
-      // Ký tự trên quái
-      ctx.fillStyle = e.isBoss ? '#ffd6de' : '#d8cce0';
-      ctx.font = `bold ${e.isBoss ? 12 : 10}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(e.isBoss ? 'BOSS' : 'QUÁI', e.x, e.y);
+      // Vòng hiệu ứng trạng thái lên Quái & Boss (Độc / Băng / Phá Giáp)
+      if (e.poisonTimer > 0 || e.slowTimer > 0 || e.debuffTimer > 0) {
+        ctx.save();
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = e.poisonTimer > 0 ? 'rgba(110,255,122,0.8)' : (e.slowTimer > 0 ? 'rgba(87,242,255,0.85)' : 'rgba(255,213,79,0.85)');
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Thanh máu
+      // Thanh máu + Icon Ngũ Hành đặt ngay bên trái thanh máu cho dễ nhìn
       const bw = e.isBoss ? 48 : 30;
       const bh = 5;
       const bx = e.x - bw / 2;
       const by = e.y - e.radius - 10;
+      const elemImg = this.assets.elements?.[e.element];
+      if (elemImg) {
+        const iconS = e.isBoss ? 18 : 14;
+        ctx.drawImage(elemImg, bx - iconS - 4, by + bh / 2 - iconS / 2, iconS, iconS);
+      }
+
+      // Hiệu ứng Độc bám ở tâm quái (làm mờ nhẹ 65%)
+      if (e.poisonTimer > 0 && this.assets.poisonEffect) {
+        const ps = this.assets.poisonEffect;
+        const pFrame = Math.floor((performance.now() / 1000) * ps.fps) % ps.frames;
+        drawSpriteFrame(ctx, ps, pFrame, e.x, e.y, e.isBoss ? 52 : 34, 0.65);
+      }
+
       ctx.fillStyle = '#120d14';
       ctx.fillRect(bx, by, bw, bh);
       ctx.fillStyle = e.isBoss ? '#ff3b5c' : '#e64949';
@@ -1690,7 +2048,8 @@ export class JX1DiceGame {
         ctx.save();
         ctx.translate(p.x, p.y);
         if (spin !== 0) ctx.rotate(spin);
-        drawSpriteFrame(ctx, sheet, frame, 0, 0, p.customSize || t.projectileSize || 32, 1.0);
+        const boomMult = p.isBoomerang ? (p.boomScale ?? 1.0) : 1.0;
+        drawSpriteFrame(ctx, sheet, frame, 0, 0, (p.customSize || t.projectileSize || 46) * boomMult, 1.0);
         ctx.restore();
       } else {
         let projImg = asset?.projectile?.img || null;
@@ -1703,6 +2062,15 @@ export class JX1DiceGame {
           projMaxDim = asset.buffWaves.maxDim;
         } else if (p.variantIndex >= 0 && asset?.projectileVariants?.[p.variantIndex]) {
           const v = asset.projectileVariants[p.variantIndex];
+          if (v.isSheet && v.sheet) {
+            const frame = Math.floor(p.age * v.sheet.fps) % v.sheet.frames;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle + (v.rotateOffset || 0));
+            drawSpriteFrame(ctx, v.sheet, frame, 0, 0, p.customSize || t.projectileSize || 34, 1.0);
+            ctx.restore();
+            continue;
+          }
           projImg = v.img;
           projFrames = v.frames;
           projMaxDim = v.maxDim;
@@ -1712,7 +2080,7 @@ export class JX1DiceGame {
           const total = projFrames.length;
           const f = projFrames[p.frameIndex % total];
           const maxD = projMaxDim || Math.max(f.sw, f.sh, 1);
-          const targetS = p.customSize || t.projectileSize || 36;
+          const targetS = p.customSize || t.projectileSize || 48;
           const scale = targetS / maxD;
           const dw = f.sw * scale;
           const dh = f.sh * scale;

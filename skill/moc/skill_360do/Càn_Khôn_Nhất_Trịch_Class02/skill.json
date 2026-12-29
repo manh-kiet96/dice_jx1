@@ -1,0 +1,74 @@
+{
+  "id": "moc_skill_03",
+  "name": "Thiên La Địa Võng",
+  "shortName": "Mộc 03",
+  "element": "moc",
+  "damageType": "doc_sat",
+  "skill_type": "fan_straight_3",
+  "tags": [
+    "projectile",
+    "poison",
+    "fan"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.gif",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "main_cast03.png",
+      "fps": 18,
+      "size": 24
+    },
+    "collision": {
+      "file": "sollision03.png",
+      "fps": 20,
+      "size": 46
+    }
+  },
+  "combat": {
+    "castRange": 999,
+    "hitCount": 1,
+    "damagePerHit": 125,
+    "castTimeSec": 0.15,
+    "cooldownSec": 1.0,
+    "projectileSpeed": 560,
+    "projectileCount": 3,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": 2.5,
+    "dotTickMs": 500,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

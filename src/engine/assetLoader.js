@@ -426,7 +426,7 @@ function detectColumnSegments16(img) {
  * Tách tự động nhiều hàng & nhiều cột cho các sprite sheet 360° (64, 80, 96, 100, 128 frame)
  * hoặc sheet hiệu ứng nổ nhiều hàng.
  */
-function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35) {
+function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35, colGap = 2) {
   const off = document.createElement('canvas');
   off.width = img.width;
   off.height = img.height;
@@ -482,7 +482,7 @@ function detectMultiRowFrames(img, expectedRows = 0, minPixels = 35) {
 
     const mcols = [];
     for (const c of cols) {
-      if (mcols.length && c[0] - mcols[mcols.length - 1][1] <= 2) mcols[mcols.length - 1][1] = c[1];
+      if (mcols.length && c[0] - mcols[mcols.length - 1][1] <= colGap) mcols[mcols.length - 1][1] = c[1];
       else mcols.push(c);
     }
 
@@ -559,7 +559,7 @@ function detectSingleRowSegments(img, minPixels = 20) {
  * Giải mã GIF động (.gif) thành danh sách các frame canvas.
  * Dùng ImageDecoder (native) nếu trình duyệt hỗ trợ, fallback sang bộ giải mã GIF LZW thuần JS.
  */
-async function decodeGIFSheet(url, cfg = {}) {
+async function decodeAnimatedSheet(url, mimeType, cfg = {}) {
   const fps = cfg.fps || 16;
   const duration = cfg.duration || null;
   const resp = await fetch(url);
@@ -568,7 +568,7 @@ async function decodeGIFSheet(url, cfg = {}) {
 
   if (typeof ImageDecoder !== 'undefined') {
     try {
-      const dec = new ImageDecoder({ data: buf, type: 'image/gif' });
+      const dec = new ImageDecoder({ data: buf, type: mimeType });
       await dec.tracks.ready;
       const count = dec.tracks.selectedTrack.frameCount || 1;
       const canvases = [];
@@ -598,7 +598,6 @@ async function decodeGIFSheet(url, cfg = {}) {
     }
   }
 
-  // Fallback tối thiểu nếu trình duyệt không có ImageDecoder
   const res = await loadImage(url);
   if (!res.ok) return null;
   const c = document.createElement('canvas');
@@ -619,7 +618,10 @@ async function decodeGIFSheet(url, cfg = {}) {
 async function loadSheet(cfg) {
   const lower = cfg.src.toLowerCase();
   if (cfg.gif || lower.endsWith('.gif')) {
-    return decodeGIFSheet(cfg.src, cfg);
+    return decodeAnimatedSheet(cfg.src, 'image/gif', cfg);
+  }
+  if (cfg.animated && lower.endsWith('.webp')) {
+    return decodeAnimatedSheet(cfg.src, 'image/webp', cfg);
   }
   if (cfg.apng || lower.endsWith('.png')) {
     return decodeAPNGSheet(cfg.src, cfg);
@@ -669,7 +671,7 @@ function sliceProjectileSheet(img, cfg) {
   } else if (cfg.mode === 'col16') {
     frames = detectColumnSegments16(img);
   } else if (cfg.mode === 'multirow') {
-    frames = detectMultiRowFrames(img, cfg.rows || 0, cfg.minPixels || 150);
+    frames = detectMultiRowFrames(img, cfg.rows || 0, cfg.minPixels || 150, cfg.colGap || 2);
     if (cfg.maxFrames && frames.length > cfg.maxFrames) {
       frames = frames.slice(0, cfg.maxFrames);
     }
@@ -701,78 +703,117 @@ function sliceProjectileSheet(img, cfg) {
   return { img, frames, maxDim };
 }
 
+export async function loadTalismanEntry(cache, t) {
+  if (!t || cache.talismans[t.id]) return cache.talismans[t.id];
+  const entry = {
+    icon: null,
+    preCast: null,
+    projectile: null,
+    projectileFrames: [],
+    projectileSheet: null,
+    projectileVariants: [],
+    collisionVariants: [],
+    mainCast: null,
+    mainCast2: null,
+    mainCast3: null,
+    mainCastVariants: [],
+    buffWaves: null,
+    orbitSheet: null,
+    collision: null,
+    collisionLv10: null,
+    trapAnim: null
+  };
+
+  const tasks = [];
+  if (t.icon) tasks.push(loadImage(t.icon).then(r => { if (r.ok) entry.icon = r.img; }));
+  if (t.preCast) tasks.push(loadSheet(t.preCast).then(s => { entry.preCast = s; }));
+  if (t.projectile) {
+    const lower = t.projectile.src.toLowerCase();
+    if (t.projectile.animated || t.projectile.gif || lower.endsWith('.gif') || t.projectile.apng || lower.endsWith('.png')) {
+      tasks.push(loadSheet(t.projectile).then(s => { entry.projectileSheet = s; }));
+    } else {
+      tasks.push(loadImage(t.projectile.src).then(r => {
+        if (r.ok) {
+          const sliced = sliceProjectileSheet(r.img, t.projectile);
+          entry.projectile = { img: r.img, ...t.projectile };
+          entry.projectileFrames = sliced.frames;
+          entry.projectileMaxDim = sliced.maxDim;
+        }
+      }));
+    }
+  }
+  if (t.projectileVariants && t.projectileVariants.length > 0) {
+    entry.projectileVariants = new Array(t.projectileVariants.length);
+    t.projectileVariants.forEach((pv, idx) => {
+      const lower = pv.src.toLowerCase();
+      if (pv.apng || lower.endsWith('.png')) {
+        tasks.push(loadSheet(pv).then(s => {
+          if (s) entry.projectileVariants[idx] = { isSheet: true, sheet: s, rotateOffset: pv.rotateOffset || 0 };
+        }));
+      } else {
+        tasks.push(loadImage(pv.src).then(r => {
+          if (r.ok) {
+            entry.projectileVariants[idx] = sliceProjectileSheet(r.img, pv);
+          }
+        }));
+      }
+    });
+  }
+  if (t.collisionVariants && t.collisionVariants.length > 0) {
+    entry.collisionVariants = new Array(t.collisionVariants.length);
+    t.collisionVariants.forEach((cv, idx) => {
+      tasks.push(loadSheet(cv).then(s => {
+        if (s) entry.collisionVariants[idx] = s;
+      }));
+    });
+  }
+  if (t.mainCast) tasks.push(loadSheet(t.mainCast).then(s => { entry.mainCast = s; }));
+  if (t.mainCast2) tasks.push(loadSheet(t.mainCast2).then(s => { entry.mainCast2 = s; }));
+  if (t.mainCast3) tasks.push(loadSheet(t.mainCast3).then(s => { entry.mainCast3 = s; }));
+  if (t.mainCastVariants && t.mainCastVariants.length > 0) {
+    for (const mv of t.mainCastVariants) {
+      tasks.push(loadSheet(mv).then(s => { if (s) entry.mainCastVariants.push(s); }));
+    }
+  }
+  if (t.buffWaves) {
+    tasks.push(loadImage(t.buffWaves.src).then(r => {
+      if (r.ok) entry.buffWaves = sliceProjectileSheet(r.img, t.buffWaves);
+    }));
+  }
+  if (t.orbitAnim) tasks.push(loadSheet(t.orbitAnim).then(s => { entry.orbitSheet = s; }));
+  if (t.collision) tasks.push(loadSheet(t.collision).then(s => { entry.collision = s; }));
+  if (t.collisionLv10) tasks.push(loadSheet(t.collisionLv10).then(s => { entry.collisionLv10 = s; }));
+  if (t.trapAnim) tasks.push(loadSheet(t.trapAnim).then(s => { entry.trapAnim = s; }));
+
+  await Promise.all(tasks);
+  cache.talismans[t.id] = entry;
+  return entry;
+}
+
 export async function loadAllAssets(talismans, onProgress) {
-  const cache = { bg: null, talismans: {} };
+  const cache = { bg: null, elements: {}, talismans: {} };
   const bgRes = await loadImage('./img/background_node_map02.png');
   if (bgRes.ok) cache.bg = bgRes.img;
 
+  await Promise.all([
+    ...['kim', 'moc', 'thuy', 'hoa', 'tho'].map(el =>
+      loadImage(`./img/ngu_hanh/${el}.png`).then(r => {
+        if (r.ok) cache.elements[el] = r.img;
+      })
+    ),
+    loadImage('./img/ngu_hanh/boss.webp').then(r => {
+      if (r.ok) cache.bossImg = r.img;
+    }),
+    decodeAPNGSheet('./skill/moc/poison_effect.png', { fps: 14 }).then(s => {
+      cache.poisonEffect = s;
+    })
+  ]);
+
   let loadedCount = 0;
-  const total = talismans.length;
+  const total = Math.max(1, talismans.length);
 
   for (const t of talismans) {
-    const entry = {
-      icon: null,
-      preCast: null,
-      projectile: null,
-      projectileFrames: [],
-      projectileSheet: null,
-      mainCast: null,
-      mainCast2: null,
-      mainCast3: null,
-      mainCastVariants: [],
-      buffWaves: null,
-      orbitSheet: null,
-      collision: null,
-      trapAnim: null
-    };
-
-    const tasks = [];
-    if (t.icon) tasks.push(loadImage(t.icon).then(r => { if (r.ok) entry.icon = r.img; }));
-    if (t.preCast) tasks.push(loadSheet(t.preCast).then(s => { entry.preCast = s; }));
-    if (t.projectile) {
-      const lower = t.projectile.src.toLowerCase();
-      if (t.projectile.gif || lower.endsWith('.gif') || t.projectile.apng || lower.endsWith('.png')) {
-        tasks.push(loadSheet(t.projectile).then(s => { entry.projectileSheet = s; }));
-      } else {
-        tasks.push(loadImage(t.projectile.src).then(r => {
-          if (r.ok) {
-            const sliced = sliceProjectileSheet(r.img, t.projectile);
-            entry.projectile = { img: r.img, ...t.projectile };
-            entry.projectileFrames = sliced.frames;
-            entry.projectileMaxDim = sliced.maxDim;
-          }
-        }));
-      }
-    }
-    if (t.projectileVariants && t.projectileVariants.length > 0) {
-      entry.projectileVariants = [];
-      for (const pv of t.projectileVariants) {
-        tasks.push(loadImage(pv.src).then(r => {
-          if (r.ok) {
-            entry.projectileVariants.push(sliceProjectileSheet(r.img, pv));
-          }
-        }));
-      }
-    }
-    if (t.mainCast) tasks.push(loadSheet(t.mainCast).then(s => { entry.mainCast = s; }));
-    if (t.mainCast2) tasks.push(loadSheet(t.mainCast2).then(s => { entry.mainCast2 = s; }));
-    if (t.mainCast3) tasks.push(loadSheet(t.mainCast3).then(s => { entry.mainCast3 = s; }));
-    if (t.mainCastVariants && t.mainCastVariants.length > 0) {
-      for (const mv of t.mainCastVariants) {
-        tasks.push(loadSheet(mv).then(s => { if (s) entry.mainCastVariants.push(s); }));
-      }
-    }
-    if (t.buffWaves) {
-      tasks.push(loadImage(t.buffWaves.src).then(r => {
-        if (r.ok) entry.buffWaves = sliceProjectileSheet(r.img, t.buffWaves);
-      }));
-    }
-    if (t.orbitAnim) tasks.push(loadSheet(t.orbitAnim).then(s => { entry.orbitSheet = s; }));
-    if (t.collision) tasks.push(loadSheet(t.collision).then(s => { entry.collision = s; }));
-    if (t.trapAnim) tasks.push(loadSheet(t.trapAnim).then(s => { entry.trapAnim = s; }));
-
-    await Promise.all(tasks);
-    cache.talismans[t.id] = entry;
+    await loadTalismanEntry(cache, t);
     loadedCount++;
     if (onProgress) onProgress(loadedCount / total);
   }

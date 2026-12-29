@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Võ Lâm Bàn Cờ Thủ Trận — Test Mộc & Thủy</title>
+  <title>Võ Lâm Bàn Cờ — Phòng Tập Luyện (Test Full Skill & Trang Bị)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -12,12 +12,19 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: center;
-      padding: 12px;
-      gap: 10px;
+      padding: 14px;
       user-select: none;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 1040px;
     }
 
     .shell {
@@ -36,44 +43,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 9px 12px;
       background: linear-gradient(180deg, #161c24 0%, #0e1319 100%);
       border-bottom: 1px solid #232e3b;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .wave-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .wave-badge {
+    .wave-box { display: flex; align-items: center; gap: 8px; }
+    .room-badge {
+      font-size: 11px;
       font-weight: 800;
-      font-size: 15px;
-      color: #f3e6c8;
-      letter-spacing: 0.4px;
-    }
-    .wave-timer {
-      font-size: 12px;
-      color: #8ab4c9;
-      background: #101922;
-      border: 1px solid #233747;
+      color: #38f2d7;
+      background: #0e2a2e;
+      border: 1px solid #1e595f;
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .lives {
-      font-size: 15px;
-      letter-spacing: 2px;
+    .wave-badge { font-weight: 800; font-size: 14px; color: #f3e6c8; }
+    .wave-timer {
+      font-size: 11px;
+      color: #8ab4c9;
+      background: #101922;
+      border: 1px solid #233747;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
-    .top-actions {
-      display: flex;
-      gap: 6px;
-    }
+    .top-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .btn-mini {
       background: #1b2430;
       color: #cfe0eb;
       border: 1px solid #2e3e4f;
-      border-radius: 8px;
-      padding: 4px 9px;
+      border-radius: 7px;
+      padding: 4px 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -90,15 +91,9 @@
       aspect-ratio: 560 / 700;
       background: #080b0f;
     }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-    }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
     canvas:active { cursor: grabbing; }
 
-    /* Overlay Loading / Game Over */
     .overlay {
       position: absolute;
       inset: 0;
@@ -113,112 +108,39 @@
       padding: 20px;
     }
     .overlay.hidden { display: none; }
-    .overlay h2 { color: #ff6b81; font-size: 24px; }
-    .overlay p { color: #b7c3cf; font-size: 13px; }
-    .btn-primary {
-      background: linear-gradient(135deg, #2589a6, #43d6ed);
-      color: #05161c;
-      border: none;
-      padding: 10px 22px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
 
-    /* Bottom HUD (Random Dice style) */
+    /* Bottom HUD */
     .bottom-hud {
       background: linear-gradient(180deg, #11161d 0%, #0b0e13 100%);
       border-top: 1px solid #232e3b;
-      padding: 10px 12px 12px;
+      padding: 9px 12px 11px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
-
-    .summon-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .summon-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .sp-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #0e1a22;
-      border: 1px solid #26495c;
-      border-radius: 12px;
-      padding: 6px 12px;
-      min-width: 120px;
+      display: flex; align-items: center; gap: 7px;
+      background: #0e1a22; border: 1px solid #26495c;
+      border-radius: 10px; padding: 5px 10px;
     }
-    .sp-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: #5ee0ff;
-      background: #143647;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .sp-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
+    .sp-label { font-size: 11px; font-weight: 800; color: #5ee0ff; background: #143647; padding: 2px 6px; border-radius: 6px; }
+    .sp-val { font-size: 16px; font-weight: 800; color: #ffffff; }
     .summon-btn {
-      flex: 1;
-      max-width: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      flex: 1; max-width: 210px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
       background: linear-gradient(135deg, #1d5d73, #29a3bd);
-      border: 2px solid #67e4ff;
-      color: #041820;
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-weight: 900;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(77, 225, 255, 0.25);
-      transition: transform 0.1s, filter 0.15s;
+      border: 2px solid #67e4ff; color: #041820;
+      border-radius: 999px; padding: 8px 14px;
+      font-weight: 900; font-size: 13px; cursor: pointer;
     }
-    .summon-btn:hover { filter: brightness(1.08); }
-    .summon-btn:active { transform: scale(0.96); }
-    .summon-cost {
-      background: rgba(4, 24, 32, 0.85);
-      color: #7ae8ff;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
+    .hint-mini { font-size: 11px; color: #7f8c99; text-align: right; line-height: 1.3; }
 
-    .hint-mini {
-      font-size: 11px;
-      color: #7f8c99;
-      text-align: right;
-      line-height: 1.3;
-    }
-
-    /* 5 Deck Cards */
-    .deck-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-    }
+    .deck-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .deck-card {
-      background: #141a22;
-      border: 1.5px solid #2b3847;
-      border-radius: 10px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
-      position: relative;
+      background: #141a22; border: 1.5px solid #2b3847; border-radius: 10px;
+      padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; transition: transform 0.12s, background 0.15s;
     }
     .deck-card:hover { transform: translateY(-2px); background: #1a232e; }
     .deck-card.kim { border-color: #9e7b24; }
@@ -226,178 +148,280 @@
     .deck-card.moc { border-color: #2b7542; }
     .deck-card.hoa { border-color: #9c3d1f; }
     .deck-card.tho { border-color: #856b30; }
-    .deck-card img {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
+    .deck-card img { width: 28px; height: 28px; object-fit: contain; }
+    .card-name { font-size: 10px; font-weight: 700; color: #e4ebf2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .card-type { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.06); color: #9cb0c2; }
+    .card-lv { font-size: 10px; font-weight: 800; color: #ffe066; }
+
+    /* Right Panel: Phòng Tập Luyện */
+    .training-panel {
+      flex: 1;
+      min-width: 320px;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .card-name {
-      font-size: 10px;
-      font-weight: 700;
-      color: #e4ebf2;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      width: 100%;
+    .card-box {
+      background: #0d1117;
+      border: 1px solid #263240;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .card-type {
-      font-size: 9px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #9cb0c2;
+    .box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7ae2ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e2833;
+      padding-bottom: 6px;
     }
-    .card-lv {
-      font-size: 10px;
+    .sub-muted { font-size: 11px; color: #8c9aa8; font-weight: 500; }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .control-row input[type="range"] { flex: 1; accent-color: #38f2d7; cursor: pointer; }
+    .val-tag {
+      min-width: 48px;
+      text-align: right;
       font-weight: 800;
       color: #ffe066;
-    }
-    .card-cost {
-      font-size: 10px;
-      font-weight: 700;
-      color: #7ae2ff;
-      background: #0c1720;
-      border: 1px solid #203c4d;
-      border-radius: 999px;
-      padding: 1px 7px;
+      font-size: 12px;
     }
 
-    /* Quick Test Bar */
-    .test-strip {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #8c9aa8;
+    .pip-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pip-btn {
+      background: #161e29; color: #cbd5e1; border: 1px solid #2c3a4b;
+      border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+    .pip-btn.active { background: #1c4c5c; color: #ffe066; border-color: #38f2d7; }
+
+    /* Skill Catalog */
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tab-btn {
+      background: #151c24; color: #9cb0c2; border: 1px solid #263240;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: #1c4c5c; color: #fff; border-color: #4de1ff; }
+
+    .skill-catalog {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .skill-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #131922;
+      border: 1px solid #253140;
+      border-radius: 9px;
+      padding: 6px 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s;
+      color: #e6dfd3;
+    }
+    .skill-btn:hover { background: #1a2430; border-color: #4a6b85; }
+    .skill-btn img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+    .skill-meta { display: flex; flex-direction: column; overflow: hidden; }
+    .skill-meta strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .skill-meta span { font-size: 10px; color: #8c9aa8; }
   </style>
 </head>
 <body>
 
-  <div class="shell">
-    <!-- Top HUD -->
-    <div class="top-hud">
-      <div class="wave-box">
-        <span class="wave-badge" id="waveText">Wave 1</span>
-        <span class="wave-timer" id="waveTimerText">18s</span>
-      </div>
-      <div class="lives" id="livesText">❤️❤️❤️</div>
-      <div class="top-actions">
-        <button class="btn-mini" id="speedBtn">x1</button>
-        <button class="btn-mini danger" id="bossBtn">Gọi Boss</button>
-        <button class="btn-mini" id="resetBtn">Chơi lại</button>
-      </div>
-    </div>
-
-    <!-- Game Canvas -->
-    <div class="canvas-wrap">
-      <canvas id="arenaCanvas" width="560" height="700"></canvas>
-
-      <div class="overlay" id="loadingOverlay">
-        <p id="loadingText">Đang nạp tài nguyên Võ Lâm (Mộc & Thủy)...</p>
-      </div>
-
-      <div class="overlay hidden" id="gameOverOverlay">
-        <h2>Thất Thủ!</h2>
-        <p id="gameOverStats">Bạn đã trụ đến Wave 1</p>
-        <button class="btn-primary" id="retryBtn">Tái Chiến</button>
-      </div>
-    </div>
-
-    <!-- Bottom HUD -->
-    <div class="bottom-hud">
-      <div class="summon-bar">
-        <div class="sp-pill">
-          <span class="sp-label">SP</span>
-          <span class="sp-val" id="spText">240</span>
+  <div class="layout">
+    <!-- BÀN CỜ CHÍNH -->
+    <div class="shell">
+      <div class="top-hud">
+        <div class="wave-box">
+          <span class="room-badge">PHÒNG TẬP LUYỆN</span>
+          <span class="wave-badge" id="waveText">Wave 1</span>
+          <span class="wave-timer" id="waveTimerText">18s</span>
         </div>
-
-        <button class="summon-btn" id="summonBtn">
-          <span>🎲 Triệu Hồi Phù</span>
-          <span class="summon-cost" id="summonCostText">10</span>
-        </button>
-
-        <div class="hint-mini">
-          Kéo 2 Phù giống nhau<br>để hợp thành cấp ★
+        <div class="top-actions">
+          <button class="btn-mini" id="speedBtn">x1</button>
+          <button class="btn-mini" id="spawnEnemyBtn">+ Quái</button>
+          <button class="btn-mini danger" id="bossBtn">+ Boss</button>
+          <button class="btn-mini" id="clearEnemiesBtn">Dọn Quái</button>
+          <button class="btn-mini" id="clearBoardBtn">Dọn Bàn</button>
         </div>
       </div>
 
-      <div class="deck-grid" id="deckGrid"></div>
-    </div>
-  </div>
+      <div class="canvas-wrap">
+        <canvas id="arenaCanvas" width="560" height="700"></canvas>
+        <div class="overlay" id="loadingOverlay">
+          <p id="loadingText">Đang mở Phòng Tập Luyện Võ Lâm...</p>
+        </div>
+      </div>
 
-  <div class="test-strip">
-    <span>Test Full 5 Hệ + Buff/Debuff:</span>
-    <button class="btn-mini" data-force="kim_01">+ Kim 01</button>
-    <button class="btn-mini" data-force="kim_02">+ Kim 02</button>
-    <button class="btn-mini" data-force="kim_buff_01">+ Kim Buff Dice</button>
-    <button class="btn-mini" data-force="kim_buff_02">+ Kim Debuff Quái</button>
-    <button class="btn-mini" data-force="moc_doc_tieu">+ Mộc 01</button>
-    <button class="btn-mini" data-force="moc_skill_03">+ Mộc 03</button>
-    <button class="btn-mini" data-force="moc_skill_04">+ Mộc 04</button>
-    <button class="btn-mini" data-force="moc_skill_05">+ Mộc 05</button>
-    <button class="btn-mini" data-force="moc_skill_06">+ Mộc 06</button>
-    <button class="btn-mini" data-force="moc_skill_07">+ Mộc 07 (Hồi/Quay)</button>
-    <button class="btn-mini" data-force="moc_doc_tran">+ Mộc Trap 01</button>
-    <button class="btn-mini" data-force="moc_trap_02">+ Mộc Trap 02</button>
-    <button class="btn-mini" data-force="moc_trap_04">+ Mộc Trap 04</button>
-    <button class="btn-mini" data-force="moc_fly_1">+ Mộc Fly 01 (2 vòng)</button>
-    <button class="btn-mini" data-force="moc_fly_2">+ Mộc Fly 02</button>
-    <button class="btn-mini" data-force="moc_fly_3">+ Mộc Fly 03</button>
-    <button class="btn-mini" data-force="thuy_bang_cham">+ Thủy 01</button>
-    <button class="btn-mini" data-force="thuy_huyen_bang">+ Thủy 02</button>
-    <button class="btn-mini" data-force="thuy_skill_03">+ Thủy 03 (3 Tia)</button>
-    <button class="btn-mini" data-force="thuy_skill_05">+ Thủy 05 (6 Kiếm)</button>
-    <button class="btn-mini" data-force="thuy_bang_tung">+ Thủy Fly</button>
-    <button class="btn-mini" data-force="hoa_01">+ Hỏa 01</button>
-    <button class="btn-mini" data-force="hoa_02">+ Hỏa 02</button>
-    <button class="btn-mini" data-force="hoa_03">+ Hỏa 03</button>
-    <button class="btn-mini" data-force="hoa_fly_1">+ Hỏa Fly 01</button>
-    <button class="btn-mini" data-force="hoa_fly_2">+ Hỏa Fly 02</button>
-    <button class="btn-mini" data-force="tho_02">+ Thổ 02</button>
-    <button class="btn-mini" data-force="tho_03">+ Thổ 03</button>
-    <button class="btn-mini" data-force="tho_fly_1">+ Thổ Fly 01</button>
-    <button class="btn-mini" data-force="tho_fly_4">+ Thổ Fly 04 (3 Sấm)</button>
+      <div class="bottom-hud">
+        <div class="summon-bar">
+          <div class="sp-pill">
+            <span class="sp-label">SP</span>
+            <span class="sp-val" id="spText">∞</span>
+          </div>
+          <button class="summon-btn" id="summonBtn">
+            <span>🎲 Gọi Phù Ngẫu Nhiên</span>
+          </button>
+          <div class="hint-mini">
+            Bấm vào Phù để chỉnh Lv/Sao<br>Kéo 2 Phù giống nhau để Merge
+          </div>
+        </div>
+        <div class="deck-grid" id="deckGrid"></div>
+      </div>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN PHÒNG TẬP LUYỆN -->
+    <div class="training-panel">
+      <!-- 1. Chỉnh Level & Sao của Phù đang chọn -->
+      <div class="card-box">
+        <div class="box-title">
+          <span>⚙️ Chỉnh Kỹ Năng & Cấp Bí Kíp (Lv.1 → 20)</span>
+          <span class="sub-muted" id="selectedSkillBadge">Chưa chọn ô</span>
+        </div>
+
+        <div id="selectedInfo" class="sub-muted">
+          Bấm vào một Phù trên bàn cờ (hoặc đặt từ kho bên dưới) để chỉnh cấp kỹ năng Lv.1–Lv.20 và Chấm 1★–7★.
+        </div>
+
+        <div id="skillControls" style="display:none; flex-direction:column; gap:8px;">
+          <div class="control-row">
+            <span>Cấp Bí Kíp:</span>
+            <input type="range" id="masterySlider" min="1" max="20" value="1" />
+            <span class="val-tag" id="masteryVal">Lv.1</span>
+          </div>
+          <div class="pip-bar">
+            <button class="pip-btn" data-lv="1">Lv.1</button>
+            <button class="pip-btn" data-lv="10">Lv.10</button>
+            <button class="pip-btn" data-lv="20">Lv.20 (Full)</button>
+            <button class="btn-mini danger" id="removeSlotBtn" style="margin-left:auto;">Xóa ô này</button>
+          </div>
+
+          <div class="control-row" style="margin-top:2px;">
+            <span>Chấm Sao (Merge):</span>
+            <div class="pip-bar" id="pipSelector">
+              <button class="pip-btn" data-pip="1">1★</button>
+              <button class="pip-btn" data-pip="2">2★</button>
+              <button class="pip-btn" data-pip="3">3★</button>
+              <button class="pip-btn" data-pip="4">4★</button>
+              <button class="pip-btn" data-pip="5">5★</button>
+              <button class="pip-btn" data-pip="6">6★</button>
+              <button class="pip-btn" data-pip="7">★7</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Trang Bị Thử Nghiệm (Sandbox) -->
+      <div class="card-box">
+        <div class="box-title">
+          <span>🛡️ Trang Bị Thử Nghiệm (Sandbox)</span>
+          <button class="btn-mini" id="resetEquipBtn">Reset Đồ</button>
+        </div>
+        <div class="control-row">
+          <span style="min-width:102px;">+Sát Thương:</span>
+          <input type="range" id="eqDmg" min="0" max="150" step="5" value="0" />
+          <span class="val-tag" id="eqDmgVal">+0%</span>
+        </div>
+        <div class="control-row">
+          <span style="min-width:102px;">+Tốc Đánh:</span>
+          <input type="range" id="eqSpd" min="0" max="100" step="5" value="0" />
+          <span class="val-tag" id="eqSpdVal">+0%</span>
+        </div>
+        <div class="control-row">
+          <span style="min-width:102px;">+Chí Mạng:</span>
+          <input type="range" id="eqCrit" min="0" max="50" step="5" value="0" />
+          <span class="val-tag" id="eqCritVal">+0%</span>
+        </div>
+        <div class="control-row">
+          <span style="min-width:102px;">+Xuyên Giáp:</span>
+          <input type="range" id="eqPen" min="0" max="50" step="5" value="0" />
+          <span class="val-tag" id="eqPenVal">+0%</span>
+        </div>
+      </div>
+
+      <!-- 3. Kho Toàn Bộ 44 Kỹ Năng -->
+      <div class="card-box">
+        <div class="box-title">
+          <span>📜 Kho Toàn Bộ Kỹ Năng (<span id="catalogCount">0</span>)</span>
+          <span class="sub-muted">Bấm để đặt lên bàn</span>
+        </div>
+
+        <div class="filter-tabs" id="filterTabs">
+          <button class="tab-btn active" data-filter="all">Tất cả</button>
+          <button class="tab-btn" data-filter="kim">Kim</button>
+          <button class="tab-btn" data-filter="moc">Mộc</button>
+          <button class="tab-btn" data-filter="thuy">Thủy</button>
+          <button class="tab-btn" data-filter="hoa">Hỏa</button>
+          <button class="tab-btn" data-filter="tho">Thổ</button>
+          <button class="tab-btn" data-filter="buff">Buff</button>
+        </div>
+
+        <div class="skill-catalog" id="skillCatalog"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
-    import { TALISMANS, DECK_TALISMANS } from './src/data/talismans.js';
+    import { TALISMANS, DECK_TALISMANS, TALISMAN_MAP } from './src/data/talismans.js';
     import { loadAllAssets } from './src/engine/assetLoader.js';
     import { JX1DiceGame } from './src/engine/game.js';
 
     const canvas = document.getElementById('arenaCanvas');
     const loadingOverlay = document.getElementById('loadingOverlay');
     const loadingText = document.getElementById('loadingText');
-    const gameOverOverlay = document.getElementById('gameOverOverlay');
-    const gameOverStats = document.getElementById('gameOverStats');
-
     const waveText = document.getElementById('waveText');
     const waveTimerText = document.getElementById('waveTimerText');
-    const livesText = document.getElementById('livesText');
     const spText = document.getElementById('spText');
-    const summonCostText = document.getElementById('summonCostText');
     const deckGrid = document.getElementById('deckGrid');
 
-    const speedBtn = document.getElementById('speedBtn');
-    const bossBtn = document.getElementById('bossBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const retryBtn = document.getElementById('retryBtn');
-    const summonBtn = document.getElementById('summonBtn');
+    const selectedSkillBadge = document.getElementById('selectedSkillBadge');
+    const selectedInfo = document.getElementById('selectedInfo');
+    const skillControls = document.getElementById('skillControls');
+    const masterySlider = document.getElementById('masterySlider');
+    const masteryVal = document.getElementById('masteryVal');
+    const pipSelector = document.getElementById('pipSelector');
+    const removeSlotBtn = document.getElementById('removeSlotBtn');
+
+    const eqDmg = document.getElementById('eqDmg');
+    const eqSpd = document.getElementById('eqSpd');
+    const eqCrit = document.getElementById('eqCrit');
+    const eqPen = document.getElementById('eqPen');
+
+    const skillCatalog = document.getElementById('skillCatalog');
+    const catalogCount = document.getElementById('catalogCount');
 
     const SKILL_BADGE = {
       projectile_360: '360°',
+      fan_straight_3: '3 Tia',
+      boomerang_orbit: 'Hồi/Quay',
       fly_instant: 'Fly',
-      trap: 'Trap'
+      fly_moc: 'Fly 3s',
+      fly_cascade: 'Fly 3-Tầng',
+      fly_meteor_ground: 'Fly Đất 3s',
+      fly_ground_zone: 'Fly Đất 4s',
+      fly_triple_bolt: '3 Sét 4s',
+      trap: 'Trap',
+      buff_dice: 'Buff Team',
+      debuff_enemy: 'Debuff 2Q'
     };
 
     // Tạo 5 thẻ Deck ở đáy
-    const SKILL_BADGE_EXT = { ...SKILL_BADGE, fly_moc: 'Fly 3s' };
     const cardEls = {};
     for (const t of DECK_TALISMANS) {
       const card = document.createElement('div');
@@ -406,69 +430,155 @@
       card.innerHTML = `
         <img src="${t.icon}" alt="${t.shortName}" />
         <div class="card-name">${t.shortName}</div>
-        <div class="card-type">${t.elementLabel} · ${SKILL_BADGE_EXT[t.skill_type] || t.skill_type}</div>
+        <div class="card-type">${t.elementLabel} · ${SKILL_BADGE[t.skill_type] || t.skill_type}</div>
         <div class="card-lv" id="lv-${t.id}">LV.1</div>
-        <div class="card-cost" id="cost-${t.id}">SP 100</div>
       `;
       deckGrid.appendChild(card);
       cardEls[t.id] = card;
     }
 
-    const assets = await loadAllAssets(TALISMANS, (p) => {
-      loadingText.textContent = `Đang nạp tài nguyên Võ Lâm... ${Math.round(p * 100)}%`;
+    // Chỉ nạp sẵn 5 Phù Deck lúc đầu để mở Phòng Tập Luyện tức thì; các skill khác nạp on-demand khi bấm
+    const assets = await loadAllAssets(DECK_TALISMANS, (p) => {
+      loadingText.textContent = `Đang mở Phòng Tập Luyện... ${Math.round(p * 100)}%`;
     });
     loadingOverlay.classList.add('hidden');
 
     let game = null;
+    let currentFilter = 'all';
+
+    function renderCatalog() {
+      const filtered = TALISMANS.filter(t => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'buff') return t.role === 'buff_team' || t.role === 'buff_enemy';
+        return t.element === currentFilter && t.role === 'cast';
+      });
+      catalogCount.textContent = filtered.length;
+      skillCatalog.innerHTML = '';
+      for (const t of filtered) {
+        const btn = document.createElement('button');
+        btn.className = 'skill-btn';
+        btn.title = t.desc || t.name;
+        btn.innerHTML = `
+          <img src="${t.icon}" alt="${t.shortName}" />
+          <div class="skill-meta">
+            <strong style="color:${t.color}">${t.name}</strong>
+            <span>${t.elementLabel} · C${t.classNum || 1} · ${SKILL_BADGE[t.skill_type] || t.skill_type}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => game.summonDice(t.id));
+        skillCatalog.appendChild(btn);
+      }
+    }
 
     function updateUI(state) {
       waveText.textContent = `Wave ${state.wave}`;
       waveTimerText.textContent = `${state.waveTimer}s`;
-      livesText.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(Math.max(0, 3 - state.lives));
-      spText.textContent = state.sp;
-      summonCostText.textContent = state.summonCost;
+      spText.textContent = '∞';
 
       for (const t of DECK_TALISMANS) {
         const lv = state.deckLevels[t.id] || 1;
         const lvEl = document.getElementById(`lv-${t.id}`);
-        const costEl = document.getElementById(`cost-${t.id}`);
-        if (lv >= 5) {
-          lvEl.textContent = 'MAX';
-          costEl.textContent = 'Tối đa';
-        } else {
-          lvEl.textContent = `LV.${lv}`;
-          costEl.textContent = `SP ${state.upgradeCosts[lv - 1]}`;
-        }
+        if (lvEl) lvEl.textContent = lv >= 5 ? 'MAX' : `LV.${lv}`;
       }
 
-      if (state.gameOver) {
-        gameOverStats.textContent = `Trụ được đến Wave ${state.wave} · Tiêu diệt ${state.totalKills} mục tiêu`;
-        gameOverOverlay.classList.remove('hidden');
+      const sel = state.selectedSlot;
+      if (sel && TALISMAN_MAP[sel.talismanId]) {
+        const t = TALISMAN_MAP[sel.talismanId];
+        const mLv = state.skillMasteryLevels[t.id] || 1;
+        const d1 = t.damageLv1 ?? t.damage ?? 0;
+        const d20 = t.damageLv20 ?? (d1 * 3.5);
+        const curBase = Math.round(d1 + (d20 - d1) * Math.pow((mLv - 1) / 19, 1.15));
+
+        selectedSkillBadge.textContent = `${t.name} (Ô #${sel.index + 1})`;
+        selectedSkillBadge.style.color = t.color;
+        selectedInfo.textContent = `${t.elementLabel} · Class 0${t.classNum || 1} · Base Dmg hiện tại: ${curBase} · CD: ${t.cooldown}s`;
+        skillControls.style.display = 'flex';
+        masterySlider.value = mLv;
+        masteryVal.textContent = `Lv.${mLv}`;
+
+        pipSelector.querySelectorAll('[data-pip]').forEach(b => {
+          b.classList.toggle('active', parseInt(b.dataset.pip, 10) === sel.pip);
+        });
       } else {
-        gameOverOverlay.classList.add('hidden');
+        selectedSkillBadge.textContent = 'Chưa chọn ô';
+        selectedSkillBadge.style.color = '#8c9aa8';
+        selectedInfo.textContent = 'Bấm vào một Phù trên bàn cờ (hoặc đặt từ kho bên dưới) để chỉnh Lv.1–Lv.20 và Chấm 1★–7★.';
+        skillControls.style.display = 'none';
       }
     }
 
     game = new JX1DiceGame(canvas, assets, updateUI);
+    renderCatalog();
 
     for (const t of DECK_TALISMANS) {
       cardEls[t.id].addEventListener('click', () => game.upgradeTalisman(t.id));
     }
 
-    summonBtn.addEventListener('click', () => game.summonDice());
-    bossBtn.addEventListener('click', () => game.spawnBossNow());
-    resetBtn.addEventListener('click', () => game.reset());
-    retryBtn.addEventListener('click', () => game.reset());
+    document.getElementById('summonBtn').addEventListener('click', () => game.summonDice());
+    document.getElementById('spawnEnemyBtn').addEventListener('click', () => game.spawnEnemyNow());
+    document.getElementById('bossBtn').addEventListener('click', () => game.spawnBossNow());
+    document.getElementById('clearEnemiesBtn').addEventListener('click', () => game.clearEnemies());
+    document.getElementById('clearBoardBtn').addEventListener('click', () => game.clearBoard());
 
+    const speedBtn = document.getElementById('speedBtn');
     speedBtn.addEventListener('click', () => {
       game.speedMult = game.speedMult === 1 ? 2 : 1;
       speedBtn.textContent = `x${game.speedMult}`;
       speedBtn.classList.toggle('active', game.speedMult === 2);
     });
 
-    document.querySelectorAll('[data-force]').forEach(btn => {
+    // Mastery Lv.1 -> Lv.20 controls
+    masterySlider.addEventListener('input', () => {
+      const sel = game.selectedSlotIndex != null ? game.slots[game.selectedSlotIndex] : null;
+      if (sel && sel.talismanId) {
+        game.setSkillMastery(sel.talismanId, parseInt(masterySlider.value, 10));
+      }
+    });
+    document.querySelectorAll('[data-lv]').forEach(btn => {
       btn.addEventListener('click', () => {
-        game.summonDice(btn.getAttribute('data-force'));
+        const sel = game.selectedSlotIndex != null ? game.slots[game.selectedSlotIndex] : null;
+        if (sel && sel.talismanId) {
+          game.setSkillMastery(sel.talismanId, parseInt(btn.dataset.lv, 10));
+        }
+      });
+    });
+    pipSelector.querySelectorAll('[data-pip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (game.selectedSlotIndex != null) {
+          game.setSlotPip(game.selectedSlotIndex, parseInt(btn.dataset.pip, 10));
+        }
+      });
+    });
+    removeSlotBtn.addEventListener('click', () => {
+      if (game.selectedSlotIndex != null) {
+        game.clearSlot(game.selectedSlotIndex);
+      }
+    });
+
+    // Equipment Sandbox sliders
+    function syncEquip() {
+      game.equipStats.dmgPct = parseInt(eqDmg.value, 10) / 100;
+      game.equipStats.spdPct = parseInt(eqSpd.value, 10) / 100;
+      game.equipStats.critPct = parseInt(eqCrit.value, 10) / 100;
+      game.equipStats.armorPenPct = parseInt(eqPen.value, 10) / 100;
+      document.getElementById('eqDmgVal').textContent = `+${eqDmg.value}%`;
+      document.getElementById('eqSpdVal').textContent = `+${eqSpd.value}%`;
+      document.getElementById('eqCritVal').textContent = `+${eqCrit.value}%`;
+      document.getElementById('eqPenVal').textContent = `+${eqPen.value}%`;
+    }
+    [eqDmg, eqSpd, eqCrit, eqPen].forEach(el => el.addEventListener('input', syncEquip));
+    document.getElementById('resetEquipBtn').addEventListener('click', () => {
+      eqDmg.value = 0; eqSpd.value = 0; eqCrit.value = 0; eqPen.value = 0;
+      syncEquip();
+    });
+
+    // Catalog filter tabs
+    document.getElementById('filterTabs').querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('filterTabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderCatalog();
       });
     });
 

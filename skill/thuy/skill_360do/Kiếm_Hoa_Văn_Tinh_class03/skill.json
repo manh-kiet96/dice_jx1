@@ -1,0 +1,73 @@
+{
+  "id": "thuy_huyen_bang",
+  "name": "Huyền Băng Trảm",
+  "shortName": "Thủy 02",
+  "element": "thuy",
+  "damageType": "bang_sat",
+  "skill_type": "projectile_360",
+  "tags": [
+    "projectile",
+    "ice"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "main_cast_16frame_360do.webp",
+      "fps": 18,
+      "size": 30
+    },
+    "collision": {
+      "file": "collission02.webp",
+      "fps": 20,
+      "size": 46
+    }
+  },
+  "combat": {
+    "castRange": 999,
+    "hitCount": 1,
+    "damagePerHit": 145,
+    "castTimeSec": 0.15,
+    "cooldownSec": 1.15,
+    "projectileSpeed": 540,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

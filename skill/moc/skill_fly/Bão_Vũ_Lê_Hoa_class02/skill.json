@@ -1,0 +1,75 @@
+{
+  "id": "moc_fly_1",
+  "name": "Độc Cổ Bám Hồn",
+  "shortName": "Mộc Fly 01",
+  "element": "moc",
+  "damageType": "doc_sat",
+  "skill_type": "fly_moc",
+  "tags": [
+    "fly",
+    "poison",
+    "dot",
+    "pierce"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast.png",
+      "fps": 18,
+      "size": 54
+    },
+    "collision": {
+      "file": "collision.png",
+      "fps": 20,
+      "size": 30
+    }
+  },
+  "combat": {
+    "castRange": 280,
+    "hitCount": 12,
+    "damagePerHit": 75,
+    "castTimeSec": 0.15,
+    "cooldownSec": 2.8,
+    "projectileSpeed": null,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": 3.0,
+    "dotTickMs": 250,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

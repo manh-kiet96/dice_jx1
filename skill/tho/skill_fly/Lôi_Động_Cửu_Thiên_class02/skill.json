@@ -1,0 +1,70 @@
+{
+  "id": "tho_fly_4",
+  "name": "Tam Lôi Oanh Đỉnh",
+  "shortName": "Thổ Fly 04",
+  "element": "tho",
+  "damageType": "loi_sat",
+  "skill_type": "fly_triple_bolt",
+  "tags": [
+    "fly",
+    "aoe",
+    "lightning"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.webp",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast01.png",
+      "fps": 18,
+      "size": 68
+    },
+    "collision": null
+  },
+  "combat": {
+    "castRange": 290,
+    "hitCount": 3,
+    "damagePerHit": 85,
+    "castTimeSec": 0.15,
+    "cooldownSec": 2.4,
+    "projectileSpeed": null,
+    "projectileCount": 1,
+    "aoeRadius": 32,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": 4.0,
+    "groundTickMs": 500
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

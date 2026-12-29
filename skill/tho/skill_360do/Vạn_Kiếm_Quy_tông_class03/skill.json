@@ -1,0 +1,74 @@
+{
+  "id": "tho_02",
+  "name": "Hoàng Thạch Kiếm",
+  "shortName": "Thổ 02",
+  "element": "tho",
+  "damageType": "loi_sat",
+  "skill_type": "projectile_360",
+  "tags": [
+    "projectile",
+    "earth",
+    "slow"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.webp",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "main_cast_360do.webp",
+      "fps": 18,
+      "size": 25
+    },
+    "collision": {
+      "file": "collision.png",
+      "fps": 20,
+      "size": 46
+    }
+  },
+  "combat": {
+    "castRange": 999,
+    "hitCount": 1,
+    "damagePerHit": 150,
+    "castTimeSec": 0.15,
+    "cooldownSec": 1.05,
+    "projectileSpeed": 560,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": 0.2,
+    "slowDurationSec": 1.2,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "kim_buff_01",
+  "name": "Kim Quang Hộ Trận",
+  "shortName": "Buff Dice",
+  "element": "kim",
+  "damageType": "kim_sat",
+  "skill_type": "buff_dice",
+  "tags": [
+    "buff",
+    "aura"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.png",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "skill_buff_toa_ra_360do.webp",
+      "fps": 18,
+      "size": 34
+    },
+    "collision": null
+  },
+  "combat": {
+    "castRange": 999,
+    "hitCount": 1,
+    "damagePerHit": 0,
+    "castTimeSec": 0.15,
+    "cooldownSec": 2.0,
+    "projectileSpeed": null,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": 1,
+    "buffDamagePct": 0.25,
+    "buffAttackSpeedPct": 0.2
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

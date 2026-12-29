@@ -1,0 +1,73 @@
+{
+  "id": "moc_fly_2",
+  "name": "Thiên Độc Hoa Vũ",
+  "shortName": "Mộc Fly 02",
+  "element": "moc",
+  "damageType": "doc_sat",
+  "skill_type": "fly_cascade",
+  "tags": [
+    "fly",
+    "cascade"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.gif",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "fly_main_cast01.png",
+      "fps": 18,
+      "size": 60
+    },
+    "collision": {
+      "file": "collision.png",
+      "fps": 20,
+      "size": 46
+    }
+  },
+  "combat": {
+    "castRange": 280,
+    "hitCount": 3,
+    "damagePerHit": 145,
+    "castTimeSec": 0.15,
+    "cooldownSec": 2.2,
+    "projectileSpeed": null,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": null,
+    "dotTickMs": null,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}

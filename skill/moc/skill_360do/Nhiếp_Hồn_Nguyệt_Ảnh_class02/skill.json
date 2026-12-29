@@ -1,0 +1,74 @@
+{
+  "id": "moc_doc_tieu",
+  "name": "Cửu Cung Độc Tiêu",
+  "shortName": "Mộc 01",
+  "element": "moc",
+  "damageType": "doc_sat",
+  "skill_type": "projectile_360",
+  "tags": [
+    "projectile",
+    "poison",
+    "dot"
+  ],
+  "assets": {
+    "icon": "icon_dice.webp",
+    "pre_cast": {
+      "file": "pre_cast.gif",
+      "fps": 16,
+      "size": 38
+    },
+    "main_cast": {
+      "file": "main_cast01_360do.webp",
+      "fps": 18,
+      "size": 40
+    },
+    "collision": {
+      "file": "collision01.png",
+      "fps": 20,
+      "size": 176
+    }
+  },
+  "combat": {
+    "castRange": 999,
+    "hitCount": 1,
+    "damagePerHit": 105,
+    "castTimeSec": 0.15,
+    "cooldownSec": 0.85,
+    "projectileSpeed": 620,
+    "projectileCount": 1,
+    "aoeRadius": null,
+    "critChance": 0.05,
+    "critDamageMult": 1.5
+  },
+  "durationAndDot": {
+    "enemyEffectDurationSec": 3.0,
+    "dotTickMs": 500,
+    "groundDurationSec": null,
+    "groundTickMs": null
+  },
+  "controlEffects": {
+    "slowPct": null,
+    "slowDurationSec": null,
+    "armorBreakPct": null,
+    "stunDurationSec": null
+  },
+  "buffConfig": {
+    "buffRangeTiles": null,
+    "buffDamagePct": null,
+    "buffAttackSpeedPct": null
+  },
+  "trapConfig": {
+    "lookAheadDist": null,
+    "trapRadius": null
+  },
+  "scaling": {
+    "perPipDamagePct": 0.15,
+    "perPipAttackSpeedPct": 0.28,
+    "perLevelDamagePct": 0.3,
+    "perLevelAttackSpeedPct": 0.08,
+    "unlocks": {
+      "pip4": "",
+      "pip7": ""
+    }
+  }
+}
