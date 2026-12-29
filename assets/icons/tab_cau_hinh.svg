@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="ctch-bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae19b"/>
+      <stop offset="50%" stop-color="#c6933d"/>
+      <stop offset="100%" stop-color="#76501a"/>
+    </linearGradient>
+    <radialGradient id="ctch-plate" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#5e4328"/>
+      <stop offset="100%" stop-color="#27190f"/>
+    </radialGradient>
+  </defs>
+
+  <g transform="translate(32,32)">
+    <g fill="#1c120a" stroke="#1c120a" stroke-width="4.4" stroke-linejoin="round">
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(45)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(90)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(135)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(180)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(225)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(270)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(315)"/>
+      <circle r="19.8"/>
+    </g>
+
+    <g fill="url(#ctch-bronze)">
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(45)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(90)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(135)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(180)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(225)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(270)"/>
+      <path d="M-4.6,-25.8 L4.6,-25.8 L6.2,-17.5 L-6.2,-17.5 Z" transform="rotate(315)"/>
+      <circle r="19.8"/>
+    </g>
+
+    <circle r="16.8" fill="url(#ctch-plate)" stroke="#f0cd77" stroke-width="1.2"/>
+
+    <!-- Authentic 3-line Tiên Thiên Bát Quái trigrams -->
+    <g stroke="#f4cf73" stroke-width="1.05" stroke-linecap="round">
+      <g transform="rotate(0)"><line x1="-3.4" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(45)"><line x1="-3.4" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="-0.85" y2="-10.6"/><line x1="0.85" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(90)"><line x1="-3.4" y1="-14.6" x2="-0.85" y2="-14.6"/><line x1="0.85" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="-0.85" y2="-10.6"/><line x1="0.85" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(135)"><line x1="-3.4" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="-0.85" y2="-12.6"/><line x1="0.85" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="-0.85" y2="-10.6"/><line x1="0.85" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(180)"><line x1="-3.4" y1="-14.6" x2="-0.85" y2="-14.6"/><line x1="0.85" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="-0.85" y2="-12.6"/><line x1="0.85" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="-0.85" y2="-10.6"/><line x1="0.85" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(225)"><line x1="-3.4" y1="-14.6" x2="-0.85" y2="-14.6"/><line x1="0.85" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="-0.85" y2="-12.6"/><line x1="0.85" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(270)"><line x1="-3.4" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="-0.85" y2="-12.6"/><line x1="0.85" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+      <g transform="rotate(315)"><line x1="-3.4" y1="-14.6" x2="-0.85" y2="-14.6"/><line x1="0.85" y1="-14.6" x2="3.4" y2="-14.6"/><line x1="-3.4" y1="-12.6" x2="3.4" y2="-12.6"/><line x1="-3.4" y1="-10.6" x2="3.4" y2="-10.6"/></g>
+    </g>
+
+    <circle r="8.8" fill="url(#ctch-bronze)" stroke="#1e130b" stroke-width="1.5"/>
+
+    <!-- Center Taiji (Âm Dương) medallion -->
+    <circle r="6.9" fill="#1e140d"/>
+    <path d="M0,-6.9 A6.9,6.9 0 0,1 0,6.9 A3.45,3.45 0 0,1 0,0 A3.45,3.45 0 0,0 0,-6.9 Z" fill="#f0dfb8"/>
+    <circle cx="0" cy="-3.45" r="1.2" fill="#f0dfb8"/>
+    <circle cx="0" cy="3.45" r="1.2" fill="#1e140d"/>
+  </g>
+</svg>

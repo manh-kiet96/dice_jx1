@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="ctnv-halo" cx="50%" cy="40%" r="48%">
+      <stop offset="0%" stop-color="#f2cd78" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f2cd78" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ctnv-hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8c36c"/>
+      <stop offset="52%" stop-color="#a87c35"/>
+      <stop offset="100%" stop-color="#5d4019"/>
+    </linearGradient>
+    <linearGradient id="ctnv-hat-rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#875d21"/>
+      <stop offset="50%" stop-color="#fae09b"/>
+      <stop offset="100%" stop-color="#78501a"/>
+    </linearGradient>
+    <linearGradient id="ctnv-skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7a5b38"/>
+      <stop offset="30%" stop-color="#dfc296"/>
+      <stop offset="100%" stop-color="#b59062"/>
+    </linearGradient>
+    <linearGradient id="ctnv-robe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e3d2d"/>
+      <stop offset="55%" stop-color="#31241a"/>
+      <stop offset="100%" stop-color="#1e150e"/>
+    </linearGradient>
+    <linearGradient id="ctnv-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae19c"/>
+      <stop offset="55%" stop-color="#cf9b42"/>
+      <stop offset="100%" stop-color="#855b1e"/>
+    </linearGradient>
+    <linearGradient id="ctnv-red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d44535"/>
+      <stop offset="100%" stop-color="#8a1f16"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="32" cy="30" r="24" fill="url(#ctnv-halo)"/>
+
+  <!-- Flowing vermilion silk hat ribbons behind shoulders -->
+  <path d="M16,27 Q11,36 13,47 L16,45 Q15.5,37 19,28 Z" fill="url(#ctnv-red)" stroke="#1e130b" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M48,27 Q53,36 51,47 L48,45 Q48.5,37 45,28 Z" fill="url(#ctnv-red)" stroke="#1e130b" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- Long dark hair locks behind jaw -->
+  <path d="M22,28 C20,35 19,40 20,44 L25,41 L24,29 Z" fill="#1e150f"/>
+  <path d="M42,28 C44,35 45,40 44,44 L39,41 L40,29 Z" fill="#1e150f"/>
+
+  <!-- Taoist robe shoulders (đạo bào giao lĩnh) -->
+  <path d="M11,57 C12.5,45.5 18.5,40.5 26,39 L32,45.5 L38,39 C45.5,40.5 51.5,45.5 53,57 Z" fill="url(#ctnv-robe)" stroke="#1a110a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M26.5,39.5 L32,48 L37.5,39.5 L32,42 Z" fill="#ebd9b4" stroke="#24160c" stroke-width="1"/>
+  <!-- Right-over-left crossed gold-trimmed lapel (hữu nhậm) -->
+  <path d="M23.5,39.8 L39.5,57" fill="none" stroke="url(#ctnv-gold)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M40.5,39.8 L31,50.2" fill="none" stroke="#c3923e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M16,54 Q32,50.5 48,54 L49,57 L15,57 Z" fill="#6b241c" opacity="0.85"/>
+  <!-- Gold Taiji medallion clasp on lapel -->
+  <circle cx="32" cy="51.2" r="3.4" fill="url(#ctnv-gold)" stroke="#24160c" stroke-width="1.2"/>
+  <path d="M32,48.6 A2.6,2.6 0 0,1 32,53.8 A1.3,1.3 0 0,1 32,51.2 A1.3,1.3 0 0,0 32,48.6 Z" fill="#24160c"/>
+  <!-- Subtle shoulder cloud motifs -->
+  <path d="M16.5,49 C18.5,46.5 21.5,47.5 21,50" fill="none" stroke="#c99f4c" stroke-width="1" opacity="0.65" stroke-linecap="round"/>
+  <path d="M47.5,49 C45.5,46.5 42.5,47.5 43,50" fill="none" stroke="#c99f4c" stroke-width="1" opacity="0.65" stroke-linecap="round"/>
+
+  <!-- Face silhouette -->
+  <path d="M24,28 C24,37.8 27.8,42 32,42 C36.2,42 40,37.8 40,28 Z" fill="url(#ctnv-skin)" stroke="#22160c" stroke-width="1.9" stroke-linejoin="round"/>
+  <!-- Resolute ink eyes & brows under hat shadow -->
+  <g stroke="#2a1b10" stroke-linecap="round">
+    <path d="M26.8,32.6 L30.2,33.3" stroke-width="1.4"/>
+    <path d="M37.2,32.6 L33.8,33.3" stroke-width="1.4"/>
+  </g>
+  <ellipse cx="28.6" cy="34.8" rx="1.2" ry="0.8" fill="#1e130b"/>
+  <ellipse cx="35.4" cy="34.8" rx="1.2" ry="0.8" fill="#1e130b"/>
+  <!-- Chin strap cord -->
+  <path d="M24.2,33.5 Q32,43.5 39.8,33.5" fill="none" stroke="#5b281f" stroke-width="1.1"/>
+  <circle cx="32" cy="40.2" r="1" fill="#d4a44d"/>
+
+  <!-- Underside shadow of bamboo hat -->
+  <path d="M9.5,26.8 Q32,34.2 54.5,26.8 Q32,30.5 9.5,26.8 Z" fill="#2c1d11" stroke="#1a110a" stroke-width="1.2"/>
+
+  <!-- Wide conical cổ trang đấu lạp hat -->
+  <path d="M6.5,26.6 Q21,17.8 32,8.5 Q43,17.8 57.5,26.6 Q32,33.8 6.5,26.6 Z" fill="url(#ctnv-hat)" stroke="#1e130b" stroke-width="2.2" stroke-linejoin="round"/>
+  <g stroke="#4f3516" stroke-width="1" opacity="0.62" stroke-linecap="round">
+    <line x1="32" y1="10.5" x2="14" y2="27"/>
+    <line x1="32" y1="10.5" x2="21.5" y2="28.6"/>
+    <line x1="32" y1="10.5" x2="28" y2="29.4"/>
+    <line x1="32" y1="10.5" x2="36" y2="29.4"/>
+    <line x1="32" y1="10.5" x2="42.5" y2="28.6"/>
+    <line x1="32" y1="10.5" x2="50" y2="27"/>
+  </g>
+  <path d="M18.5,20 Q32,24.8 45.5,20" fill="none" stroke="#6d4c20" stroke-width="1" opacity="0.6"/>
+  <path d="M7.5,26.5 Q32,33.3 56.5,26.5" fill="none" stroke="url(#ctnv-hat-rim)" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Golden lotus peak finial & vermilion gem -->
+  <path d="M27.8,11.8 Q32,6 36.2,11.8 Q32,13.5 27.8,11.8 Z" fill="url(#ctnv-gold)" stroke="#1e130b" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle cx="32" cy="7.8" r="2.1" fill="#c93629" stroke="#1e130b" stroke-width="1.1"/>
+  <circle cx="31.3" cy="7.2" r="0.6" fill="#ff9e8e"/>
+</svg>

@@ -94,6 +94,12 @@ export class JX1DiceGame {
 
   reset() {
     this.trainingMode = true;
+    this.stageConfig = null;
+    this.stageCompleted = false;
+    this.activeDeck = DECK_TALISMANS.map(t => t.id);
+    this.onStageComplete = null;
+    this.onGameOver = null;
+    this.onElementCast = null;
     this.sp = 99999;
     this.summonCost = 10;
     this.lives = 3;
@@ -196,9 +202,10 @@ export class JX1DiceGame {
       return false;
     }
 
+    const deckIds = this.activeDeck && this.activeDeck.length > 0 ? this.activeDeck : DECK_TALISMANS.map(t => t.id);
     const chosen = forcedId
       ? TALISMAN_MAP[forcedId]
-      : DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
+      : TALISMAN_MAP[deckIds[Math.floor(Math.random() * deckIds.length)]];
     if (!chosen) return false;
 
     await loadTalismanEntry(this.assets, chosen);
@@ -220,6 +227,44 @@ export class JX1DiceGame {
     this.mergeRings.push({ x: slot.x, y: slot.y, r: 10, maxR: 46, color: chosen.color, life: 0.35, maxLife: 0.35 });
     this._emitUI();
     return true;
+  }
+
+  async setMode({
+    trainingMode = true,
+    stageConfig = null,
+    activeDeck = null,
+    skillLevels = null,
+    equipStats = null,
+    onStageComplete = null,
+    onGameOver = null,
+    onElementCast = null
+  } = {}) {
+    this.reset();
+    this.trainingMode = trainingMode;
+    this.stageConfig = stageConfig;
+    this.stageCompleted = false;
+    this.onStageComplete = onStageComplete;
+    this.onGameOver = onGameOver;
+    this.onElementCast = onElementCast;
+    if (activeDeck && activeDeck.length > 0) {
+      this.activeDeck = [...activeDeck];
+      await Promise.all(this.activeDeck.map(id => loadTalismanEntry(this.assets, TALISMAN_MAP[id])));
+    }
+    if (skillLevels) {
+      Object.assign(this.skillMasteryLevels, skillLevels);
+    }
+    if (equipStats) {
+      this.equipStats = { ...equipStats };
+    }
+    if (!trainingMode) {
+      this.sp = 160;
+      this.summonCost = 50;
+      this.lives = 3;
+      this.wave = 1;
+      this.waveTimer = 16;
+      this.spawnTimer = 0.8;
+    }
+    this._emitUI();
   }
 
   setSkillMastery(id, lv) {
@@ -303,8 +348,9 @@ export class JX1DiceGame {
   }
 
   _spawnEnemy(isBoss = false) {
-    const scale = 1 + (this.wave - 1) * 0.48;
-    const baseHp = isBoss ? 85000 * scale : (2800 + this.enemiesSpawnedInWave * 180) * scale;
+    const stageMult = this.stageConfig?.hpMult || 1.0;
+    const scale = (1 + (this.wave - 1) * 0.48) * stageMult;
+    const baseHp = isBoss ? 12000 * scale : (900 + this.enemiesSpawnedInWave * 95) * scale;
     const speed = isBoss ? 36 : 58 + Math.min(24, this.wave * 2);
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
@@ -431,25 +477,59 @@ export class JX1DiceGame {
     const dt = rawDt * this.speedMult;
 
     // 1. Wave & Spawn
-    this.waveTimer -= dt;
-    if (this.waveTimer <= 0) {
-      this.wave++;
-      this.waveTimer = 18;
-      this.enemiesSpawnedInWave = 0;
-      const isBossWave = this.wave % 5 === 0;
-      if (isBossWave) {
-        this._spawnEnemy(true);
-        this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave} — BOSS!`, '#ff5c7a');
+    if (this.stageConfig && !this.trainingMode) {
+      if (this.wave > this.stageConfig.waves) {
+        if (this.enemies.length === 0 && !this.stageCompleted) {
+          this.stageCompleted = true;
+          this.paused = true;
+          if (this.onStageComplete) this.onStageComplete(this.stageConfig);
+        }
       } else {
-        this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}`, '#7ae2ff');
+        this.waveTimer -= dt;
+        if (this.waveTimer <= 0) {
+          this.wave++;
+          this.waveTimer = 16;
+          this.enemiesSpawnedInWave = 0;
+          if (this.wave <= this.stageConfig.waves && (this.wave === this.stageConfig.waves || this.wave % 3 === 0)) {
+            this._spawnEnemy(true);
+            this._addToast(CANVAS_W / 2, 110, `ẢI ${this.stageConfig.id} — BOSS WAVE ${this.wave}!`, '#ff5c7a');
+          } else if (this.wave > this.stageConfig.waves) {
+            this._spawnEnemy(true);
+            this._addToast(CANVAS_W / 2, 110, `BOSS CUỐI ẢI ${this.stageConfig.id}!`, '#ff5c7a');
+          } else {
+            this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}/${this.stageConfig.waves}`, '#7ae2ff');
+          }
+        }
+        if (this.wave <= this.stageConfig.waves) {
+          this.spawnTimer -= dt;
+          if (this.spawnTimer <= 0) {
+            this._spawnEnemy(false);
+            this.enemiesSpawnedInWave++;
+            this.spawnTimer = Math.max(0.65, 1.45 - this.wave * 0.05);
+          }
+        }
       }
-    }
+    } else {
+      this.waveTimer -= dt;
+      if (this.waveTimer <= 0) {
+        this.wave++;
+        this.waveTimer = 18;
+        this.enemiesSpawnedInWave = 0;
+        const isBossWave = this.wave % 5 === 0;
+        if (isBossWave) {
+          this._spawnEnemy(true);
+          this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave} — BOSS!`, '#ff5c7a');
+        } else {
+          this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}`, '#7ae2ff');
+        }
+      }
 
-    this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0) {
-      this._spawnEnemy(false);
-      this.enemiesSpawnedInWave++;
-      this.spawnTimer = Math.max(0.65, 1.55 - this.wave * 0.06);
+      this.spawnTimer -= dt;
+      if (this.spawnTimer <= 0) {
+        this._spawnEnemy(false);
+        this.enemiesSpawnedInWave++;
+        this.spawnTimer = Math.max(0.65, 1.55 - this.wave * 0.06);
+      }
     }
 
     // 2. Update Enemies
@@ -534,6 +614,7 @@ export class JX1DiceGame {
           this._addToast(pos.x - 30, pos.y - 20, '-1 ❤️', '#ff4d6d');
           if (this.lives <= 0) {
             this.gameOver = true;
+            if (this.onGameOver) this.onGameOver();
           }
           this._emitUI();
         }
@@ -591,6 +672,7 @@ export class JX1DiceGame {
       if (slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
         const fired = this._dispatchSkill(slot, t, lv);
         if (fired) {
+          if (this.onElementCast) this.onElementCast(t.element);
           slot.cooldownTimer = t.cooldown * cdMult;
           slot.preCastTimer = 0.32;
         } else {

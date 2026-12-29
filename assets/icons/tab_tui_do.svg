@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="cttd-brocade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9e4d30"/>
+      <stop offset="52%" stop-color="#6b2d1d"/>
+      <stop offset="100%" stop-color="#38160f"/>
+    </linearGradient>
+    <linearGradient id="cttd-neck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ba6542"/>
+      <stop offset="100%" stop-color="#5e2517"/>
+    </linearGradient>
+    <linearGradient id="cttd-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fae09b"/>
+      <stop offset="55%" stop-color="#cf9b42"/>
+      <stop offset="100%" stop-color="#875c1e"/>
+    </linearGradient>
+    <linearGradient id="cttd-jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9dd1b7"/>
+      <stop offset="100%" stop-color="#3a6e57"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Flared pleated cloth neck -->
+  <path d="M21.5,11.5 Q25,8.5 28.5,11.5 Q32,8 35.5,11.5 Q39,8.5 42.5,11.5 L39.5,20.5 L24.5,20.5 Z" fill="url(#cttd-neck)" stroke="#1e120a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M22.5,12.5 Q28,10.5 32,12.5 Q36,10.5 41.5,12.5" fill="none" stroke="url(#cttd-gold)" stroke-width="1.2" opacity="0.85"/>
+  <line x1="28.5" y1="12" x2="29" y2="19.5" stroke="#42180e" stroke-width="1.1"/>
+  <line x1="35.5" y1="12" x2="35" y2="19.5" stroke="#42180e" stroke-width="1.1"/>
+
+  <!-- Plump brocade Càn Khôn pouch belly -->
+  <path d="M24.5,19.5 C15,24 10,36 13,47 C15.2,54.8 23.5,57 32,57 C40.5,57 48.8,54.8 51,47 C54,36 49,24 39.5,19.5 Z" fill="url(#cttd-brocade)" stroke="#1e120a" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <g fill="none" stroke="#e0b458" stroke-width="1" opacity="0.34" stroke-linecap="round">
+    <path d="M16.5,38 C19.5,35 22.5,36 22.5,39 C22.5,41 20,42 18.5,41"/>
+    <path d="M47.5,38 C44.5,35 41.5,36 41.5,39 C41.5,41 44,42 45.5,41"/>
+    <path d="M20,49.5 Q32,53.8 44,49.5"/>
+  </g>
+  <path d="M22,27 C17.5,34 16.5,43 19.5,50" fill="none" stroke="#cc7b53" stroke-width="1.5" opacity="0.45" stroke-linecap="round"/>
+  <path d="M42,27 C46.5,34 47.5,43 44.5,50" fill="none" stroke="#240e09" stroke-width="1.8" opacity="0.55" stroke-linecap="round"/>
+
+  <path d="M22.2,18.8 Q32,22.8 41.8,18.8 L41,22.8 Q32,26.8 23,22.8 Z" fill="url(#cttd-gold)" stroke="#22140b" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- Side cords, jade beads & vermilion tassels -->
+  <path d="M29,24.2 Q22,28 20.5,34" fill="none" stroke="#e5bb63" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M35,24.2 Q42,28 43.5,34" fill="none" stroke="#e5bb63" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="20.5" cy="34.5" r="2" fill="url(#cttd-jade)" stroke="#1e120a" stroke-width="1"/>
+  <circle cx="43.5" cy="34.5" r="2" fill="url(#cttd-jade)" stroke="#1e120a" stroke-width="1"/>
+  <path d="M19,36.5 L22,36.5 L22.8,43 L18.2,43 Z" fill="#c43326" stroke="#1e120a" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M42,36.5 L45,36.5 L45.8,43 L41.2,43 Z" fill="#c43326" stroke="#1e120a" stroke-width="1.1" stroke-linejoin="round"/>
+
+  <!-- Central auspicious knot (bình an kết) -->
+  <path d="M32,21 L35.2,24.2 L32,27.4 L28.8,24.2 Z" fill="#c43326" stroke="#1e120a" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="24.2" r="1.2" fill="#fae09b"/>
+  <line x1="32" y1="27.4" x2="32" y2="33" stroke="#e5bb63" stroke-width="1.8"/>
+
+  <!-- Antique imperial bronze coin (Thông Bảo lỗ vuông) -->
+  <circle cx="32" cy="41.5" r="8.8" fill="url(#cttd-gold)" stroke="#1e120a" stroke-width="1.9"/>
+  <circle cx="32" cy="41.5" r="6.7" fill="none" stroke="#7d5319" stroke-width="1" opacity="0.8"/>
+  <rect x="28.7" y="38.2" width="6.6" height="6.6" rx="0.6" fill="#2c150e" stroke="#6d4816" stroke-width="1"/>
+  <circle cx="32" cy="35.6" r="0.9" fill="#6b4413"/>
+  <circle cx="32" cy="47.4" r="0.9" fill="#6b4413"/>
+  <circle cx="26.1" cy="41.5" r="0.9" fill="#6b4413"/>
+  <circle cx="37.9" cy="41.5" r="0.9" fill="#6b4413"/>
+</svg>
