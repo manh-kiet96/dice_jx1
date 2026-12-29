@@ -326,10 +326,15 @@ export class JX1DiceGame {
       poisonTimer: 0,
       poisonDps: 0,
       poisonTick: 0,
+      poisonStacks: 0,
+      poisonAmp: 0,
+      statusDurBonus: 0,
+      dmgTakenAmp: 0,
       debuffTimer: 0,
       armorBreakPct: 0,
       debuffSheet: null,
       debuffElapsed: 0,
+      debuffs: [],
       hitFlash: 0
     });
   }
@@ -457,7 +462,36 @@ export class JX1DiceGame {
         if (e.slowTimer <= 0) e.slowPct = 0;
       }
 
-      if (e.debuffTimer > 0) {
+      if (e.debuffs && e.debuffs.length > 0) {
+        let maxArmorBreak = 0;
+        let maxSlow = 0;
+        let maxStatusDur = 0;
+        let maxDmgAmp = 0;
+        let maxPoisonAmp = 0;
+        for (let d = e.debuffs.length - 1; d >= 0; d--) {
+          const db = e.debuffs[d];
+          db.timer -= dt;
+          db.elapsed += dt;
+          if (db.timer <= 0) {
+            e.debuffs.splice(d, 1);
+          } else {
+            maxArmorBreak = Math.max(maxArmorBreak, db.armorBreak || 0);
+            maxSlow = Math.max(maxSlow, db.slowPct || 0);
+            maxStatusDur = Math.max(maxStatusDur, db.statusDurBonus || 0);
+            maxDmgAmp = Math.max(maxDmgAmp, db.dmgTakenAmp || 0);
+            maxPoisonAmp = Math.max(maxPoisonAmp, db.poisonAmp || 0);
+          }
+        }
+        e.armorBreakPct = maxArmorBreak;
+        e.statusDurBonus = maxStatusDur;
+        e.dmgTakenAmp = maxDmgAmp;
+        e.poisonAmp = maxPoisonAmp;
+        if (maxSlow > 0) {
+          e.slowPct = Math.max(e.slowPct, maxSlow);
+          e.slowTimer = Math.max(e.slowTimer, 0.2);
+        }
+        e.debuffTimer = e.debuffs.length > 0 ? Math.max(...e.debuffs.map(x => x.timer)) : 0;
+      } else if (e.debuffTimer > 0) {
         e.debuffTimer -= dt;
         e.debuffElapsed += dt;
         if (e.debuffTimer <= 0) {
@@ -471,7 +505,14 @@ export class JX1DiceGame {
         e.poisonTick -= dt;
         if (e.poisonTick <= 0) {
           e.poisonTick = 0.5;
-          this._damageEnemy(e, e.poisonDps * 0.5, '#78ff82', true);
+          // Mộc Độc Sát VLTK1: scale cộng dồn nhân đôi theo thời gian & số tầng độc
+          const stackMult = Math.min(8.0, Math.pow(1.25, Math.max(0, (e.poisonStacks || 1) - 1)));
+          const ampMult = 1 + (e.poisonAmp || 0);
+          this._damageEnemy(e, e.poisonDps * 0.5 * stackMult * ampMult, '#78ff82', true, 'moc');
+        }
+        if (e.poisonTimer <= 0) {
+          e.poisonStacks = 0;
+          e.poisonDps = 0;
         }
       }
 
@@ -499,29 +540,39 @@ export class JX1DiceGame {
       }
     }
 
-    // 3. Tính Buff Team xung quanh từ các Dice Buff & chạy Skill Dispatcher
+    // 3. Tính Buff Team xung quanh (4 ô cạnh: trên/dưới/trái/phải, tối đa 4 buff chồng) & chạy Skill Dispatcher
     for (const s of this.slots) {
       s.buffDmgBonus = 0;
       s.buffSpeedBonus = 0;
       s.buffCritBonus = 0;
-      s.buffTeamSheet = null;
+      s.buffArmorPenBonus = 0;
+      s.buffStatusDurBonus = 0;
+      s.buffStunChance = 0;
+      s.buffTeamSheets = [];
     }
     for (const b of this.slots) {
       if (!b.talismanId) continue;
       const bt = TALISMAN_MAP[b.talismanId];
       if (bt.skill_type !== 'buff_dice') continue;
       const bAsset = this.assets.talismans[b.talismanId];
-      const blv = this.deckLevels[b.talismanId] || 1;
-      const dmgAdd = (bt.buffDmgPct || 0) * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
-      const spdAdd = (bt.buffSpeedPct || 0) * (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.1);
+      const blv = this.skillMasteryLevels[b.talismanId] || 1;
+      const mult = 1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.04;
+      const dmgAdd = (bt.buffDmgPct || 0) * mult;
+      const spdAdd = (bt.buffSpeedPct || 0) * mult;
       const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15);
+      const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1);
+      const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1);
+      const stunAdd = bt.buffStunChance || 0;
       for (const s of this.slots) {
-        if (s.index !== b.index && s.talismanId && Math.abs(s.row - b.row) <= 1 && Math.abs(s.col - b.col) <= 1) {
+        if (s.index !== b.index && s.talismanId && (Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1)) {
           s.buffDmgBonus += dmgAdd;
           s.buffSpeedBonus += spdAdd;
           s.buffCritBonus += critAdd;
-          if (bAsset?.mainCast && !s.buffTeamSheet) {
-            s.buffTeamSheet = bAsset.mainCast;
+          s.buffArmorPenBonus += penAdd;
+          s.buffStatusDurBonus += durAdd;
+          s.buffStunChance += stunAdd;
+          if (bAsset?.mainCast && s.buffTeamSheets.length < 4 && !s.buffTeamSheets.includes(bAsset.mainCast)) {
+            s.buffTeamSheets.push(bAsset.mainCast);
           }
         }
       }
@@ -921,15 +972,39 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'debuff_enemy') {
-      // Debuff Quái/Boss: Gắn buff_collision lên đầu tối đa 2 quái/Boss mỗi lần cast
-      const maxTargets = t.targetCount || 2;
+      // Cast Collision: cast tối đa 3 quái/Boss, mỗi hiệu ứng tồn tại 10s, hỗ trợ chồng nhiều buff quay quanh đầu quái
+      const maxTargets = t.targetCount || 3;
+      const dur = t.debuffDuration || 10.0;
       const picked = inRange.slice(0, maxTargets);
       for (const e of picked) {
-        e.debuffTimer = Math.max(e.debuffTimer, t.debuffDuration || 4.0);
-        e.armorBreakPct = Math.max(e.armorBreakPct || 0, t.debuffArmorBreakPct || 0.35);
-        e.slowPct = Math.max(e.slowPct, t.debuffSlowPct || 0.25);
-        e.slowTimer = Math.max(e.slowTimer, t.debuffDuration || 4.0);
-        if (asset?.collision) e.debuffSheet = asset.collision;
+        if (!e.debuffs) e.debuffs = [];
+        const existing = e.debuffs.find(x => x.id === t.id);
+        const info = {
+          id: t.id,
+          sheet: asset?.collision || null,
+          timer: dur,
+          elapsed: existing ? existing.elapsed : 0,
+          armorBreak: t.debuffArmorBreakPct || 0,
+          slowPct: t.debuffSlowPct || 0,
+          statusDurBonus: t.debuffStatusDurPct || 0,
+          dmgTakenAmp: t.debuffDmgTakenAmp || 0,
+          poisonAmp: t.debuffPoisonAmp || 0
+        };
+        if (existing) {
+          Object.assign(existing, info);
+        } else {
+          if (e.debuffs.length >= 4) e.debuffs.shift();
+          e.debuffs.push(info);
+        }
+        if (t.poisonDps) {
+          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.25), dur);
+        }
+        if (t.debuffSpSteal) {
+          this.sp += t.debuffSpSteal;
+          this._addToast(e.x, e.y - 24, `+${t.debuffSpSteal} SP`, '#ffd54f');
+        }
+        e.debuffTimer = Math.max(e.debuffTimer, dur);
+        if (asset?.collision && !e.debuffSheet) e.debuffSheet = asset.collision;
       }
       return true;
     }
@@ -1623,8 +1698,7 @@ export class JX1DiceGame {
       hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration || 1.5);
     }
     if (t.poisonDps) {
-      hitEnemy.poisonDps = Math.max(hitEnemy.poisonDps, t.poisonDps * (1 + (p.lv - 1) * 0.25));
-      hitEnemy.poisonTimer = Math.max(hitEnemy.poisonTimer, t.poisonDuration || 3.0);
+      this._applyPoison(hitEnemy, t.poisonDps * (1 + (p.lv - 1) * 0.25), t.poisonDuration || 3.0);
     }
 
     const canCollision = !t.collisionUnlockLv || (p.lv >= t.collisionUnlockLv);
@@ -1692,13 +1766,22 @@ export class JX1DiceGame {
     }
   }
 
+  _applyPoison(e, dps, baseDuration) {
+    e.poisonStacks = Math.min(10, (e.poisonStacks || 0) + 1);
+    e.poisonDps = Math.max(e.poisonDps || 0, dps);
+    const extDur = baseDuration * (1 + (e.statusDurBonus || 0));
+    e.poisonTimer = Math.max(e.poisonTimer || 0, extDur);
+  }
+
   _damageEnemy(e, amount, color, isDot = false, attackElement = null) {
-    // Khắc hệ Ngũ Hành: tăng +20% sát thương
+    // Khắc hệ Ngũ Hành chuẩn VLTK1: khắc +30%, bị khắc -15%
     const isCounter = attackElement && ELEMENT_COUNTER[attackElement] === e.element;
-    const counterMult = isCounter ? 1.20 : 1.0;
-    // Giáp thực tế của quái/Boss sau khi bị Phá Giáp & Xuyên Giáp Trang Bị
-    const effArmor = Math.max(0, (e.armor || 0) - (e.armorBreakPct || 0) - (this.equipStats?.armorPenPct || 0));
-    const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor)));
+    const isCountered = attackElement && ELEMENT_COUNTER[e.element] === attackElement;
+    const counterMult = isCounter ? 1.30 : (isCountered ? 0.85 : 1.0);
+    // Kháng hiệu lực (trần 75% chuẩn VLTK1) sau Phá Giáp & Xuyên Kháng
+    const effArmor = Math.max(0, Math.min(0.75, (e.armor || 0) - (e.armorBreakPct || 0) - (this.equipStats?.armorPenPct || 0)));
+    const vulnMult = 1 + (e.dmgTakenAmp || 0);
+    const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor) * vulnMult));
     e.hp -= dmg;
     if (!isDot) e.hitFlash = 0.05;
     this.floatingTexts.push({
@@ -1890,17 +1973,17 @@ export class JX1DiceGame {
 
       if (slot.talismanId && (!this.dragState || this.dragState.fromIndex !== slot.index)) {
         this._drawDiceInSlot(ctx, slot.x, slot.y, slot.talismanId, slot.pip, slot.pulse, slot.buffDmgBonus > 0 || slot.buffSpeedBonus > 0);
-        // Hiệu ứng buff_team bay quanh Dice đang được buff
-        if (slot.buffTeamSheet) {
+        // Hiệu ứng buff_team bay quanh Dice (tối đa 4 buff chồng lên cùng quay quanh 4 góc)
+        if (slot.buffTeamSheets && slot.buffTeamSheets.length > 0) {
           const nowSec = performance.now() / 1000;
-          const bSheet = slot.buffTeamSheet;
-          const frame = Math.floor(nowSec * bSheet.fps) % bSheet.frames;
-          for (let k = 0; k < 2; k++) {
-            const ang = nowSec * 3.0 + k * Math.PI;
+          const cnt = slot.buffTeamSheets.length;
+          slot.buffTeamSheets.forEach((bSheet, k) => {
+            const frame = Math.floor(nowSec * bSheet.fps) % bSheet.frames;
+            const ang = nowSec * 2.6 + (k / cnt) * Math.PI * 2;
             const bx = slot.x + Math.cos(ang) * 24;
             const by = slot.y + Math.sin(ang) * 24;
             drawSpriteFrame(ctx, bSheet, frame, bx, by, 22, 0.95);
-          }
+          });
         }
         // Vẽ các luân xoay quanh Dice cho Mộc 07
         if (slot.orbitCount > 0) {
@@ -2032,7 +2115,10 @@ export class JX1DiceGame {
       ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
       ctx.fill();
 
-      const bodyImg = e.isBoss ? (this.assets.bossImg || this.assets.elements?.[e.element]) : this.assets.elements?.[e.element];
+      const bossLogo = this.wave >= 10
+        ? (this.assets.bossHoangKimImg || this.assets.bossTinhAnhImg || this.assets.bossImg)
+        : (this.wave >= 5 ? (this.assets.bossTinhAnhImg || this.assets.bossImg) : this.assets.bossImg);
+      const bodyImg = e.isBoss ? (bossLogo || this.assets.elements?.[e.element]) : this.assets.elements?.[e.element];
       if (bodyImg) {
         ctx.save();
         ctx.beginPath();
@@ -2096,8 +2182,18 @@ export class JX1DiceGame {
       ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
       ctx.restore();
 
-      // Vẽ hiệu ứng debuff_collision trên đầu quái/Boss (giảm 50% size) nếu đang bị Kim Debuff
-      if (e.debuffTimer > 0 && e.debuffSheet) {
+      // Vẽ hiệu ứng cast_collision bay trên đầu quái/Boss phía trên thanh máu (chồng nhiều buff quay quanh)
+      if (e.debuffs && e.debuffs.length > 0) {
+        const active = e.debuffs.filter(d => d.sheet);
+        const cnt = active.length;
+        const nowSec = performance.now() / 1000;
+        active.forEach((db, idx) => {
+          const frame = Math.floor(db.elapsed * db.sheet.fps) % db.sheet.frames;
+          const ox = cnt === 1 ? 0 : Math.cos(nowSec * 3.2 + (idx / cnt) * Math.PI * 2) * (e.isBoss ? 14 : 10);
+          const oy = cnt === 1 ? 0 : Math.sin(nowSec * 3.2 + (idx / cnt) * Math.PI * 2) * 4;
+          drawSpriteFrame(ctx, db.sheet, frame, e.x + ox, by - 14 + oy, e.isBoss ? 28 : 22, 0.95);
+        });
+      } else if (e.debuffTimer > 0 && e.debuffSheet) {
         const frame = Math.floor(e.debuffElapsed * e.debuffSheet.fps) % e.debuffSheet.frames;
         drawSpriteFrame(ctx, e.debuffSheet, frame, e.x, e.y - e.radius - 18, e.isBoss ? 34 : 24, 1.0);
       }

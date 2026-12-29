@@ -818,6 +818,12 @@ export async function loadAllAssets(talismans, onProgress) {
     loadImage('./img/ngu_hanh/boss.webp').then(r => {
       if (r.ok) cache.bossImg = r.img;
     }),
+    loadImage('./img/ngu_hanh/boss_tinh_anh.png').then(r => {
+      if (r.ok) cache.bossTinhAnhImg = r.img;
+    }),
+    loadImage('./img/ngu_hanh/boss_hoang_kim.png').then(r => {
+      if (r.ok) cache.bossHoangKimImg = r.img;
+    }),
     decodeAPNGSheet('./skill/moc/poison_effect.png', { fps: 14 }).then(s => {
       cache.poisonEffect = s;
     })
