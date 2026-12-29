@@ -95,6 +95,55 @@ export const TALISMANS = [
     "collisionUnlockLv": 10
   },
   {
+    "id": "kim_skill_fly_dat_ma_do_giang",
+    "name": "Đạt Ma Độ Giang",
+    "shortName": "Đạt Ma Độ Gi",
+    "role": "cast",
+    "classNum": 2,
+    "element": "kim",
+    "elementLabel": "Kim",
+    "color": "#ffd54f",
+    "glow": "rgba(255, 213, 79, 0.55)",
+    "border": "#ffb300",
+    "damage": 100,
+    "damageLv1": 100,
+    "damageLv20": 1500,
+    "cooldown": 0.2,
+    "speed": 590,
+    "castRange": 250,
+    "critChance": 0.15,
+    "critMult": 1.8,
+    "preCastSize": 38,
+    "mainCastSize": 82,
+    "collisionSize": 54,
+    "projectileSize": 48,
+    "icon": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/icon_dice.png",
+    "iconGrid": {
+      "cols": 1,
+      "rows": 1,
+      "frames": 1
+    },
+    "inDeck": false,
+    "skill_type": "fly_360",
+    "preCast": {
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/pre_cast.png",
+      "fps": 18
+    },
+    "mainCast": {
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/fly_main_cast_strip8.webp",
+      "asSheet": true,
+      "mode": "raw_grid",
+      "cols": 8,
+      "rows": 1,
+      "frames": 8,
+      "fps": 20
+    },
+    "collision": {
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/collision.png",
+      "fps": 20
+    }
+  },
+  {
     "id": "moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02",
     "name": "Càn Khôn Nhất Trịch",
     "shortName": "Càn Khôn Nhấ",
@@ -1298,21 +1347,20 @@ export const TALISMANS = [
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/main_cast_360do.webp",
-      "mode": "multirow",
-      "rows": 8,
-      "colGap": 10,
-      "minPixels": 400
+      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/main_cast_strip8.webp",
+      "asSheet": true,
+      "mode": "raw_grid",
+      "cols": 8,
+      "rows": 1,
+      "frames": 8,
+      "fps": 18
     },
     "collision": {
       "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/collision.png",
       "fps": 20
     },
     "fanMode": "phi_long",
-    "isPiercing": true,
-    "mirrorHalf": "use_left",
-    "perFrameScale": true,
-    "fallbackTopAngle": -2.45
+    "isPiercing": true
   },
   {
     "id": "hoa_skill_360do_thie_n_ha_vo_ca_u_class_02",

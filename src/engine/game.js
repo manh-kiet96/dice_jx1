@@ -1427,6 +1427,43 @@ export class JX1DiceGame {
       return true;
     }
 
+    if (t.skill_type === 'fly_360') {
+      // 360° Fly Skill (VD: Đạt Ma Độ Giang): tính góc từ Dice -> Quái, đánh liên tục & tung fly_main_cast360 + 1 collision
+      const angle = Math.atan2(target.y - slot.y, target.x - slot.x);
+      const critChance = (t.critChance ?? 0.08) + (slot.buffCritBonus || 0) + (this.equipStats?.critPct || 0);
+      const critMult = t.critMult ?? 1.6;
+      const isCrit = Math.random() < critChance;
+      const finalDmg = isCrit ? dmg * critMult : dmg;
+      this._damageEnemy(target, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element);
+
+      if (asset?.mainCast) {
+        this.vfx.push({
+          sheet: asset.mainCast,
+          x: target.x,
+          y: target.y,
+          angle,
+          targetId: target.id,
+          elapsed: 0,
+          duration: asset.mainCast.frames / asset.mainCast.fps,
+          targetSize: t.mainCastSize || 82,
+          loop: false
+        });
+      }
+      if (asset?.collision) {
+        this.vfx.push({
+          sheet: asset.collision,
+          x: target.x,
+          y: target.y,
+          targetId: target.id,
+          elapsed: 0,
+          duration: asset.collision.frames / asset.collision.fps,
+          targetSize: t.collisionSize || 54,
+          loop: false
+        });
+      }
+      return true;
+    }
+
     if (t.skill_type === 'fly_instant') {
       // Giáng thẳng vào tâm quái + mảnh vỡ 4 hướng (+10° mỗi đợt)
       const waveOffset = this.shardWaveOffset;
@@ -2158,10 +2195,10 @@ export class JX1DiceGame {
       const frame = fx.loop
         ? Math.floor(fx.elapsed * fx.sheet.fps) % total
         : Math.min(total - 1, Math.floor(progress * total));
-      if (fx.spin) {
+      if (fx.spin || fx.angle != null) {
         ctx.save();
         ctx.translate(fx.x, fx.y);
-        ctx.rotate(fx.elapsed * 12);
+        ctx.rotate(fx.spin ? fx.elapsed * 12 : fx.angle);
         drawSpriteFrame(ctx, fx.sheet, frame, 0, 0, fx.targetSize || 48, 1.0);
         ctx.restore();
       } else {
