@@ -254,7 +254,7 @@ export const TALISMANS = [
     "castRange": 999,
     "preCastSize": 38,
     "collisionSize": 140,
-    "projectileSize": 64,
+    "projectileSize": 60,
     "icon": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/61605646.webp",
     "iconGrid": {
       "cols": 1,
@@ -268,12 +268,13 @@ export const TALISMANS = [
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/main_cast_360do.webp",
-      "mode": "multirow",
-      "rows": 5,
-      "colGap": 3,
-      "splitWide": 78,
-      "minWidth": 12
+      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/main_cast_strip8.webp",
+      "asSheet": true,
+      "mode": "raw_grid",
+      "cols": 8,
+      "rows": 1,
+      "frames": 8,
+      "fps": 18
     },
     "collision": {
       "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/collision.png",
@@ -1283,7 +1284,7 @@ export const TALISMANS = [
     "castRange": 999,
     "preCastSize": 38,
     "collisionSize": 62,
-    "projectileSize": 76,
+    "projectileSize": 61,
     "icon": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/icon_dice.png",
     "iconGrid": {
       "cols": 1,
@@ -1310,7 +1311,8 @@ export const TALISMANS = [
     "fanMode": "phi_long",
     "isPiercing": true,
     "mirrorHalf": "use_left",
-    "perFrameScale": true
+    "perFrameScale": true,
+    "fallbackTopAngle": -2.45
   },
   {
     "id": "hoa_skill_360do_thie_n_ha_vo_ca_u_class_02",

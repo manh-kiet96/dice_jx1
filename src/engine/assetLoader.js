@@ -743,7 +743,7 @@ export async function loadTalismanEntry(cache, t) {
   if (t.preCast) tasks.push(loadSheet(t.preCast).then(s => { entry.preCast = s; }));
   if (t.projectile) {
     const lower = t.projectile.src.toLowerCase();
-    if (t.projectile.animated || t.projectile.gif || lower.endsWith('.gif') || t.projectile.apng || lower.endsWith('.png')) {
+    if (t.projectile.asSheet || t.projectile.animated || t.projectile.gif || lower.endsWith('.gif') || t.projectile.apng || lower.endsWith('.png')) {
       tasks.push(loadSheet(t.projectile).then(s => { entry.projectileSheet = s; }));
     } else {
       tasks.push(loadImage(t.projectile.src).then(r => {

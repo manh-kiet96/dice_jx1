@@ -2094,7 +2094,9 @@ export class JX1DiceGame {
           const flipX = (t.mirrorHalf === 'use_left' && Math.cos(p.angle) > 0) ||
                         (t.mirrorHalf === 'use_right' && Math.cos(p.angle) < 0);
           const drawAngle = flipX ? (Math.PI - p.angle) : p.angle;
-          const frameIdx = flipX ? getDirectionFrame(drawAngle, total) : (p.frameIndex % total);
+          const useTopFallback = (t.fallbackTopAngle != null) && (Math.sin(drawAngle) < -0.72);
+          const frameAngle = useTopFallback ? t.fallbackTopAngle : drawAngle;
+          const frameIdx = (flipX || useTopFallback) ? getDirectionFrame(frameAngle, total) : (p.frameIndex % total);
           const f = projFrames[frameIdx % total];
           const maxD = t.perFrameScale ? Math.max(f.sw, f.sh, 1) : (projMaxDim || Math.max(f.sw, f.sh, 1));
           const targetS = p.customSize || t.projectileSize || 48;
@@ -2102,10 +2104,10 @@ export class JX1DiceGame {
           const dw = f.sw * scale;
           const dh = f.sh * scale;
 
-          // Chỉ bù góc dư khi số hướng <= 24; nếu >= 32 hướng (64..128 frame) thì góc đã siêu mịn
-          const residual = total <= 24
-            ? normalizeAngle(drawAngle - (Math.PI / 2 + (frameIdx / total) * Math.PI * 2))
-            : 0;
+          // Chỉ bù góc dư khi số hướng <= 24 hoặc khi dùng góc thay thế (fallbackTopAngle)
+          const residual = useTopFallback
+            ? normalizeAngle(drawAngle - t.fallbackTopAngle)
+            : (total <= 24 ? normalizeAngle(drawAngle - (Math.PI / 2 + (frameIdx / total) * Math.PI * 2)) : 0);
 
           ctx.save();
           if (p.targetLost) ctx.globalAlpha = Math.max(0, p.life / 0.35);
