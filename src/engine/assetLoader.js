@@ -649,7 +649,7 @@ async function loadSheet(cfg) {
   } else if (cfg.mode === 'col_seq') {
     boxes = detectSingleRowSegments(r.img, cfg.minPixels || 20);
   } else if (cfg.mode === 'multirow') {
-    boxes = detectMultiRowFrames(r.img, cfg.rows || 0, cfg.minPixels || 40);
+    boxes = detectMultiRowFrames(r.img, cfg.rows || 0, cfg.minPixels || 40, cfg.colGap || 2, cfg.splitWide || 0, cfg.minWidth || 4);
   } else if (cfg.mode === 'raw_grid') {
     const cols = cfg.cols || 1;
     const rows = cfg.rows || 1;

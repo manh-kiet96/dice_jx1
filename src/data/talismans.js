@@ -130,13 +130,12 @@ export const TALISMANS = [
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/fly_main_cast_strip8.webp",
-      "asSheet": true,
-      "mode": "raw_grid",
-      "cols": 8,
-      "rows": 1,
-      "frames": 8,
-      "fps": 20
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/fly_main_cast_360do.webp",
+      "mode": "multirow",
+      "rows": 11,
+      "colGap": 6,
+      "minWidth": 25,
+      "fps": 28
     },
     "collision": {
       "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/collision.png",

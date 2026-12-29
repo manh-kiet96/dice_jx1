@@ -1437,17 +1437,36 @@ export class JX1DiceGame {
       this._damageEnemy(target, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element);
 
       if (asset?.mainCast) {
-        this.vfx.push({
-          sheet: asset.mainCast,
-          x: target.x,
-          y: target.y,
-          angle,
-          targetId: target.id,
-          elapsed: 0,
-          duration: asset.mainCast.frames / asset.mainCast.fps,
-          targetSize: t.mainCastSize || 82,
-          loop: false
-        });
+        const totalFrames = asset.mainCast.frames || 1;
+        if (totalFrames >= 64) {
+          const dirs = 16;
+          const perDir = Math.max(1, Math.floor(totalFrames / dirs));
+          const dirIdx = getDirectionFrame(angle, dirs);
+          this.vfx.push({
+            sheet: asset.mainCast,
+            x: target.x,
+            y: target.y,
+            startFrame: dirIdx * perDir,
+            frameCount: perDir,
+            targetId: target.id,
+            elapsed: 0,
+            duration: perDir / (asset.mainCast.fps || 24),
+            targetSize: t.mainCastSize || 82,
+            loop: false
+          });
+        } else {
+          this.vfx.push({
+            sheet: asset.mainCast,
+            x: target.x,
+            y: target.y,
+            angle,
+            targetId: target.id,
+            elapsed: 0,
+            duration: asset.mainCast.frames / asset.mainCast.fps,
+            targetSize: t.mainCastSize || 82,
+            loop: false
+          });
+        }
       }
       if (asset?.collision) {
         this.vfx.push({
@@ -2192,9 +2211,11 @@ export class JX1DiceGame {
     for (const fx of this.vfx) {
       const progress = fx.elapsed / fx.duration;
       const total = fx.sheet.frames;
-      const frame = fx.loop
-        ? Math.floor(fx.elapsed * fx.sheet.fps) % total
-        : Math.min(total - 1, Math.floor(progress * total));
+      const frame = fx.frameCount != null
+        ? (fx.startFrame || 0) + Math.min(fx.frameCount - 1, Math.floor(progress * fx.frameCount))
+        : (fx.loop
+          ? Math.floor(fx.elapsed * fx.sheet.fps) % total
+          : Math.min(total - 1, Math.floor(progress * total)));
       if (fx.spin || fx.angle != null) {
         ctx.save();
         ctx.translate(fx.x, fx.y);
