@@ -118,6 +118,8 @@ export class JX1DiceGame {
     this.shardWaveOffset = 0;
     this.totalKills = 0;
     this.damageBySkill = {};
+    this._uiDirty = false;
+    this._uiSyncTimer = 0;
     this.selectedSlotIndex = null;
 
     this.deckLevels = {};
@@ -1124,6 +1126,15 @@ export class JX1DiceGame {
     if (this.shards.length > 80) this.shards.splice(0, this.shards.length - 80);
     if (this.floatingTexts.length > 45) this.floatingTexts.splice(0, this.floatingTexts.length - 45);
     if (this.traps.length > 24) this.traps.splice(0, this.traps.length - 24);
+
+    if (this._uiDirty) {
+      this._uiSyncTimer -= dt;
+      if (this._uiSyncTimer <= 0) {
+        this._uiDirty = false;
+        this._uiSyncTimer = 0.18;
+        this._emitUI();
+      }
+    }
     for (let i = this.mergeRings.length - 1; i >= 0; i--) {
       const mr = this.mergeRings[i];
       mr.life -= dt;
@@ -2000,6 +2011,7 @@ export class JX1DiceGame {
     e.hp -= dmg;
     if (sourceSkillId) {
       this.damageBySkill[sourceSkillId] = (this.damageBySkill[sourceSkillId] || 0) + dmg;
+      this._uiDirty = true;
     }
     if (!isDot) e.hitFlash = 0.05;
     this.floatingTexts.push({

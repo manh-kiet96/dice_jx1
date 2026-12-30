@@ -395,7 +395,7 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, 
       const hiddenPicks = [...HIDDEN_CAST_LINE_POOL].sort(() => Math.random() - 0.5).slice(0, hiddenCount);
       hiddenPicks.forEach((h, hIdx) => {
         const val = h.unit === 's' ? +(h.base * m * (0.85 + Math.random() * 0.3)).toFixed(2) : Math.round(h.base * m * (0.85 + Math.random() * 0.3));
-        const reqParts = hIdx === 0 ? 2 : (hIdx === 1 ? (rarityId >= 3 ? 3 : 4) : 4);
+        const reqParts = hIdx === 0 ? 3 : (hIdx === 1 ? (rarityId >= 3 ? 4 : 5) : 5);
         lines.push({ key: h.key, label: h.label, value: val, unit: h.unit, hidden: true, reqParts });
       });
     }
@@ -700,13 +700,14 @@ export class RPGStateManager {
     }
     const skillEl = t.element;
     const parts = [
+      { key: 'skill', label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true },
       { key: 'weapon', label: 'Vũ Khí', active: eq.weapon?.element === skillEl },
       { key: 'ring', label: 'Nhẫn', active: eq.ring?.element === skillEl },
       { key: 'pendant', label: 'Ngọc Bội', active: eq.pendant?.element === skillEl },
       { key: 'necklace', label: 'Dây Chuyền', active: eq.necklace?.element === skillEl }
     ];
     const activeCount = parts.filter(p => p.active).length;
-    return { isCast: true, skillEl, activeCount, totalParts: 4, parts };
+    return { isCast: true, skillEl, activeCount, totalParts: 5, parts };
   }
 
   getSkillEquipTotals(talismanId) {
