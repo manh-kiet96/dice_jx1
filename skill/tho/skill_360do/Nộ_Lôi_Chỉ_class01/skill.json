@@ -74,5 +74,8 @@
     "pierce": false,
     "homing": true,
     "subCastCount": 0
-  }
+  },
+  "damageLv1": 150,
+  "damageLv20": 1800,
+  "cooldown": 0.95
 }

@@ -95,5 +95,8 @@
     "slowDurationSec": 0,
     "poisonDps": 0,
     "poisonDurationSec": 0
-  }
+  },
+  "damageLv1": 220,
+  "damageLv20": 3600,
+  "cooldown": 0.95
 }

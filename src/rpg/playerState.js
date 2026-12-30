@@ -3,7 +3,7 @@ import { TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
 const SAVE_KEY = 'jx1_dice_rpg_save_v4';
 const STAMINA_MAX = 150;
 const STAMINA_COST = 10;
-const STAMINA_REGEN_PER_MIN = 5;
+const STAMINA_REGEN_PER_MIN = 10; // Tăng gấp đôi tốc độ hồi thể lực (10 thể lực / phút)
 const SHOP_RESET_MS = 20 * 60 * 1000;
 
 export const MAP_TIERS = [
@@ -241,50 +241,46 @@ const EQUIP_NAME_POOL = {
 
 const WEAPON_IMAGES_BY_TYPE = {
   no: [
-    'img/item_new/vukhi__item_vukhi_no_cap01_01.png',
-    'img/item_new/vukhi__item_vukhi_no_cap02_01.png',
-    'img/item_new/vukhi__item_vukhi_no_cap03_01 .png',
-    'img/item/trang_bi/vukhi/item_vukhi_no.webp'
+    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap01_01.png',
+    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap02.png',
+    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap03.png'
   ],
   phitieu: [
-    'img/item_new/item_vukhi_phitieuphidao_cap01.webp',
-    'img/item_new/vukhi__item_vukhi_phitieu_cap02.png',
-    'img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'
+    'img/item/trang_bi/vukhi/phi_tieu_phi_dao/item_vukhi_phitieuphidao_cap01.webp',
+    'img/item/trang_bi/vukhi/phi_tieu_phi_dao/vukhi__item_vukhi_phitieu_cap02.png'
   ],
   dao: [
-    'img/item_new/vukhi__item_vukhi_dao_cap3.png',
-    'img/item/trang_bi/vukhi/item_vukhi_dao_01.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_dao_02.webp'
+    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_dao_cap3.png',
+    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap1.png',
+    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap3_01.png'
   ],
   bong: [
-    'img/item_new/item_vukhi_bong_cap01.webp',
-    'img/item_new/item_vukhi_bong_cap02.webp',
-    'img/item_new/vukhi__item_vukhi_thuong_cap2.png'
+    'img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap01.webp',
+    'img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap02.webp',
+    'img/item/trang_bi/vukhi/thuong/vukhi__item_vukhi_thuong_cap2.png'
   ],
   kiem: [
-    'img/item_new/vukhi__item_vukhi_kiem_cap01.png',
-    'img/item_new/vukhi__item_vukhi_kiem_cap1.png',
-    'img/item_new/vukhi__item_vukhi_kiem_cap3.png',
-    'img/item_new/vukhi__item_vukhi_kiem_cap3_01.png'
+    'img/item/trang_bi/vukhi/kiem/item_vukhi_kiem_cap1.webp',
+    'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap3.png'
   ],
   baotay: [
-    'img/item_new/vukhi__item_vukhi_baotay_cap1.png',
-    'img/item_new/vukhi__item_vukhi_baotay_cap1_01.png',
-    'img/item_new/vukhi__item_vukhi_baotay_cap2.png',
-    'img/item_new/vu_khi_baotay_02_02.png.png',
-    'img/item_new/vukhi__item_vukhi_baotay_cap3_02.png'
+    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1.png',
+    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1_01.png',
+    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap2.png',
+    'img/item/trang_bi/vukhi/Bao_tay/vu_khi_baotay_02_02.png.png',
+    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap3_02.png'
   ]
 };
 
 const HOANG_KIM_BOSS_WEAPONS = [
-  { weaponType: 'baotay', name: 'Hoàng Kim Triền Thủ', icon: 'img/item_new/vukhi_baotay_bac3_chi_boss_hoang_kim_moi_rot.png' },
-  { weaponType: 'kiem', name: 'Hoàng Kim Thần Kiếm', icon: 'img/item_new/vukhi__item_vukhi_kiem_bac3_rot_khi_danh_boss_hoang_kim.png' }
+  { weaponType: 'baotay', name: 'Hoàng Kim Triền Thủ', icon: 'img/item/trang_bi/vukhi/Bao_tay/vukhi_baotay_bac3_chi_boss_hoang_kim_moi_rot.png' },
+  { weaponType: 'kiem', name: 'Hoàng Kim Thần Kiếm', icon: 'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_bac3_rot_khi_danh_boss_hoang_kim.png' }
 ];
 
 const EQUIP_IMAGES = {
   bracelet: [
     'img/item/trang_bi/vong_tay/item_vongtay.png',
-    'img/item_new/vongtay_danhcho_buff.png'
+    'img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png'
   ],
   ring: [
     'img/item/trang_bi/nhan/item_nhan01.webp',
@@ -294,14 +290,14 @@ const EQUIP_IMAGES = {
     'img/item/trang_bi/nhan/item_nhan05.webp'
   ],
   pendant: [
-    'img/item_new/item_ngocboi__item_ngocboi_cap01_01.png',
-    'img/item_new/item_ngocboi__item_ngocboi_cap01_02.png',
-    'img/item_new/item_ngocboi__item_ngocboi_cap02_01.png',
-    'img/item_new/item_ngocboi__item_ngocboi_cap02_03.png'
+    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_01.png',
+    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_02.png',
+    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_01.png',
+    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_03.png'
   ],
   necklace: [
-    'img/item_new/item_daychuyen__item_daychuyen_cap01_01.png',
-    'img/item_new/item_daychuyen__item_daychuyen_cap02_02.png'
+    'img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap01_01.png',
+    'img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap02_02.png'
   ]
 };
 
@@ -323,6 +319,22 @@ const BUFF_STAT_POOL = [
   { key: 'buffDurSec', label: 'Thời gian duy trì Hỗ trợ', unit: 's', base: 0.8 },
   { key: 'debuffAmpPct', label: 'Tăng hiệu quả giảm giáp quái', unit: '%', base: 6 }
 ];
+
+export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole = 'cast') {
+  const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
+  const m = r.mult;
+  if (forRole === 'buff') {
+    const p = BUFF_STAT_POOL.find(x => x.key === line.key);
+    if (!p) return line.value;
+    return p.unit === 's' ? +(p.base * m * 1.15).toFixed(2) : Math.round(p.base * m * 1.15);
+  }
+  if (line.key === 'dmgPct') return Math.round((slotKey === 'weapon' ? 11 : 6) * m * 1.15);
+  if (line.key === 'spdPct') return Math.round((slotKey === 'pendant' ? 9 : 4) * m * 1.15);
+  if (line.key === 'cdrPct') return Math.round(3.5 * m * 1.15);
+  const h = HIDDEN_CAST_LINE_POOL.find(x => x.key === line.key);
+  if (!h) return line.value;
+  return h.unit === 's' ? +(h.base * m * 1.15).toFixed(2) : Math.round(h.base * m * 1.15);
+}
 
 export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, fromHoangKimBoss = false, forcedRole = null, forcedElement = null) {
   const normalizedSlot = slotKey;
@@ -699,13 +711,21 @@ export class RPGStateManager {
       return { isCast: false, activeCount: 0, totalParts: 0, parts: [] };
     }
     const skillEl = t.element;
+    // Đủ 5/5 Ngũ Hành khi Kỹ năng + 4 món trang bị mang 5 hệ KHÁC NHAU (Kim, Mộc, Thủy, Hỏa, Thổ)
+    const usedElements = new Set([skillEl]);
     const parts = [
-      { key: 'skill', label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true },
-      { key: 'weapon', label: 'Vũ Khí', active: eq.weapon?.element === skillEl },
-      { key: 'ring', label: 'Nhẫn', active: eq.ring?.element === skillEl },
-      { key: 'pendant', label: 'Ngọc Bội', active: eq.pendant?.element === skillEl },
-      { key: 'necklace', label: 'Dây Chuyền', active: eq.necklace?.element === skillEl }
+      { key: 'skill', label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true }
     ];
+    for (const [k, lbl] of [['weapon', 'Vũ Khí'], ['ring', 'Nhẫn'], ['pendant', 'Ngọc Bội'], ['necklace', 'Dây Chuyền']]) {
+      const itemEl = eq[k]?.element || null;
+      const isUniqueOther = !!itemEl && !usedElements.has(itemEl);
+      if (isUniqueOther) usedElements.add(itemEl);
+      parts.push({
+        key: k,
+        label: itemEl ? `${lbl} (${ELEMENT_LABELS[itemEl] || itemEl})` : lbl,
+        active: isUniqueOther
+      });
+    }
     const activeCount = parts.filter(p => p.active).length;
     return { isCast: true, skillEl, activeCount, totalParts: 5, parts };
   }

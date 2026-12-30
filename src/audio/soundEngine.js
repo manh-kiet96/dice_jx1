@@ -70,13 +70,45 @@ export class SoundEngine {
       this.bgmIndex = Math.floor(Math.random() * this.bgmTracks.length);
       this.bgmAudio = new Audio(this.bgmTracks[this.bgmIndex]);
       this.bgmAudio.volume = 0.25;
-      this.bgmAudio.addEventListener('ended', () => {
+      const playNext = () => {
         this.bgmIndex = (this.bgmIndex + 1) % this.bgmTracks.length;
         this.bgmAudio.src = this.bgmTracks[this.bgmIndex];
         if (!this.bgmMuted) this.bgmAudio.play().catch(() => {});
-      });
+      };
+      this.bgmAudio.addEventListener('ended', playNext);
+      this.bgmAudio.addEventListener('error', playNext);
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && !this.bgmMuted && this.bgmAudio?.paused) {
+            this.bgmAudio.play().catch(() => {});
+          }
+        });
+        window.addEventListener('pointerdown', () => {
+          if (!this.bgmMuted && this.bgmAudio?.paused) {
+            this.bgmAudio.play().catch(() => {});
+          }
+        }, { passive: true });
+      }
     }
     this.bgmAudio.play().catch(() => {});
+  }
+
+  toggleBgm() {
+    this.bgmMuted = !this.bgmMuted;
+    localStorage.setItem('jx1_bgm_muted', this.bgmMuted ? '1' : '0');
+    if (this.bgmAudio) {
+      if (this.bgmMuted) this.bgmAudio.pause();
+      else this.bgmAudio.play().catch(() => {});
+    } else if (!this.bgmMuted) {
+      this.startBgm();
+    }
+    return this.bgmMuted;
+  }
+
+  toggleSfx() {
+    this.muted = !this.muted;
+    localStorage.setItem('jx1_muted', this.muted ? '1' : '0');
+    return this.muted;
   }
 
   toggleMuteAll() {
@@ -91,5 +123,9 @@ export class SoundEngine {
       this.startBgm();
     }
     return this.muted;
+  }
+
+  toggleMute() {
+    return this.toggleMuteAll();
   }
 }

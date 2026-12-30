@@ -775,14 +775,13 @@
       border-radius: 6px;
     }
 
-    /* Hàng 1 (2 Công) & Hàng 2 (3 Buff) — tách khoảng trống rõ, dice to, viền lấp lánh gọn sát viền */
-    .deck-rows-wrap { display: flex; flex-direction: column; gap: 14px; }
-    .deck-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .deck-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .deck-rows-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .deck-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .deck-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .sparkle-card { padding: 1.5px; border-radius: 11px; }
     .sparkle-inner { padding: 4px 4px; border-radius: 9.5px; }
-    .skill-icon-wrap { width: 50px; height: 50px; }
-    .skill-icon-wrap img { width: 50px; height: 50px; border-radius: 8px; }
+    .skill-icon-wrap { width: 46px; height: 46px; }
+    .skill-icon-wrap img { width: 46px; height: 46px; border-radius: 8px; }
     .equip-mini-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
     .equip-mini-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .stage-card { font-size: clamp(10.5px, 2.7vw, 12px); }
@@ -792,8 +791,50 @@
       top: 0;
       will-change: transform;
     }
-    .jx1-bag-slot, .sparkle-inner, #heroSkillGrid .dice-card, #trainUnlockedGrid .dice-card {
+    .jx1-bag-slot, .sparkle-inner, #heroSkillGrid .dice-card, #heroQuickOwnedGrid .dice-card, #trainUnlockedGrid .dice-card {
       touch-action: none;
+    }
+    #heroQuickBagGrid {
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 6px;
+    }
+    #heroQuickBagGrid .jx1-bag-slot {
+      min-height: 54px;
+      padding: 4px;
+      justify-content: center;
+    }
+    #heroSkillGrid .dice-card, #heroQuickOwnedGrid .dice-card {
+      padding: 6px;
+      text-align: left;
+    }
+    .skill-card-compact {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .skill-card-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .modal-info-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #60a5fa;
+      background: rgba(30, 58, 138, 0.45);
+      color: #bfdbfe;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .sell-drop-zone {
       margin-top: 8px;
@@ -809,9 +850,9 @@
     .bag-eq-badge {
       position: absolute;
       right: 2px;
-      bottom: 2px;
-      width: 18px;
-      height: 18px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
       border-radius: 4px;
       border: 1px solid #fbbf24;
       object-fit: cover;
@@ -841,26 +882,35 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 6px 8px;
+      padding: 4px 8px;
     }
     body.in-arena #viewArena.active {
       display: flex;
       flex-direction: column;
       height: 100%;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 4px;
     }
     body.in-arena .canvas-box {
-      flex: 1;
+      flex: 0 1 auto;
       min-height: 0;
+      margin-bottom: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 100%;
+      max-height: calc(100dvh - 172px);
+      background: transparent;
+      border: none;
+      box-shadow: none;
     }
     body.in-arena #arenaCanvas {
       max-height: 100%;
       max-width: 100%;
       width: auto;
       height: auto;
+      border-radius: 14px;
+      border: 2px solid #303f58;
       object-fit: contain;
     }
 
@@ -945,7 +995,7 @@
       <nav class="top-nav" id="mainTopNav" style="grid-template-columns:repeat(5,1fr);">
         <button class="nav-btn active" data-view="viewMap"><img src="./img/icon/tab_ban_do.svg" /><span>Bản Đồ</span></button>
         <button class="nav-btn" data-view="viewHero"><img src="./img/icon/icon_doi_hinh.png" /><span>Đội Hình</span></button>
-        <button class="nav-btn" data-view="viewBag"><img src="./img/icon/hom_do.webp" /><span>Hành Trang</span></button>
+        <button class="nav-btn" data-view="viewBag"><img src="./img/icon/tab_tui_do.svg" /><span>Hành Trang</span></button>
         <button class="nav-btn" data-view="viewMarket"><img src="./img/icon/btn_chotroi.svg" /><span>Cửa Hàng</span></button>
         <button class="nav-btn" data-view="viewGuide"><img src="./img/icon/tab_cam_nang.svg" /><span>Kỹ Năng</span></button>
       </nav>
@@ -1038,8 +1088,18 @@
             <div class="deck-rows-wrap" id="heroDeckPreview"></div>
           </div>
           <div class="jx1-bag-frame">
-            <div class="jx1-bag-title">KÉO THẢ NHANH TRANG BỊ VÀO 3 Ô DƯỚI KỸ NĂNG</div>
-            <div class="jx1-bag-grid" id="heroQuickBagGrid"></div>
+            <div class="filter-tabs" style="margin-bottom:8px;">
+              <button class="filter-tab active" id="heroQuickTabEquip" style="flex:1;">🎒 Trang Bị</button>
+              <button class="filter-tab" id="heroQuickTabOwned" style="flex:1;">📜 Đang Có (Lắp nhanh)</button>
+            </div>
+            <div id="heroQuickEquipPanel">
+              <div class="jx1-bag-title" style="margin-bottom:6px;">KÉO THẢ TRANG BỊ VÀO Ô DƯỚI KỸ NĂNG</div>
+              <div class="jx1-bag-grid" id="heroQuickBagGrid"></div>
+            </div>
+            <div id="heroQuickOwnedPanel" style="display:none;">
+              <div class="jx1-bag-title" style="margin-bottom:6px;">KÉO HOẶC NHẤN ĐỂ LẮP KỸ NĂNG VÀO ĐỘI HÌNH</div>
+              <div class="dice-grid" id="heroQuickOwnedGrid" style="max-height:240px;overflow-y:auto;"></div>
+            </div>
           </div>
         </div>
 
@@ -1047,8 +1107,8 @@
           <div class="rd-card">
             <div class="rd-header" style="gap:6px;">
               <span style="display:flex;align-items:center;gap:5px;">
-                <img src="./img/icon/bi_kip_cap2.webp" style="width:18px;height:18px;" />
-                <span>Kỹ Năng &amp; Tăng Bậc</span>
+                <img src="./img/icon/tab_cam_nang.svg" style="width:18px;height:18px;" />
+                <span>Kỹ Năng &amp; Tăng Bậc (Thông tin &amp; Nâng cấp)</span>
               </span>
             </div>
             <div class="filter-tabs" id="heroSkillTabs" style="margin-bottom:6px;"></div>
@@ -1057,14 +1117,21 @@
         </div>
       </section>
 
-      <!-- 4. HÀNH TRANG (CHIA TRANG BỊ & NGUYÊN LIỆU) -->
+      <!-- 4. HÀNH TRANG (2 TAB: TRANG BỊ & NGUYÊN LIỆU) -->
       <section class="view" id="viewBag">
-        <div class="jx1-bag-frame" style="margin-bottom:10px;">
-          <div class="jx1-bag-title">🎒 TRANG BỊ (<span id="bagCount">0</span>) — Nhấn xem / Kéo thả xuống dưới để Rao bán</div>
-          <div class="jx1-bag-grid" id="bagGrid"></div>
-          <div class="sell-drop-zone" id="bagSellDropZone" data-drop-sell="1">🪙 Kéo trang bị thả vào đây để Rao bán lấy lượng</div>
+        <div class="filter-tabs" style="margin-bottom:8px;">
+          <button class="filter-tab active" id="bagSubEquipBtn" style="flex:1;">🎒 Trang Bị (<span id="bagCount">0</span>)</button>
+          <button class="filter-tab" id="bagSubMatBtn" style="flex:1;">🧩 Nguyên Liệu</button>
         </div>
-        <div class="jx1-bag-frame">
+        <div id="bagEquipPanel" class="jx1-bag-frame" style="margin-bottom:10px;">
+          <div class="jx1-bag-title">NHẤN XEM / LẮP ĐỒ HOẶC KÉO THẢ XUỐNG DƯỚI ĐỂ RAO BÁN</div>
+          <div class="jx1-bag-grid" id="bagGrid"></div>
+          <div class="sell-drop-zone" id="bagSellDropZone" data-drop-sell="1" style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <img src="./img/icon/res_bac.svg" style="width:18px;height:18px;" />
+            <span>Kéo trang bị thả vào đây để Rao bán lấy lượng</span>
+          </div>
+        </div>
+        <div id="bagMatPanel" class="jx1-bag-frame" style="display:none;">
           <div class="jx1-bag-title">🧩 NGUYÊN LIỆU (MẢNH KỸ NĂNG &amp; BÍ KÍP)</div>
           <div id="materialsGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;"></div>
         </div>
@@ -1201,7 +1268,8 @@
 
   <!-- Modal Xem Chi Tiết / Hành Động -->
   <div class="modal-backdrop" id="detailModal">
-    <div class="modal-box jx1-tooltip-box">
+    <div class="modal-box jx1-tooltip-box" style="position:relative;">
+      <button type="button" class="modal-info-btn" id="detailHelpBtn" style="display:none;" title="Hướng dẫn chỉ số &amp; Max">i</button>
       <h3 id="detailTitle" style="margin:0 0 6px;font-size:15px;">Thông tin</h3>
       <div id="detailBody" style="margin-bottom:12px;line-height:1.55;"></div>
       <div id="detailActions" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
@@ -1258,7 +1326,7 @@
     import { SoundEngine } from './src/audio/soundEngine.js';
     import {
       RPGStateManager, MAP_TIERS, STAGES, EQUIP_SLOTS, RARITIES, BOSS_CHALLENGES, ELEMENT_LABELS,
-      getSkillEquipSlots, getSkillWeaponType, WEAPON_TYPE_LABELS, createEquipment
+      getSkillEquipSlots, getSkillWeaponType, WEAPON_TYPE_LABELS, createEquipment, getEquipLineMax
     } from './src/rpg/playerState.js';
 
     const sound = new SoundEngine();
@@ -1414,7 +1482,7 @@
       }
     }
 
-    function showDetailModal(title, html, actions = [], theme = null) {
+    function showDetailModal(title, html, actions = [], theme = null, helpCallback = null) {
       const box = document.querySelector('#detailModal .modal-box');
       if (theme) {
         box.style.borderColor = theme.border;
@@ -1422,6 +1490,11 @@
       } else {
         box.style.borderColor = '';
         box.style.background = '';
+      }
+      const helpBtn = document.getElementById('detailHelpBtn');
+      if (helpBtn) {
+        helpBtn.style.display = helpCallback ? 'inline-flex' : 'none';
+        helpBtn.onclick = helpCallback || null;
       }
       document.getElementById('detailTitle').innerHTML = title;
       document.getElementById('detailBody').innerHTML = html;
@@ -1457,12 +1530,14 @@
       const equippedObj = rpg.data.skillEquipments?.[t.id] || {};
       const inDeck = rpg.data.deck.includes(t.id);
 
-      const baseDmg = t.baseDamage || 0;
-      const lvBonusDmg = Math.round(baseDmg * (lv - 1) * 0.14);
-      const eqBonusDmg = Math.round((baseDmg + lvBonusDmg) * (eq.dmgPct || 0));
-      const totalDmg = baseDmg + lvBonusDmg + eqBonusDmg;
+      const baseDmg = t.damageLv1 ?? t.damage ?? 0;
+      const d20 = t.damageLv20 ?? (baseDmg * 3.5);
+      const scaledBase = Math.round(baseDmg + (d20 - baseDmg) * Math.pow((lv - 1) / 19, 1.15));
+      const lvBonusDmg = Math.max(0, scaledBase - baseDmg);
+      const eqBonusDmg = Math.round(scaledBase * (eq.dmgPct || 0));
+      const totalDmg = scaledBase + eqBonusDmg;
 
-      const baseInterval = t.interval || 1;
+      const baseInterval = t.cooldown || 1;
       const eqSpd = eq.spdPct || 0;
       const effInterval = +(baseInterval / (1 + eqSpd)).toFixed(2);
 
@@ -1620,8 +1695,10 @@
 
       let statHtml = '';
       if (isShopPreview) {
-        const firstLine = it.lines?.[0]
-          ? `${it.lines[0].label}: +${it.lines[0].value}${it.lines[0].unit}`
+        const l0 = it.lines?.[0];
+        const max0 = l0 ? getEquipLineMax(l0, it.rarity, it.slotKey, it.forRole) : 0;
+        const firstLine = l0
+          ? `${l0.label}: +${l0.value}${l0.unit} <span style="color:#94a3b8;">(max ${max0}${l0.unit})</span>`
           : 'Thuộc tính cơ bản';
         statHtml = `
           <div class="jx1-tip-blue">• ${firstLine} <span style="color:#4ade80;">(Chắc chắn)</span></div>
@@ -1631,7 +1708,8 @@
       } else if (Array.isArray(it.lines) && it.lines.length > 0) {
         statHtml = it.lines.map(ln => {
           const isUnlocked = !ln.hidden || (actInfo?.isCast && actInfo.activeCount >= (ln.reqParts || 5));
-          const txt = `${ln.label}: +${ln.value}${ln.unit}`;
+          const maxV = getEquipLineMax(ln, it.rarity, it.slotKey, it.forRole);
+          const txt = `${ln.label}: +${ln.value}${ln.unit} <span style="color:#94a3b8;font-size:10.5px;">(max ${maxV}${ln.unit})</span>`;
           if (!ln.hidden) return `<div class="jx1-tip-blue">• ${txt}</div>`;
           return isUnlocked
             ? `<div class="jx1-tip-gold">✦ ${txt} (Đã kích)</div>`
@@ -1655,15 +1733,15 @@
           <div style="margin-top:3px;line-height:1.5;">${partsHtml}</div>
         </div>`;
       } else if (elName) {
-        nguHanhHtml = `<div style="margin-top:6px;font-size:11px;color:#94a3b8;">Ngũ Hành: <strong style="color:#fde68a;">${elName}</strong> · Gắn vào Kỹ năng cùng hệ tại tab Đội Hình để kích dòng ẩn.</div>`;
+        nguHanhHtml = `<div style="margin-top:6px;font-size:11px;color:#94a3b8;">Ngũ Hành: <strong style="color:#fde68a;">${elName}</strong> · Gắn vào Kỹ năng cùng 4 món khác hệ để kích đủ 5/5 Ngũ Hành.</div>`;
       }
 
       const html = `
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          ${it.icon ? `<img src="./${it.icon}" style="width:42px;height:42px;object-fit:contain;border:1.5px solid ${theme.border};border-radius:8px;padding:3px;background:#0d131c;" />` : ''}
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          ${it.icon ? `<img src="./${it.icon}" style="width:88px;height:88px;object-fit:contain;border:2px solid ${theme.border};border-radius:10px;padding:4px;background:#0d131c;flex-shrink:0;" />` : ''}
           <div style="text-align:left;">
             <div class="jx1-tip-muted">Loại: ${slot?.label || 'Trang bị'}${wtInfo}${elName ? ` · Hệ ${elName}` : ''}</div>
-            <div style="color:${theme.color};font-weight:800;font-size:12px;">${r.name}</div>
+            <div style="color:${theme.color};font-weight:800;font-size:12.5px;margin-top:2px;">${r.name}</div>
           </div>
         </div>
         <div style="text-align:left;">${statHtml}${nguHanhHtml}</div>
@@ -1681,22 +1759,83 @@
           }
         });
       } else if (!isShopPreview && rpg.data.bag.some(x => x.uid === it.uid)) {
+        const isBuffItem = it.forRole === 'buff' || it.slotKey === 'bracelet';
+        const targetIndexes = isBuffItem ? [2, 3, 4] : [0, 1];
+        actions.push({
+          label: isBuffItem ? '⚡ Lắp vào Kỹ năng Hỗ Trợ' : '⚔️ Lắp vào Kỹ năng Công',
+          cls: 'primary',
+          onClick: () => {
+            const pickHtml = targetIndexes.map((dIdx) => {
+              const sid = rpg.data.deck[dIdx];
+              const st = TALISMAN_MAP[sid];
+              const label = dIdx < 2 ? `Công ${dIdx + 1}` : `Hỗ Trợ ${dIdx - 1}`;
+              return `<div style="font-size:12px;margin-bottom:4px;">• <strong>${label}</strong>: ${st ? st.name : 'Trống'}</div>`;
+            }).join('');
+            const pickActions = targetIndexes.map((dIdx) => {
+              const sid = rpg.data.deck[dIdx];
+              const st = TALISMAN_MAP[sid];
+              const label = dIdx < 2 ? `Lắp Công ${dIdx + 1}` : `Lắp Hỗ Trợ ${dIdx - 1}`;
+              return {
+                label: `${label}${st ? ` (${st.shortName})` : ''}`,
+                cls: 'primary',
+                disabled: !sid,
+                onClick: () => {
+                  const res = rpg.equipItemToSkill(it.uid, sid);
+                  toast(res.msg);
+                  if (res.ok) {
+                    sound.playSfx('upgrade', 0.35);
+                    document.getElementById('detailModal').classList.remove('show');
+                    renderAllViews();
+                  }
+                }
+              };
+            });
+            showDetailModal(`Chọn ô lắp ${it.name}`, pickHtml, pickActions, theme);
+          }
+        });
         const sellGain = Math.max(50, Math.round((it.price || 150) * 0.7));
         actions.push({
           label: `Rao bán (+${sellGain.toLocaleString('vi-VN')} lượng)`,
           cls: 'gold',
-          onClick: () => {
-            const res = rpg.sellEquipFromBag(it.uid);
-            toast(res.msg);
-            if (res.ok) {
-              sound.playSfx('reward', 0.4);
-              document.getElementById('detailModal').classList.remove('show');
-              renderAllViews();
-            }
-          }
+          onClick: () => confirmSellItem(it, sellGain)
         });
       }
-      showDetailModal(`<span style="color:${theme.color};">${it.name}</span>`, html, actions, theme);
+      const showEquipGuide = () => {
+        showDetailModal(
+          '📖 Hướng dẫn chỉ số Trang bị',
+          `<div style="text-align:left;font-size:12px;line-height:1.55;">
+            <p>• <strong>(max X%) / (max Xs)</strong>: Cho biết mức chỉ số tối đa có thể roll ra ở Bậc hiện tại của món đồ.</p>
+            <p>• <strong>Kích hoạt Ngũ Hành (5/5)</strong>: Kỹ năng Công mang 1 hệ (ví dụ <strong>Mộc</strong>) + 4 món trang bị (<em>Vũ Khí, Nhẫn, Ngọc Bội, Dây Chuyền</em>) phải mang <strong>4 hệ còn lại khác nhau</strong> (Kim, Thủy, Hỏa, Thổ) để kích mở dòng ẩn.</p>
+            <p>• <strong>Trang bị Hỗ Trợ</strong>: Không cần kích Ngũ Hành.</p>
+          </div>`,
+          [{ label: 'Quay lại món đồ', cls: 'primary', onClick: () => showItemDetail(it, equippedSkillId, isShopPreview) }]
+        );
+      };
+      showDetailModal(`<span style="color:${theme.color};">${it.name}</span>`, html, actions, theme, showEquipGuide);
+    }
+
+    function confirmSellItem(it, sellGain) {
+      const theme = rarityTheme(it.rarity);
+      showDetailModal(
+        '⚠️ Xác Nhận Rao Bán',
+        `<div style="font-size:12.5px;line-height:1.5;">Bạn có chắc muốn rao bán <strong style="color:${theme.color};">${it.name}</strong> để nhận <strong style="color:#fbbf24;">+${sellGain.toLocaleString('vi-VN')} lượng</strong>?</div>`,
+        [
+          {
+            label: `✅ Đồng ý bán (+${sellGain.toLocaleString('vi-VN')} lượng)`,
+            cls: 'gold',
+            onClick: () => {
+              const res = rpg.sellEquipFromBag(it.uid);
+              toast(res.msg);
+              if (res.ok) {
+                sound.playSfx('reward', 0.4);
+                document.getElementById('detailModal').classList.remove('show');
+                renderAllViews();
+              }
+            }
+          }
+        ],
+        theme
+      );
     }
 
     function renderTopBar() {
@@ -1944,6 +2083,7 @@
       }
     }
 
+    const BATTLE_UPGRADE_COSTS = [100, 200, 400, 700, 0];
     function renderDeckBar(containerId) {
       const box = document.getElementById(containerId);
       box.innerHTML = '';
@@ -1954,7 +2094,7 @@
         if (!t) return;
         const lv = game?.deckLevels?.[id] || 1;
         const maxed = lv >= 5;
-        const cost = 100 * lv;
+        const cost = BATTLE_UPGRADE_COSTS[lv - 1] || 0;
         const canUp = !maxed && sp >= cost;
         const div = document.createElement('div');
         div.className = 'deck-slot';
@@ -2015,7 +2155,7 @@
           <img src="${t?.icon || ''}" onerror="this.style.visibility='hidden'" />
           <span class="skill-lv-corner">Cấp ${lv}</span>
         </div>
-        <div class="nm" style="font-size:10px;font-weight:800;color:${classColor(t?.classNum)};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t?.shortName || 'Trống'}</div>
+        <div class="nm" style="font-size:9px;font-weight:800;color:${classColor(t?.classNum)};margin-top:2px;white-space:normal;line-height:1.15;min-height:21px;">${t?.name || 'Trống'}</div>
       `;
       makePointerDraggable(inner, {
         dragType: 'skill',
@@ -2053,10 +2193,9 @@
           slotDiv.style.background = '#0d131c';
         }
         const fallbackEmoji = s.key === 'weapon' ? '⚔️' : (s.key === 'ring' ? '💍' : (s.key === 'bracelet' ? '⭕' : (s.key === 'pendant' ? '🟢' : '📿')));
-        const tagShort = s.key === 'weapon' ? 'VK' : (s.key === 'ring' ? 'NH' : (s.key === 'bracelet' ? 'VT' : (s.key === 'pendant' ? 'NB' : 'DC')));
         slotDiv.innerHTML = item
           ? (item.icon ? `<img src="./${item.icon}" />` : `<span>${fallbackEmoji}</span>`)
-          : `<span style="opacity:0.35;font-size:10px;">${fallbackEmoji}</span><span class="slot-tag">${tagShort}</span>`;
+          : `<span style="font-size:8.5px;color:#64748b;font-weight:700;">Trống</span>`;
         slotDiv.onclick = () => {
           if (item) showItemDetail(item, id);
           else toast(`Kéo ${s.label} từ Túi thả vào ô này!`);
@@ -2101,7 +2240,7 @@
           c.style.borderColor = theme.border;
           c.style.background = '#101621';
           c.innerHTML = `
-            ${it.icon ? `<img src="./${it.icon}" style="width:34px;height:34px;object-fit:contain;" />` : `<span style="font-size:20px;">${fallbackEmoji}</span>`}
+            ${it.icon ? `<img src="./${it.icon}" style="width:38px;height:38px;object-fit:contain;" />` : `<span style="font-size:20px;">${fallbackEmoji}</span>`}
             ${eqT ? `<img class="bag-eq-badge" src="${eqT.icon}" title="Đang gắn cho ${eqT.name}" />` : ''}
           `;
           makePointerDraggable(c, {
@@ -2129,6 +2268,47 @@
         });
       }
 
+      const quickOwned = document.getElementById('heroQuickOwnedGrid');
+      if (quickOwned) {
+        quickOwned.innerHTML = '';
+        const ownedList = TALISMANS.filter(t => rpg.data?.unlockedSkills?.[t.id]);
+        ownedList.forEach(t => {
+          const lv = rpg.data.skillLevels[t.id] || 1;
+          const inDeck = rpg.data.deck.includes(t.id);
+          const card = document.createElement('div');
+          card.className = `dice-card ${inDeck ? 'selected' : ''}`;
+          card.innerHTML = `
+            <div class="skill-card-compact">
+              <div class="skill-icon-wrap" style="width:38px;height:38px;flex-shrink:0;">
+                <img src="${t.icon}" style="width:38px;height:38px;" onerror="this.style.visibility='hidden'" />
+                <span class="skill-lv-corner">Cấp ${lv}</span>
+              </div>
+              <div class="skill-card-meta">
+                <div class="nm" style="color:${classColor(t.classNum)};font-size:10px;line-height:1.15;white-space:normal;">${t.name}</div>
+                <div class="sub" style="font-size:8.5px;">${t.role === 'cast' ? 'Công' : 'Hỗ Trợ'} · ${inDeck ? 'Đang ra trận' : 'Chưa lắp'}</div>
+              </div>
+            </div>
+          `;
+          makePointerDraggable(card, {
+            dragType: 'skill',
+            payload: { talismanId: t.id },
+            ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
+            onTap: () => {
+              const res = rpg.toggleDeckSkill(t.id);
+              toast(res.msg);
+              renderAllViews();
+            },
+            onDrop: (dropEl, p) => {
+              const slotIdx = Number(dropEl.dataset.dropSkill);
+              const res = rpg.setDeckSlot(slotIdx, p.talismanId);
+              toast(res.msg);
+              if (res.ok) { sound.playSfx('click', 0.3); renderAllViews(); }
+            }
+          });
+          quickOwned.appendChild(card);
+        });
+      }
+
       makeFilterTabs('heroSkillTabs', heroFilter, (k) => { heroFilter = k; renderHeroView(); });
       const grid = document.getElementById('heroSkillGrid');
       grid.innerHTML = '';
@@ -2149,32 +2329,22 @@
           const card = document.createElement('div');
           card.className = `dice-card ${rpg.data.deck.includes(t.id) ? 'selected' : ''}`;
           card.style.opacity = unlocked ? '1' : '0.45';
-          card.style.position = 'relative';
           card.innerHTML = `
-            <span class="shard-badge-tr" style="color:${shardColor(t.classNum)};">🧩 ${shards}</span>
-            <div class="skill-icon-wrap" style="margin-top:6px;">
-              <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
-              ${unlocked ? `<span class="skill-lv-corner">Cấp ${lv}</span>` : ''}
+            <div class="skill-card-compact">
+              <div class="skill-icon-wrap" style="width:44px;height:44px;flex-shrink:0;">
+                <img src="${t.icon}" style="width:44px;height:44px;" onerror="this.style.visibility='hidden'" />
+                ${unlocked ? `<span class="skill-lv-corner">Cấp ${lv}</span>` : ''}
+              </div>
+              <div class="skill-card-meta">
+                <div class="nm" style="color:${classColor(t.classNum)};font-size:10px;line-height:1.2;white-space:normal;">${t.name}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <span class="sub" style="font-size:9px;">${unlocked ? classLabel(t.classNum) : 'Chưa mở'}</span>
+                  <span style="font-size:9.5px;font-weight:800;color:${shardColor(t.classNum)};">🧩 ${shards}</span>
+                </div>
+              </div>
             </div>
-            <div class="nm" style="color:${classColor(t.classNum)};font-size:10px;line-height:1.2;margin-top:4px;">${t.name}</div>
-            <div class="sub" style="font-size:9px;">${unlocked ? classLabel(t.classNum) : `Khóa (${classLabel(t.classNum)})`}</div>
           `;
-          if (unlocked) {
-            makePointerDraggable(card, {
-              dragType: 'skill',
-              payload: { talismanId: t.id },
-              ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
-              onTap: () => showSkillQuickMenu(t),
-              onDrop: (dropEl, p) => {
-                const slotIdx = Number(dropEl.dataset.dropSkill);
-                const res = rpg.setDeckSlot(slotIdx, p.talismanId);
-                toast(res.msg);
-                if (res.ok) { sound.playSfx('click', 0.3); renderAllViews(); }
-              }
-            });
-          } else {
-            card.onclick = () => showSkillModal(t, false);
-          }
+          card.onclick = () => showSkillModal(t, unlocked);
           subGrid.appendChild(card);
         });
         sec.appendChild(subGrid);
@@ -2212,15 +2382,10 @@
             ghostHtml: `<span style="color:${theme.color};">${it.name}</span>`,
             onTap: () => showItemDetail(it, it.equippedTo || null),
             onDrop: (_dropEl, item) => {
-              const res = rpg.sellEquipFromBag(item.uid);
-              toast(res.msg);
-              if (res.ok) {
-                sound.playSfx('reward', 0.4);
-                renderAllViews();
-              }
+              const sellGain = Math.max(50, Math.round((item.price || 150) * 0.7));
+              confirmSellItem(item, sellGain);
             }
           });
-          bindPressHold(c, () => showItemDetail(it, it.equippedTo || null));
           bagGrid.appendChild(c);
         });
       }
@@ -2242,11 +2407,15 @@
           row.style.display = 'flex';
           row.style.alignItems = 'center';
           row.style.justifyContent = 'space-between';
-          row.style.gap = '4px';
+          row.style.gap = '6px';
           row.style.fontSize = '10px';
+          row.title = t.name;
           row.innerHTML = `
-            <span style="color:${clr};font-weight:400;line-height:1.25;word-break:break-word;">🧩 ${t.name}</span>
-            <span style="color:#fde68a;font-weight:600;flex-shrink:0;">x${count}</span>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <img src="${t.icon}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="this.style.visibility='hidden'" />
+              <span style="color:${clr};font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.shortName}</span>
+            </div>
+            <span style="color:#fde68a;font-weight:700;flex-shrink:0;">x${count}</span>
           `;
           row.onclick = () => showSkillModal(t, true);
           matGrid.appendChild(row);
@@ -2290,8 +2459,8 @@
           const slot = EQUIP_SLOTS.find(s => s.key === it.slotKey);
           const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿'));
           row.innerHTML = `
-            <div class="shop-info" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              ${it.icon ? `<img src="./${it.icon}" style="width:32px;height:32px;object-fit:contain;" />` : `<span style="font-size:22px;">${fallbackEmoji}</span>`}
+            <div class="shop-info" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              ${it.icon ? `<img src="./${it.icon}" style="width:60px;height:60px;object-fit:contain;border-radius:8px;background:#0a0f17;padding:3px;border:1px solid ${theme.border};" />` : `<span style="font-size:28px;">${fallbackEmoji}</span>`}
               <div>
                 <div style="font-weight:800;color:${theme.color};font-size:12px;">${it.name}</div>
                 <div class="muted" style="font-size:10px;">${slot?.label || ''} · Nhấn để xem chỉ số</div>
@@ -2582,18 +2751,21 @@
           const rar = rewards.equipItem ? (RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0]) : null;
           const shardsHtml = rewards.deckShards.map(s => `<span style="color:${shardColor(s.classNum)};">${s.name} +${s.gain} Mảnh</span>`).join(' · ');
           const eqHtml = rewards.equipItem
-            ? `<div style="margin-top:6px;">🎁 Trang bị: <strong style="color:${rar.color};">${rewards.equipItem.name}</strong></div>`
+            ? `<div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid ${rar.color};border-radius:8px;background:rgba(15,23,42,0.7);">
+                 ${rewards.equipItem.icon ? `<img src="./${rewards.equipItem.icon}" style="width:46px;height:46px;object-fit:contain;border-radius:6px;" />` : ''}
+                 <div style="text-align:left;"><div style="font-size:10px;color:#94a3b8;">Nhận Trang Bị</div><strong style="color:${rar.color};font-size:12px;">${rewards.equipItem.name}</strong></div>
+               </div>`
             : `<div class="muted" style="margin-top:6px;">Không rớt trang bị lượt này.</div>`;
           const bkHtml = rewards.bookDrop
             ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 LĨNH NGỘ BÍ KÍP: ${rewards.bookDrop.name}!</div>`
             : '';
           showResult(
             `Vượt Ải ${st.id}: ${st.name}!`,
-            `<div>🪙 Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} lượng</strong></div>
-             <div style="margin-top:4px;">🧩 Mảnh kỹ năng: ${shardsHtml}</div>
+            `<div style="display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /> Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} lượng</strong></div>
+             <div style="margin-top:4px;font-size:11.5px;line-height:1.45;">🧩 Mảnh kỹ năng: ${shardsHtml}</div>
              ${eqHtml}${bkHtml}
              <hr style="border-color:#263247;margin:10px 0;">
-             <div style="font-size:11.5px;">${renderDamageSummaryHtml()}</div>`
+             <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
           );
         },
         onGameOver: () => {
@@ -2603,18 +2775,21 @@
           if (partial.silver > 0) triggerRewardFloatAnimation(partial);
           const rar = partial.equipItem ? (RARITIES.find(r => r.id === partial.equipItem.rarity) || RARITIES[0]) : null;
           const shardsHtml = partial.deckShards.length
-            ? `<div style="margin-top:4px;">🧩 Mảnh kỹ năng: ${partial.deckShards.map(s => `<span style="color:${shardColor(s.classNum)};">${s.name} +${s.gain}</span>`).join(' · ')}</div>`
+            ? `<div style="margin-top:4px;font-size:11.5px;line-height:1.45;">🧩 Mảnh kỹ năng: ${partial.deckShards.map(s => `<span style="color:${shardColor(s.classNum)};">${s.name} +${s.gain}</span>`).join(' · ')}</div>`
             : '';
           const eqHtml = partial.equipItem
-            ? `<div style="margin-top:4px;">🎁 Trang bị: <strong style="color:${rar.color};">${partial.equipItem.name}</strong></div>`
+            ? `<div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid ${rar.color};border-radius:8px;background:rgba(15,23,42,0.7);">
+                 ${partial.equipItem.icon ? `<img src="./${partial.equipItem.icon}" style="width:46px;height:46px;object-fit:contain;border-radius:6px;" />` : ''}
+                 <div style="text-align:left;"><div style="font-size:10px;color:#94a3b8;">Nhận Trang Bị</div><strong style="color:${rar.color};font-size:12px;">${partial.equipItem.name}</strong></div>
+               </div>`
             : '';
           showResult(
-            `Thất Thủ Tại Ải ${st.id} (${partial.progressPct}% tiến độ)`,
-            `<div>Quái đã tràn vào thành! Thưởng theo tiến độ đạt được:</div>
-             <div style="margin-top:4px;">🪙 Nhận: <strong style="color:#fbbf24;">+${partial.silver.toLocaleString('vi-VN')} lượng</strong></div>
+            `Thất Thủ Tại Ải ${st.id} (${partial.progressPct}%)`,
+            `<div style="font-size:12px;">Quái tràn vào thành! Thưởng theo tiến độ:</div>
+             <div style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /> Nhận: <strong style="color:#fbbf24;">+${partial.silver.toLocaleString('vi-VN')} lượng</strong></div>
              ${shardsHtml}${eqHtml}
              <hr style="border-color:#263247;margin:10px 0;">
-             <div style="font-size:11.5px;">${renderDamageSummaryHtml()}</div>`
+             <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
           );
         }
       });
@@ -2663,11 +2838,11 @@
           const rar = rewards.equipItem ? (RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0]) : null;
           showResult(
             `Hạ Gục ${status.bossName}!`,
-            `<div>🪙 Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} lượng</strong></div>
-             <div style="margin-top:6px;">🎁 Trang bị: <strong style="color:${rar?.color || '#fff'};">${rewards.equipItem?.name || ''}</strong></div>
+            `<div style="display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /> Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} lượng</strong></div>
+             ${rewards.equipItem ? `<div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid ${rar?.color || '#fff'};border-radius:8px;background:rgba(15,23,42,0.7);">${rewards.equipItem.icon ? `<img src="./${rewards.equipItem.icon}" style="width:46px;height:46px;object-fit:contain;" />` : ''}<strong style="color:${rar?.color || '#fff'};">${rewards.equipItem.name}</strong></div>` : ''}
              ${rewards.bookDrop ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 BÍ KÍP: ${rewards.bookDrop.name}!</div>` : ''}
              <hr style="border-color:#263247;margin:10px 0;">
-             <div style="font-size:11.5px;">${renderDamageSummaryHtml()}</div>`
+             <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
           );
         },
         onGameOver: () => {
@@ -2805,21 +2980,48 @@
         document.getElementById('heroSkillPanel').style.display = 'block';
       };
 
+      document.getElementById('heroQuickTabEquip').onclick = () => {
+        document.getElementById('heroQuickTabEquip').classList.add('active');
+        document.getElementById('heroQuickTabOwned').classList.remove('active');
+        document.getElementById('heroQuickEquipPanel').style.display = 'block';
+        document.getElementById('heroQuickOwnedPanel').style.display = 'none';
+      };
+      document.getElementById('heroQuickTabOwned').onclick = () => {
+        document.getElementById('heroQuickTabOwned').classList.add('active');
+        document.getElementById('heroQuickTabEquip').classList.remove('active');
+        document.getElementById('heroQuickEquipPanel').style.display = 'none';
+        document.getElementById('heroQuickOwnedPanel').style.display = 'block';
+      };
+      document.getElementById('bagSubEquipBtn').onclick = () => {
+        document.getElementById('bagSubEquipBtn').classList.add('active');
+        document.getElementById('bagSubMatBtn').classList.remove('active');
+        document.getElementById('bagEquipPanel').style.display = 'block';
+        document.getElementById('bagMatPanel').style.display = 'none';
+      };
+      document.getElementById('bagSubMatBtn').onclick = () => {
+        document.getElementById('bagSubMatBtn').classList.add('active');
+        document.getElementById('bagSubEquipBtn').classList.remove('active');
+        document.getElementById('bagEquipPanel').style.display = 'none';
+        document.getElementById('bagMatPanel').style.display = 'block';
+      };
+
       document.getElementById('settingsBtn').onclick = () => {
         sound.playSfx('click', 0.25);
         document.getElementById('cfgHeroName').textContent = rpg.data?.name || '—';
         document.getElementById('cfgHeroUid').textContent = rpg.data?.uid || '—';
-        document.getElementById('toggleBgmBtn').textContent = sound.muted ? 'Đang Tắt' : 'Đang Bật';
+        document.getElementById('toggleBgmBtn').textContent = sound.bgmMuted ? 'Đang Tắt' : 'Đang Bật';
         document.getElementById('toggleSfxBtn').textContent = sound.muted ? 'Đang Tắt' : 'Đang Bật';
         document.getElementById('settingsModal').classList.add('show');
       };
       document.getElementById('settingsCloseBtn').onclick = () => document.getElementById('settingsModal').classList.remove('show');
       document.getElementById('toggleBgmBtn').onclick = () => {
-        const m = sound.toggleMute();
-        document.getElementById('toggleBgmBtn').textContent = m ? 'Đang Tắt' : 'Đang Bật';
-        document.getElementById('toggleSfxBtn').textContent = m ? 'Đang Tắt' : 'Đang Bật';
+        const bm = sound.toggleBgm();
+        document.getElementById('toggleBgmBtn').textContent = bm ? 'Đang Tắt' : 'Đang Bật';
       };
-      document.getElementById('toggleSfxBtn').onclick = () => document.getElementById('toggleBgmBtn').click();
+      document.getElementById('toggleSfxBtn').onclick = () => {
+        const sm = sound.toggleSfx();
+        document.getElementById('toggleSfxBtn').textContent = sm ? 'Đang Tắt' : 'Đang Bật';
+      };
 
       document.getElementById('exportVnqtBtn').onclick = () => {
         const txt = rpg.exportSaveVNQT();

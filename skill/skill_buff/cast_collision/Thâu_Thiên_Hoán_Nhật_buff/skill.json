@@ -91,5 +91,6 @@
     "slowDurationSec": 0,
     "poisonDps": 0,
     "poisonDurationSec": 0
-  }
+  },
+  "cooldown": 2.6
 }
