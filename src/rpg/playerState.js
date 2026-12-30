@@ -941,6 +941,50 @@ export class RPGStateManager {
     };
   }
 
+  grantStagePartialRewards(stageId, wavesCleared = 0, totalKills = 0) {
+    const st = STAGES.find(s => s.id === stageId) || STAGES[0];
+    const progress = Math.min(0.95, Math.max(0, (wavesCleared + Math.min(1, totalKills / 12) * 0.6) / (st.waves || 15)));
+    if (progress <= 0.04) {
+      return { silver: 0, equipItem: null, deckShards: [], bookDrop: null, progressPct: 0 };
+    }
+    const silver = Math.max(10, Math.round(st.rewardSilver * progress * 0.85));
+    this.data.silver += silver;
+
+    let equipItem = null;
+    const eqRoll = Math.random();
+    if (eqRoll < 0.03 * progress) {
+      const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
+      equipItem = createEquipment(slot, 3);
+    } else if (eqRoll < 0.13 * progress) {
+      const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
+      equipItem = createEquipment(slot, 2);
+    } else if (eqRoll < 0.28 * progress) {
+      const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
+      equipItem = createEquipment(slot, 1);
+    }
+    if (equipItem) this.data.bag.push(equipItem);
+
+    const deckShards = [];
+    if (progress >= 0.2) {
+      for (const tid of this.data.deck) {
+        if (Math.random() < progress) {
+          this.data.skillShards[tid] = (this.data.skillShards[tid] || 0) + 1;
+          const t = TALISMAN_MAP[tid];
+          if (t) deckShards.push({ id: tid, name: t.shortName, classNum: t.classNum || 1, gain: 1 });
+        }
+      }
+    }
+
+    this.save();
+    return {
+      silver,
+      equipItem,
+      deckShards,
+      bookDrop: null,
+      progressPct: Math.round(progress * 100)
+    };
+  }
+
   getBossWindowStatus(bossId, now = Date.now()) {
     const cfg = BOSS_CHALLENGES.find(b => b.id === bossId) || BOSS_CHALLENGES[0];
     const today = todayStr(now);
