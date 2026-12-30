@@ -336,6 +336,22 @@ export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole 
   return h.unit === 's' ? +(h.base * m * 1.15).toFixed(2) : Math.round(h.base * m * 1.15);
 }
 
+export function normalizeEquipIcon(item) {
+  if (!item || !item.slotKey) return item;
+  if (item.icon && !item.icon.includes('img/item_new') && !item.icon.includes('cap03_01 .png')) {
+    return item;
+  }
+  if (item.slotKey === 'weapon') {
+    const wt = item.weaponType || 'baotay';
+    const arr = WEAPON_IMAGES_BY_TYPE[wt] || WEAPON_IMAGES_BY_TYPE.baotay;
+    item.icon = arr[Math.floor(Math.random() * arr.length)] || null;
+  } else {
+    const arr = EQUIP_IMAGES[item.slotKey] || [];
+    item.icon = arr[Math.floor(Math.random() * arr.length)] || null;
+  }
+  return item;
+}
+
 export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, fromHoangKimBoss = false, forcedRole = null, forcedElement = null) {
   const normalizedSlot = slotKey;
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
@@ -598,12 +614,17 @@ export class RPGStateManager {
       d.bossDaily = { date: todayStr(now), used: { 1: false, 2: false, 3: false } };
     }
     if (typeof d.tutorialSeen !== 'boolean') d.tutorialSeen = false;
+    for (const item of d.bag || []) normalizeEquipIcon(item);
+    for (const entry of d.shopPersonal?.items || []) {
+      if (entry?.item) normalizeEquipIcon(entry.item);
+    }
     for (const t of TALISMANS) {
       if (!d.skillEquipments[t.id]) {
         d.skillEquipments[t.id] = { weapon: null, ring: null, bracelet: null, pendant: null, necklace: null };
       } else {
         for (const [sk, item] of Object.entries(d.skillEquipments[t.id])) {
           if (item) {
+            normalizeEquipIcon(item);
             item.equippedTo = t.id;
             if (!d.bag.some(x => x.uid === item.uid)) d.bag.push(item);
           }

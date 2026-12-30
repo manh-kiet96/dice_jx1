@@ -640,7 +640,7 @@ export class JX1DiceGame {
         if (this.wave <= this.stageConfig.waves) {
           this.spawnTimer -= dt;
           if (this.spawnTimer <= 0) {
-            if (this.enemies.length < 28) {
+            if (this.enemies.length < 24) {
               this._spawnEnemy(false);
               this.enemiesSpawnedInWave++;
               this.spawnTimer = Math.max(0.65, 1.45 - this.wave * 0.05);
@@ -1133,13 +1133,13 @@ export class JX1DiceGame {
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
 
-    // Giới hạn số lượng thực thể VFX/đạn/chữ bay để chống giật lag & nóng máy
-    if (this.projectiles.length > 90) this.projectiles.splice(0, this.projectiles.length - 90);
-    if (this.vfx.length > 36) this.vfx.splice(0, this.vfx.length - 36);
-    if (this.latchedEffects.length > 24) this.latchedEffects.splice(0, this.latchedEffects.length - 24);
-    if (this.shards.length > 45) this.shards.splice(0, this.shards.length - 45);
-    if (this.floatingTexts.length > 30) this.floatingTexts.splice(0, this.floatingTexts.length - 30);
-    if (this.traps.length > 16) this.traps.splice(0, this.traps.length - 16);
+    // Giới hạn số lượng thực thể VFX/đạn/chữ bay để tối ưu cho thiết bị yếu
+    if (this.projectiles.length > 75) this.projectiles.splice(0, this.projectiles.length - 75);
+    if (this.vfx.length > 28) this.vfx.splice(0, this.vfx.length - 28);
+    if (this.latchedEffects.length > 20) this.latchedEffects.splice(0, this.latchedEffects.length - 20);
+    if (this.shards.length > 36) this.shards.splice(0, this.shards.length - 36);
+    if (this.floatingTexts.length > 22) this.floatingTexts.splice(0, this.floatingTexts.length - 22);
+    if (this.traps.length > 14) this.traps.splice(0, this.traps.length - 14);
 
     if (this._uiDirty) {
       this._uiSyncTimer -= dt;

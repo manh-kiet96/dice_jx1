@@ -496,16 +496,25 @@
       align-items: center;
       gap: 6px;
     }
+    .drop-eligible {
+      outline: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.75) !important;
+      background: rgba(56, 189, 248, 0.16) !important;
+      animation: pulseDropSlot 0.85s ease-in-out infinite alternate;
+    }
+    @keyframes pulseDropSlot {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
     .drop-hover {
-      outline: 2px dashed #fbbf24 !important;
-      background: rgba(251, 191, 36, 0.16) !important;
+      outline: 2.5px dashed #fbbf24 !important;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.9) !important;
+      background: rgba(251, 191, 36, 0.25) !important;
     }
 
-    /* Compact transparent battle dock (SP + Summon + 5 Dice & Upgrade) */
+    /* Compact transparent battle dock (không dùng backdrop-filter để tránh lag thiết bị yếu) */
     .battle-dock {
-      background: rgba(9, 14, 22, 0.52);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(9, 14, 22, 0.78);
       border: 1px solid rgba(120, 150, 195, 0.28);
       border-radius: 12px;
       padding: 6px;
@@ -782,8 +791,18 @@
     .sparkle-inner { padding: 4px 4px; border-radius: 9.5px; }
     .skill-icon-wrap { width: 46px; height: 46px; }
     .skill-icon-wrap img { width: 46px; height: 46px; border-radius: 8px; }
-    .equip-mini-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
-    .equip-mini-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .equip-mini-row.cols-4 { grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .equip-mini-row.cols-3 { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .equip-mini-slot { min-width: 0; overflow: hidden; padding: 2px; }
+    .slot-empty-name {
+      font-size: clamp(7px, 1.9vw, 8.5px);
+      line-height: 1.1;
+      text-align: center;
+      color: #94a3b8;
+      font-weight: 700;
+      word-break: break-word;
+      display: block;
+    }
     .stage-card { font-size: clamp(10.5px, 2.7vw, 12px); }
     .stage-title-line { font-weight: 800; font-size: clamp(11px, 2.9vw, 12.5px); line-height: 1.25; }
     .drag-ghost {
@@ -1968,17 +1987,39 @@
         let lastX = startX;
         let lastY = startY;
 
+        const isEligibleEquipSlot = (cand, itemPayload) => {
+          const raw = cand?.dataset?.dropEquip || '';
+          const [targetSkillId, targetSlotKey] = raw.split('::');
+          if (!targetSkillId || !targetSlotKey || targetSlotKey !== itemPayload?.slotKey) return false;
+          const targetT = TALISMAN_MAP[targetSkillId];
+          if (!targetT) return false;
+          const isBuffItem = itemPayload.forRole === 'buff' || itemPayload.slotKey === 'bracelet';
+          if (isBuffItem && targetT.role === 'cast') return false;
+          if (!isBuffItem && targetT.role !== 'cast') return false;
+          if (targetSlotKey === 'weapon' && targetT.role === 'cast') {
+            return getSkillWeaponType(targetSkillId) === (itemPayload.weaponType || 'baotay');
+          }
+          return true;
+        };
+
+        const highlightEligible = (on) => {
+          if (dragType !== 'equip') return;
+          document.querySelectorAll('[data-drop-equip]').forEach(cand => {
+            if (on && isEligibleEquipSlot(cand, payload)) cand.classList.add('drop-eligible');
+            else cand.classList.remove('drop-eligible');
+          });
+        };
+
         const findDropTarget = (x, y) => {
           const direct = document.elementFromPoint(x, y)?.closest(`[data-drop-${dragType}]`);
-          if (direct) return direct;
+          if (direct) {
+            if (dragType !== 'equip' || isEligibleEquipSlot(direct, payload)) return direct;
+          }
           if (dragType === 'equip') {
-            const selector = payload?.slotKey
-              ? `[data-drop-equip="${payload.slotKey}"]`
-              : '[data-drop-equip]';
-            let candidates = Array.from(document.querySelectorAll(selector));
-            if (candidates.length === 0) candidates = Array.from(document.querySelectorAll('[data-drop-equip]'));
+            const candidates = Array.from(document.querySelectorAll('[data-drop-equip]'))
+              .filter(cand => isEligibleEquipSlot(cand, payload));
             let bestEl = null;
-            let bestDist = 56;
+            let bestDist = 110; // Phạm vi hút từ tính rộng 110px cho ô phù hợp
             for (const cand of candidates) {
               const r = cand.getBoundingClientRect();
               if (r.width === 0 || r.height === 0) continue;
@@ -2013,6 +2054,7 @@
           if (!dragging && Math.hypot(dx, dy) > 6) {
             dragging = true;
             el.setPointerCapture?.(e.pointerId);
+            highlightEligible(true);
             ghost = document.createElement('div');
             ghost.className = 'drag-ghost';
             ghost.innerHTML = ghostHtml;
@@ -2028,6 +2070,7 @@
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onCancel);
+          highlightEligible(false);
           if (lastHover) lastHover.classList.remove('drop-hover');
           if (ghost) ghost.remove();
         };
@@ -2195,7 +2238,7 @@
         const fallbackEmoji = s.key === 'weapon' ? '⚔️' : (s.key === 'ring' ? '💍' : (s.key === 'bracelet' ? '⭕' : (s.key === 'pendant' ? '🟢' : '📿')));
         slotDiv.innerHTML = item
           ? (item.icon ? `<img src="./${item.icon}" />` : `<span>${fallbackEmoji}</span>`)
-          : `<span style="font-size:8.5px;color:#64748b;font-weight:700;">Trống</span>`;
+          : `<span class="slot-empty-name">${s.label}</span>`;
         slotDiv.onclick = () => {
           if (item) showItemDetail(item, id);
           else toast(`Kéo ${s.label} từ Túi thả vào ô này!`);
@@ -2809,6 +2852,14 @@
         toast(`Chưa tới giờ mở cửa (${status.scheduleText})!`);
         return;
       }
+      const stamCheck = rpg.consumeStamina(10);
+      if (!stamCheck.ok) {
+        toast(stamCheck.msg);
+        return;
+      }
+      // Trừ ngay thể lực và lượt Boss khi vào trận để tránh thoát ra không mất gì
+      rpg.markBossAttemptUsed(bossId);
+      renderTopBar();
       document.getElementById('bossModal').classList.remove('show');
       activeBossId = bossId;
       document.getElementById('arenaModeLabel').textContent = status.name.toUpperCase();
@@ -3255,7 +3306,7 @@
         last = now;
         if (currentView === 'viewArena' && game) {
           game.update(dt);
-          if (now - lastRender >= 24) {
+          if (now - lastRender >= 28) {
             lastRender = now;
             game.render();
           }
