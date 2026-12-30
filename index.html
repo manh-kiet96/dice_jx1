@@ -472,6 +472,27 @@
       display: none;
     }
     .toast-bar.show { display: block; }
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(20, 28, 42, 0.94);
+      border: 2px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffe8a3;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .drop-hover {
+      outline: 2px dashed #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.16) !important;
+    }
   </style>
 </head>
 <body>
@@ -898,24 +919,110 @@
       }
     }
 
+    function makePointerDraggable(el, { dragType, payload, ghostHtml, onTap, onDrop }) {
+      el.style.touchAction = 'none';
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        let curHover = null;
+
+        const clearHover = () => {
+          if (curHover) { curHover.classList.remove('drop-hover'); curHover = null; }
+        };
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) >= 8) {
+            dragging = true;
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.innerHTML = ghostHtml;
+            document.body.appendChild(ghost);
+          }
+          if (dragging) {
+            ev.preventDefault();
+            ghost.style.left = `${ev.clientX}px`;
+            ghost.style.top = `${ev.clientY}px`;
+            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop-type]');
+            clearHover();
+            if (target && target.dataset.dropType === dragType) {
+              curHover = target;
+              curHover.classList.add('drop-hover');
+            }
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          clearHover();
+          if (ghost) { ghost.remove(); ghost = null; }
+          if (!dragging) {
+            if (onTap) onTap(ev);
+          } else {
+            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop-type]');
+            if (target && target.dataset.dropType === dragType && onDrop) {
+              onDrop(target, payload);
+            }
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
     function renderDeckBar(containerId) {
       const el = document.getElementById(containerId);
       el.innerHTML = '';
       const deck = rpg.data ? rpg.data.deck : [];
-      deck.forEach(id => {
-        const t = TALISMAN_MAP[id];
-        if (!t) return;
-        const lv = rpg.data.skillLevels[id] || 1;
+      const isHeroDeck = containerId === 'heroDeckPreview';
+      for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
+        const id = deck[slotIdx];
+        const t = id ? TALISMAN_MAP[id] : null;
         const card = document.createElement('div');
         card.className = 'dice-tile';
-        card.style.borderColor = t.border || '#3d4f6e';
-        card.innerHTML = `<img src="${t.icon}" /><div class="dt-name">${t.shortName}</div><div class="dt-lv">Lv.${lv}</div>`;
-        card.onclick = () => {
-          if (isTrainingView && game) game.summonDice(t.id);
-          else showSkillModal(t, containerId === 'heroDeckPreview');
-        };
+        if (isHeroDeck) {
+          card.dataset.dropType = 'deck-skill';
+          card.dataset.slotIndex = String(slotIdx);
+        }
+        if (t) {
+          const lv = rpg.data.skillLevels[id] || 1;
+          card.style.borderColor = t.border || '#3d4f6e';
+          card.innerHTML = `<img src="${t.icon}" /><div class="dt-name">${t.shortName}</div><div class="dt-lv">Lv.${lv}</div>`;
+          if (isHeroDeck) {
+            makePointerDraggable(card, {
+              dragType: 'deck-skill',
+              payload: { talismanId: t.id, fromSlot: slotIdx },
+              ghostHtml: `<img src="${t.icon}" style="width:22px;height:22px;" /><span>${t.shortName}</span>`,
+              onTap: () => showSkillModal(t, true),
+              onDrop: (targetEl, pl) => {
+                const toIdx = Number(targetEl.dataset.slotIndex);
+                if (pl.fromSlot != null) {
+                  rpg.swapDeckSlots(pl.fromSlot, toIdx);
+                  sound.playSfx('click', 0.3);
+                  renderAllViews();
+                }
+              }
+            });
+          } else {
+            card.onclick = () => {
+              if (isTrainingView && game) game.summonDice(t.id);
+              else showSkillModal(t, false);
+            };
+          }
+        } else {
+          card.style.opacity = '0.45';
+          card.innerHTML = `<div class="dt-name" style="padding:14px 0;">Ô #${slotIdx + 1}</div>`;
+        }
         el.appendChild(card);
-      });
+      }
     }
 
     function makeFilterTabs(containerId, current, onChange) {
@@ -958,7 +1065,23 @@
           <div class="ct-name">${t.shortName}</div>
           <div class="ct-meta">${unlocked ? `Lv.${lv} · 🧩${shards}` : `C${t.classNum || 1} · 🔒`}</div>
         `;
-        tile.onclick = () => showSkillModal(t, true);
+        if (unlocked) {
+          makePointerDraggable(tile, {
+            dragType: 'deck-skill',
+            payload: { talismanId: t.id, fromSlot: null },
+            ghostHtml: `<img src="${t.icon}" style="width:22px;height:22px;" /><span>${t.shortName}</span>`,
+            onTap: () => showSkillModal(t, true),
+            onDrop: (targetEl, pl) => {
+              const toIdx = Number(targetEl.dataset.slotIndex);
+              const res = rpg.setDeckSlot(toIdx, pl.talismanId);
+              sound.playSfx(res.ok ? 'reward' : 'fail', 0.35);
+              toast(res.msg);
+              renderAllViews();
+            }
+          });
+        } else {
+          tile.onclick = () => showSkillModal(t, true);
+        }
         grid.appendChild(tile);
       }
     }
@@ -987,23 +1110,36 @@
         const it = curGear[s.key];
         const card = document.createElement('div');
         card.className = 'jx1-slot-cell';
+        card.dataset.dropType = 'equip-slot';
+        card.dataset.slotKey = s.key;
         const nameCol = it ? (it.rarity >= 4 ? '#ffd84d' : (it.rarity >= 2 ? '#7e98ff' : '#f2f2f2')) : '#8ea89b';
         card.style.borderColor = it ? nameCol : '#224a35';
         card.innerHTML = it
           ? `<strong style="color:${nameCol};font-size:11px;">${it.name}</strong>
              <span class="jx1-tip-blue" style="font-size:10px;">+${Math.round(it.stats.dmgPct * 100)}%C · +${Math.round(it.stats.spdPct * 100)}%T</span>
              <button class="btn-rd" style="padding:3px;font-size:10px;background:#10291e;">Tháo</button>`
-          : `<strong class="jx1-tip-white" style="font-size:11px;">${s.label}</strong><span class="jx1-tip-muted" style="font-size:10px;">Trống</span>`;
+          : `<strong class="jx1-tip-white" style="font-size:11px;">${s.label}</strong><span class="jx1-tip-muted" style="font-size:10px;">Kéo đồ vào đây</span>`;
         if (it) {
-          card.onclick = (e) => {
-            if (e.target.tagName === 'BUTTON') {
+          makePointerDraggable(card, {
+            dragType: 'bag-unequip',
+            payload: { slotKey: s.key },
+            ghostHtml: `<span style="color:${nameCol};">${it.name}</span>`,
+            onTap: (e) => {
+              if (e.target.tagName === 'BUTTON') {
+                rpg.unequipFromSkill(selectedEquipSkillId, s.key);
+                sound.playSfx('click', 0.3);
+                renderBagView();
+              } else {
+                showItemDetail(it, null);
+              }
+            },
+            onDrop: () => {
               rpg.unequipFromSkill(selectedEquipSkillId, s.key);
               sound.playSfx('click', 0.3);
+              toast(`Đã tháo ${it.name} về Hành Trang!`);
               renderBagView();
-            } else {
-              showItemDetail(it, null);
             }
-          };
+          });
         }
         eqGrid.appendChild(card);
       }
@@ -1011,6 +1147,7 @@
       document.getElementById('bagCount').textContent = rpg.data.bag.length;
       const bagGrid = document.getElementById('bagGrid');
       bagGrid.innerHTML = '';
+      bagGrid.dataset.dropType = 'bag-unequip';
       if (rpg.data.bag.length === 0) {
         bagGrid.innerHTML = '<div class="jx1-tip-muted" style="grid-column:1/-1;padding:12px;text-align:center;">Hành trang trống — đi Ải để nhặt đồ!</div>';
         return;
@@ -1026,7 +1163,23 @@
           <span class="jx1-tip-muted" style="font-size:10px;">${r.name}</span>
           <span class="jx1-tip-blue" style="font-size:10px;">+${Math.round(it.stats.dmgPct * 100)}%C · +${Math.round(it.stats.spdPct * 100)}%T</span>
         `;
-        card.onclick = () => showItemDetail(it, selectedEquipSkillId);
+        makePointerDraggable(card, {
+          dragType: 'equip-slot',
+          payload: { item: it },
+          ghostHtml: `<span style="color:${nameCol};">${it.name}</span>`,
+          onTap: () => showItemDetail(it, selectedEquipSkillId),
+          onDrop: (targetEl, pl) => {
+            if (targetEl.dataset.slotKey !== pl.item.slotKey) {
+              sound.playSfx('fail', 0.35);
+              toast(`Món này chỉ gắn vào ô ${EQUIP_SLOTS.find(x => x.key === pl.item.slotKey)?.label}!`);
+              return;
+            }
+            const res = rpg.equipItemToSkill(pl.item.uid, selectedEquipSkillId);
+            sound.playSfx(res.ok ? 'reward' : 'fail', 0.4);
+            toast(res.msg);
+            renderBagView();
+          }
+        });
         bagGrid.appendChild(card);
       }
     }

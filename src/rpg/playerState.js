@@ -216,6 +216,47 @@ export class RPGStateManager {
     return { ok: true, msg: `Thăng cấp Lv.${cur + 1}!` };
   }
 
+  setDeckSlot(slotIndex, talismanId) {
+    if (!this.data.unlockedSkills[talismanId]) return { ok: false, msg: 'Chưa học Bí Kíp này!' };
+    const t = TALISMAN_MAP[talismanId];
+    if (!t) return { ok: false, msg: 'Không tìm thấy kỹ năng!' };
+
+    const existingIdx = this.data.deck.indexOf(talismanId);
+    if (existingIdx >= 0) {
+      if (existingIdx === slotIndex) return { ok: true, msg: 'Đã ở vị trí này!' };
+      if (slotIndex < this.data.deck.length) {
+        [this.data.deck[existingIdx], this.data.deck[slotIndex]] = [this.data.deck[slotIndex], this.data.deck[existingIdx]];
+        this.save();
+        return { ok: true, msg: 'Đã đổi vị trí trong Deck!' };
+      }
+      return { ok: true, msg: 'Kỹ năng đã có trong Deck!' };
+    }
+
+    const nextDeck = [...this.data.deck];
+    if (slotIndex < nextDeck.length) {
+      nextDeck[slotIndex] = talismanId;
+    } else if (nextDeck.length < 5) {
+      nextDeck.push(talismanId);
+    } else {
+      nextDeck[4] = talismanId;
+    }
+    const castCount = nextDeck.filter(id => TALISMAN_MAP[id]?.role === 'cast').length;
+    const buffCount = nextDeck.filter(id => TALISMAN_MAP[id]?.role !== 'cast').length;
+    if (castCount > 2) return { ok: false, msg: 'Tối đa 2 Kỹ năng Công!' };
+    if (buffCount > 3) return { ok: false, msg: 'Tối đa 3 Kỹ năng Buff!' };
+    this.data.deck = nextDeck;
+    this.save();
+    return { ok: true, msg: `Đã xếp ${t.shortName} vào ô #${slotIndex + 1}!` };
+  }
+
+  swapDeckSlots(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return false;
+    if (fromIdx >= this.data.deck.length || toIdx >= this.data.deck.length) return false;
+    [this.data.deck[fromIdx], this.data.deck[toIdx]] = [this.data.deck[toIdx], this.data.deck[fromIdx]];
+    this.save();
+    return true;
+  }
+
   toggleDeckSkill(talismanId) {
     if (!this.data.unlockedSkills[talismanId]) return { ok: false, msg: 'Chưa học Bí Kíp này!' };
     const t = TALISMAN_MAP[talismanId];
