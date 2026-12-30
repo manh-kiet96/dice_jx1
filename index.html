@@ -501,12 +501,80 @@
       background: rgba(251, 191, 36, 0.16) !important;
     }
 
-    /* Compact battle deck & floating stats */
-    .deck-5.compact { gap: 4px; margin-top: 6px; }
-    .deck-5.compact .deck-slot { padding: 4px 2px; border-radius: 8px; }
-    .deck-5.compact .deck-slot img { width: 26px; height: 26px; }
-    .deck-5.compact .deck-slot .nm { font-size: 9px; }
-    .deck-5.compact .deck-slot .lv { font-size: 9px; }
+    /* Compact transparent battle dock (SP + Summon + 5 Dice & Upgrade) */
+    .battle-dock {
+      background: rgba(9, 14, 22, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(120, 150, 195, 0.28);
+      border-radius: 12px;
+      padding: 6px;
+      margin-top: 4px;
+    }
+    .battle-dock .battle-controls {
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .battle-dock .sp-pill {
+      background: rgba(16, 26, 42, 0.72);
+      border-radius: 9px;
+      padding: 3px 8px;
+      flex-direction: row;
+      gap: 5px;
+    }
+    .battle-dock .sp-pill strong { font-size: 14px; }
+    .deck-5.compact { gap: 4px; margin-top: 0; }
+    .deck-5.compact .deck-slot {
+      padding: 4px 2px 3px;
+      border-radius: 8px;
+      background: rgba(14, 20, 32, 0.72);
+      border: 1.5px solid #334155;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .deck-5.compact .deck-slot img { width: 24px; height: 24px; object-fit: contain; }
+    .deck-5.compact .deck-slot .nm { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .deck-5.compact .deck-slot .lv-btn {
+      width: 100%;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #64748b;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 1px;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .deck-5.compact .deck-slot .lv-btn.ready {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+    }
+    .deck-5.compact .deck-slot .lv-btn.maxed {
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .battle-loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(6, 10, 16, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .battle-loading-overlay .spinner { font-size: 24px; animation: spinPulse 1s linear infinite; }
+    @keyframes spinPulse { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
     /* Unified Deck + 3 Equip Slots per skill */
     .deck-equip-grid { display: grid; grid-template-columns: 1fr 2px 1.45fr; gap: 6px; align-items: start; }
@@ -918,18 +986,23 @@
         </div>
 
         <div class="canvas-box">
+          <div class="battle-loading-overlay" id="battleLoadingOverlay" style="display:none;">
+            <div class="spinner">⏳</div>
+            <div>Đang tải dữ liệu trận đấu...</div>
+          </div>
           <div class="train-overlay-stats" id="trainOverlayStats" style="display:none;"></div>
           <div class="train-overlay-gear" id="trainOverlayGear" style="display:none;"></div>
           <div class="arena-dps-overlay" id="arenaDpsOverlay" style="display:none;"></div>
           <canvas id="arenaCanvas" width="560" height="700"></canvas>
         </div>
 
-        <div class="battle-controls" id="battleControlsRow" style="grid-template-columns:auto 1fr;">
-          <div class="sp-pill"><span>LINH KHÍ</span><strong id="spVal">200</strong></div>
-          <button class="btn-rd primary" id="summonBtn" style="font-size:13px;">🎲 Triệu Hồi (<span id="summonCostVal">50</span>)</button>
+        <div class="battle-dock" id="battleDock">
+          <div class="battle-controls" id="battleControlsRow" style="grid-template-columns:auto 1fr;">
+            <div class="sp-pill"><span>LINH KHÍ</span><strong id="spVal">200</strong></div>
+            <button class="btn-rd primary" id="summonBtn" style="font-size:12px;padding:6px 10px;">🎲 Triệu Hồi (<span id="summonCostVal">50</span>)</button>
+          </div>
+          <div class="deck-5 compact" id="deckBar"></div>
         </div>
-
-        <div class="deck-5 compact" id="deckBar"></div>
 
         <!-- Panel Phòng Tập Luyện (Rút gọn theo 5 tab Ngũ Hành) -->
         <aside class="train-panel" id="trainPanel">
@@ -1322,6 +1395,7 @@
       document.getElementById('mainTopNav').style.display = viewId === 'viewArena' ? 'none' : 'grid';
       document.getElementById('trainPanel').classList.toggle('show', viewId === 'viewArena' && trainMode);
       document.getElementById('arenaWaveInfo').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'inline';
+      document.getElementById('battleDock').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'block';
       document.getElementById('battleControlsRow').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
       document.getElementById('deckBar').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
       document.getElementById('trainOverlayStats').style.display = (viewId === 'viewArena' && trainMode) ? 'block' : 'none';
@@ -1755,11 +1829,38 @@
         let lastX = startX;
         let lastY = startY;
 
+        const findDropTarget = (x, y) => {
+          const direct = document.elementFromPoint(x, y)?.closest(`[data-drop-${dragType}]`);
+          if (direct) return direct;
+          if (dragType === 'equip') {
+            const selector = payload?.slotKey
+              ? `[data-drop-equip="${payload.slotKey}"]`
+              : '[data-drop-equip]';
+            let candidates = Array.from(document.querySelectorAll(selector));
+            if (candidates.length === 0) candidates = Array.from(document.querySelectorAll('[data-drop-equip]'));
+            let bestEl = null;
+            let bestDist = 56;
+            for (const cand of candidates) {
+              const r = cand.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+              const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+              const d = Math.hypot(dx, dy);
+              if (d <= bestDist) {
+                bestDist = d;
+                bestEl = cand;
+              }
+            }
+            return bestEl;
+          }
+          return null;
+        };
+
         const updateGhost = () => {
           rafPending = false;
           if (!ghost) return;
           ghost.style.transform = `translate3d(${lastX}px, ${lastY}px, 0) translate(-50%, -50%) scale(1.06)`;
-          const target = document.elementFromPoint(lastX, lastY)?.closest(`[data-drop-${dragType}]`);
+          const target = findDropTarget(lastX, lastY);
           if (lastHover && lastHover !== target) lastHover.classList.remove('drop-hover');
           if (target) target.classList.add('drop-hover');
           lastHover = target;
@@ -1800,7 +1901,7 @@
             if (onTap) onTap();
             return;
           }
-          const dropEl = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(`[data-drop-${dragType}]`);
+          const dropEl = findDropTarget(ev.clientX, ev.clientY);
           if (dropEl && onDrop) {
             onDrop(dropEl, payload);
           } else if (dragType === 'train') {
@@ -1846,19 +1947,22 @@
     function renderDeckBar(containerId) {
       const box = document.getElementById(containerId);
       box.innerHTML = '';
+      const sp = game?.sp || 0;
       const deckIds = rpg.data ? rpg.data.deck : [];
       deckIds.forEach((id) => {
         const t = TALISMAN_MAP[id];
         if (!t) return;
         const lv = game?.deckLevels?.[id] || 1;
+        const maxed = lv >= 5;
         const cost = 100 * lv;
+        const canUp = !maxed && sp >= cost;
         const div = document.createElement('div');
         div.className = 'deck-slot';
         div.style.borderColor = t.color;
         div.innerHTML = `
           <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
           <div class="nm">${t.shortName}</div>
-          <div class="lv">Cấp ${lv} (${cost})</div>
+          <button type="button" class="lv-btn ${maxed ? 'maxed' : (canUp ? 'ready' : '')}">${maxed ? 'TỐI ĐA' : `⬆️ Cấp ${lv} (${cost})`}</button>
         `;
         div.onclick = () => {
           if (game && currentView === 'viewArena') {
@@ -2454,7 +2558,14 @@
       document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id}`;
       sound.startBgm();
       switchView('viewArena', false);
+      game.paused = true;
+      const loadOv = document.getElementById('battleLoadingOverlay');
+      if (loadOv) loadOv.style.display = 'flex';
       renderDeckBar('deckBar');
+      if (!game.assets.bg) {
+        const baseLoaded = await loadAllAssets([]);
+        Object.assign(game.assets, baseLoaded);
+      }
       await game.setMode({
         trainingMode: false,
         stageConfig: st,
@@ -2507,6 +2618,9 @@
           );
         }
       });
+      game.invalidateMapCache?.();
+      if (loadOv) loadOv.style.display = 'none';
+      game.paused = false;
       maybeShowBattleTutorial();
     }
 
@@ -2525,7 +2639,14 @@
       document.getElementById('arenaModeLabel').textContent = status.name.toUpperCase();
       sound.startBgm();
       switchView('viewArena', false);
+      game.paused = true;
+      const loadOv = document.getElementById('battleLoadingOverlay');
+      if (loadOv) loadOv.style.display = 'flex';
       renderDeckBar('deckBar');
+      if (!game.assets.bg) {
+        const baseLoaded = await loadAllAssets([]);
+        Object.assign(game.assets, baseLoaded);
+      }
       await game.setMode({
         trainingMode: false,
         stageConfig: { id: bossId, name: status.bossName, waves: 1, hpMult: status.hpMult, bossChallengeTier: status.tier },
@@ -2554,6 +2675,9 @@
           showResult('Khiêu Chiến Thất Bại', `Đã tiêu hao lượt khiêu chiến Boss hôm nay.<br/><br/>${renderDamageSummaryHtml()}`);
         }
       });
+      game.invalidateMapCache?.();
+      if (loadOv) loadOv.style.display = 'none';
+      game.paused = false;
     }
 
     async function enterTrainingRoom() {
@@ -2861,12 +2985,21 @@
 
     function boot() {
       const initialAssets = { bg: null, elements: {}, talismans: {} };
+      let lastDeckKey = '';
       game = new JX1DiceGame(canvas, initialAssets, (ui) => {
         document.getElementById('spVal').textContent = ui.trainingMode ? '∞' : ui.sp;
         document.getElementById('summonCostVal').textContent = ui.summonCost;
         document.getElementById('waveVal').textContent = ui.wave;
         document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
         document.getElementById('livesVal').textContent = ui.lives;
+
+        if (!ui.trainingMode && currentView === 'viewArena') {
+          const dk = `${ui.sp}_${JSON.stringify(ui.deckLevels)}`;
+          if (dk !== lastDeckKey) {
+            lastDeckKey = dk;
+            renderDeckBar('deckBar');
+          }
+        }
 
         const dmgEntries = Object.entries(ui.damageBySkill || {}).sort((a, b) => b[1] - a[1]);
         const totalDmg = dmgEntries.reduce((s, x) => s + x[1], 0);
@@ -2895,6 +3028,7 @@
 
       loadAllAssets([]).then((loaded) => {
         Object.assign(game.assets, loaded);
+        game.invalidateMapCache?.();
       });
 
       setInterval(() => {
@@ -2913,12 +3047,16 @@
       }, 1000);
 
       let last = performance.now();
+      let lastRender = 0;
       const loop = (now) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         if (currentView === 'viewArena' && game) {
           game.update(dt);
-          game.render();
+          if (now - lastRender >= 24) {
+            lastRender = now;
+            game.render();
+          }
         }
         requestAnimationFrame(loop);
       };

@@ -368,6 +368,15 @@ export class JX1DiceGame {
     this._emitUI();
   }
 
+  upgradeDeckDice(id) {
+    return this.upgradeTalisman(id);
+  }
+
+  invalidateMapCache() {
+    this._staticMapCanvas = null;
+    this._staticMapKey = null;
+  }
+
   spawnBossNow() {
     if (this.gameOver) return;
     this._spawnEnemy(true);
@@ -631,9 +640,13 @@ export class JX1DiceGame {
         if (this.wave <= this.stageConfig.waves) {
           this.spawnTimer -= dt;
           if (this.spawnTimer <= 0) {
-            this._spawnEnemy(false);
-            this.enemiesSpawnedInWave++;
-            this.spawnTimer = Math.max(0.65, 1.45 - this.wave * 0.05);
+            if (this.enemies.length < 28) {
+              this._spawnEnemy(false);
+              this.enemiesSpawnedInWave++;
+              this.spawnTimer = Math.max(0.65, 1.45 - this.wave * 0.05);
+            } else {
+              this.spawnTimer = 0.45;
+            }
           }
         }
       }
@@ -1121,11 +1134,12 @@ export class JX1DiceGame {
     }
 
     // Giới hạn số lượng thực thể VFX/đạn/chữ bay để chống giật lag & nóng máy
-    if (this.projectiles.length > 140) this.projectiles.splice(0, this.projectiles.length - 140);
-    if (this.vfx.length > 60) this.vfx.splice(0, this.vfx.length - 60);
-    if (this.shards.length > 80) this.shards.splice(0, this.shards.length - 80);
-    if (this.floatingTexts.length > 45) this.floatingTexts.splice(0, this.floatingTexts.length - 45);
-    if (this.traps.length > 24) this.traps.splice(0, this.traps.length - 24);
+    if (this.projectiles.length > 90) this.projectiles.splice(0, this.projectiles.length - 90);
+    if (this.vfx.length > 36) this.vfx.splice(0, this.vfx.length - 36);
+    if (this.latchedEffects.length > 24) this.latchedEffects.splice(0, this.latchedEffects.length - 24);
+    if (this.shards.length > 45) this.shards.splice(0, this.shards.length - 45);
+    if (this.floatingTexts.length > 30) this.floatingTexts.splice(0, this.floatingTexts.length - 30);
+    if (this.traps.length > 16) this.traps.splice(0, this.traps.length - 16);
 
     if (this._uiDirty) {
       this._uiSyncTimer -= dt;
@@ -2068,6 +2082,26 @@ export class JX1DiceGame {
   }
 
   _drawMap(ctx) {
+    const cacheKey = `${this.trainingMode ? 1 : 0}_${this.assets.bg ? 1 : 0}`;
+    if (typeof document !== 'undefined') {
+      if (this._staticMapCanvas && this._staticMapKey === cacheKey) {
+        ctx.drawImage(this._staticMapCanvas, 0, 0);
+        return;
+      }
+      const off = document.createElement('canvas');
+      off.width = CANVAS_W;
+      off.height = CANVAS_H;
+      const octx = off.getContext('2d');
+      this._renderStaticMap(octx);
+      this._staticMapCanvas = off;
+      this._staticMapKey = cacheKey;
+      ctx.drawImage(off, 0, 0);
+      return;
+    }
+    this._renderStaticMap(ctx);
+  }
+
+  _renderStaticMap(ctx) {
     if (this.assets.bg) {
       const img = this.assets.bg;
       const scale = Math.max(CANVAS_W / img.width, CANVAS_H / img.height);
@@ -2265,14 +2299,14 @@ export class JX1DiceGame {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Hào quang ngũ hành quanh viên Phù
-    const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 30);
-    g.addColorStop(0, t.glow);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
+    // Hào quang ngũ hành quanh viên Phù (nhẹ, không tạo Gradient mỗi frame)
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = t.color;
     ctx.beginPath();
-    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.arc(0, 0, 27, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
     // Viền viên xúc xắc (viền vàng sáng nếu đang được Kim Buff)
     ctx.fillStyle = '#141b24';
