@@ -244,6 +244,7 @@ export class JX1DiceGame {
     skillLevels = null,
     equipStats = null,
     skillEquipMap = null,
+    bossChallengeTier = 0,
     onStageComplete = null,
     onGameOver = null,
     onElementCast = null
@@ -251,6 +252,8 @@ export class JX1DiceGame {
     this.reset();
     this.trainingMode = trainingMode;
     this.stageConfig = stageConfig;
+    this.bossChallengeTier = bossChallengeTier || 0;
+    this._bossChallengeSpawned = false;
     this.stageCompleted = false;
     this.onStageComplete = onStageComplete;
     this.onGameOver = onGameOver;
@@ -275,6 +278,11 @@ export class JX1DiceGame {
       this.wave = 1;
       this.waveTimer = 16;
       this.spawnTimer = 0.8;
+      if (this.bossChallengeTier > 0) {
+        this._spawnEnemy(true);
+        this._bossChallengeSpawned = true;
+        this._addToast(CANVAS_W / 2, 110, `KHIÊU CHIẾN BOSS BẬC ${this.bossChallengeTier}!`, '#fbbf24');
+      }
     }
     this._emitUI();
   }
@@ -367,6 +375,7 @@ export class JX1DiceGame {
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
     const bossArmor = this.stageConfig ? Math.min(0.55, 0.15 + (this.stageConfig.id - 1) * 0.08) : 0.35;
+    const bossTier = this.bossChallengeTier || (this.wave >= 15 ? 3 : (this.wave >= 10 ? 2 : 1));
     this.enemies.push({
       id: Math.random().toString(36).slice(2),
       x: pos.x,
@@ -379,6 +388,7 @@ export class JX1DiceGame {
       speed,
       radius: isBoss ? 24 : 14,
       isBoss,
+      bossTier,
       spReward: isBoss ? 350 : 25,
       slowTimer: 0,
       slowPct: 0,
@@ -495,7 +505,13 @@ export class JX1DiceGame {
 
     // 1. Wave & Spawn
     if (this.stageConfig && !this.trainingMode) {
-      if (this.wave > this.stageConfig.waves) {
+      if (this.bossChallengeTier > 0) {
+        if (this._bossChallengeSpawned && this.enemies.length === 0 && !this.stageCompleted) {
+          this.stageCompleted = true;
+          this.paused = true;
+          if (this.onStageComplete) this.onStageComplete(this.stageConfig);
+        }
+      } else if (this.wave > this.stageConfig.waves) {
         if (this.enemies.length === 0 && !this.stageCompleted) {
           this.stageCompleted = true;
           this.paused = true;
@@ -507,14 +523,11 @@ export class JX1DiceGame {
           this.wave++;
           this.waveTimer = 16;
           this.enemiesSpawnedInWave = 0;
-          if (this.wave <= this.stageConfig.waves && (this.wave === this.stageConfig.waves || this.wave % 3 === 0)) {
+          if (this.wave <= this.stageConfig.waves && this.wave % 5 === 0) {
             this._spawnEnemy(true);
-            this._addToast(CANVAS_W / 2, 110, `ẢI ${this.stageConfig.id} — BOSS WAVE ${this.wave}!`, '#ff5c7a');
-          } else if (this.wave > this.stageConfig.waves) {
-            this._spawnEnemy(true);
-            this._addToast(CANVAS_W / 2, 110, `BOSS CUỐI ẢI ${this.stageConfig.id}!`, '#ff5c7a');
-          } else {
-            this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}/${this.stageConfig.waves}`, '#7ae2ff');
+            this._addToast(CANVAS_W / 2, 110, `ẢI ${this.stageConfig.id} — BOSS ĐỢT ${this.wave}!`, '#ff5c7a');
+          } else if (this.wave <= this.stageConfig.waves) {
+            this._addToast(CANVAS_W / 2, 110, `ĐỢT ${this.wave}/${this.stageConfig.waves}`, '#7ae2ff');
           }
         }
         if (this.wave <= this.stageConfig.waves) {
@@ -2224,9 +2237,9 @@ export class JX1DiceGame {
       ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
       ctx.fill();
 
-      const bossLogo = this.wave >= 10
+      const bossLogo = (e.bossTier >= 3 || this.wave >= 15)
         ? (this.assets.bossHoangKimImg || this.assets.bossTinhAnhImg || this.assets.bossImg)
-        : (this.wave >= 5 ? (this.assets.bossTinhAnhImg || this.assets.bossImg) : this.assets.bossImg);
+        : ((e.bossTier === 2 || this.wave >= 10) ? (this.assets.bossTinhAnhImg || this.assets.bossImg) : this.assets.bossImg);
       const bodyImg = e.isBoss ? (bossLogo || this.assets.elements?.[e.element]) : this.assets.elements?.[e.element];
       if (bodyImg) {
         ctx.save();

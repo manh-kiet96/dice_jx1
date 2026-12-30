@@ -497,6 +497,134 @@
       outline: 2px dashed #fbbf24 !important;
       background: rgba(251, 191, 36, 0.16) !important;
     }
+
+    /* Compact battle deck & floating stats */
+    .deck-5.compact { gap: 4px; margin-top: 6px; }
+    .deck-5.compact .deck-slot { padding: 4px 2px; border-radius: 8px; }
+    .deck-5.compact .deck-slot img { width: 26px; height: 26px; }
+    .deck-5.compact .deck-slot .nm { font-size: 9px; }
+    .deck-5.compact .deck-slot .lv { font-size: 9px; }
+
+    /* Unified Deck + 3 Equip Slots per skill */
+    .deck-equip-grid { display: grid; grid-template-columns: 1fr 2px 1.45fr; gap: 6px; align-items: start; }
+    .deck-side-col { display: grid; gap: 6px; }
+    .deck-side-col.cast-2 { grid-template-columns: repeat(2, 1fr); }
+    .deck-side-col.buff-3 { grid-template-columns: repeat(3, 1fr); }
+    .deck-divider { width: 2px; height: 100%; min-height: 92px; background: linear-gradient(180deg, transparent, #3b4b66, transparent); }
+    .deck-unit { display: flex; flex-direction: column; gap: 4px; }
+    .equip-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .equip-mini-slot {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      border: 1px solid #2b4437;
+      background: #0a140f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .equip-mini-slot img { width: 82%; height: 82%; object-fit: contain; }
+    .equip-mini-slot .slot-tag { position: absolute; bottom: 0; right: 1px; font-size: 7px; color: #9ca3af; font-weight: 800; }
+
+    /* Map corner Boss Challenge & Overview */
+    .map-corner-boss {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(15, 20, 30, 0.92);
+      border: 1.5px solid #fbbf24;
+      border-radius: 10px;
+      padding: 6px 9px;
+      cursor: pointer;
+      z-index: 5;
+      text-align: right;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+    }
+    .map-corner-overview {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(15, 20, 30, 0.9);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .tier-accordion {
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      background: #141a26;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .tier-head {
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12.5px;
+      background: #1a2232;
+    }
+    .tier-body { padding: 8px; display: none; }
+    .tier-accordion.open .tier-body { display: block; }
+    .stage-card {
+      background: #101621;
+      border: 1px solid #263247;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .stage-detail-box {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #2b384e;
+      font-size: 11px;
+      color: #cbd5e1;
+      display: none;
+    }
+    .stage-detail-box.open { display: block; }
+
+    /* Floating DayTribute Reward Animation */
+    .reward-float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+      overflow: hidden;
+    }
+    @keyframes floatFadeUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -18px) scale(1.08); }
+      80% { opacity: 0.95; transform: translate(-50%, -68px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -110px) scale(0.92); }
+    }
+    .reward-float-chip {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 22, 34, 0.94);
+      border: 1.5px solid #fbbf24;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+      animation: floatFadeUp 2.2s ease-out forwards;
+    }
+    .reward-float-chip img { width: 22px; height: 22px; object-fit: contain; }
   </style>
 </head>
 <body>
@@ -504,38 +632,41 @@
     <div class="sticky-head">
       <!-- Top Status Bar -->
       <header class="topbar">
-        <div class="hero-badge">
-          <span id="heroNameTop">Hiệp Khách</span>
-          <span class="el-pill" id="heroElemTop">Kim</span>
+        <div class="hero-badge" style="flex-direction:column;align-items:flex-start;gap:1px;">
+          <span id="heroNameTop" style="font-size:13px;line-height:1.15;">Hiệp Khách</span>
+          <span id="heroUidTop" style="font-size:10px;color:#93c5fd;font-weight:700;">UID: JX000000</span>
         </div>
         <div class="res-row">
-          <div class="res-pill">🪙 <span id="silverVal">500</span></div>
-          <div class="res-pill" style="color:#93c5fd;">⚔️ <span id="repVal">0</span></div>
-          <button class="icon-btn" id="muteBtn" title="Âm thanh">🔊</button>
+          <div class="res-pill" title="Bạc"><img src="./img/icon/res_bac.svg" style="width:15px;height:15px;" /><span id="silverVal">600</span></div>
+          <div class="res-pill" style="color:#86efac;" title="Thể lực (tốn 10/ải, hồi 5/phút)">⚡ <span id="staminaVal">150/150</span></div>
+          <button class="icon-btn" id="glossaryBtn" title="Giải thích thuật ngữ">?</button>
+          <button class="icon-btn" id="settingsBtn" title="Cấu hình & Phòng Tập"><img src="./img/icon/tab_cau_hinh.svg" style="width:16px;height:16px;" /></button>
         </div>
       </header>
 
-      <!-- Top Navigation (Phía trên) -->
-      <nav class="top-nav">
-        <button class="nav-btn active" data-view="viewMap"><img src="./assets/icons/tab_ban_do.svg" /><span>Ải PvE</span></button>
-        <button class="nav-btn" data-view="viewArena" id="navArenaBtn"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Trận Đấu</span></button>
-        <button class="nav-btn" data-view="viewHero"><img src="./assets/icons/tab_nhan_vat.svg" /><span>Đội Hình</span></button>
-        <button class="nav-btn" data-view="viewBag"><img src="./assets/icons/tab_tui_do.svg" /><span>Trang Bị</span></button>
-        <button class="nav-btn" data-view="viewMarket"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Chợ Trời</span></button>
-        <button class="nav-btn" data-view="viewPk"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Ghost PK</span></button>
-        <button class="nav-btn" data-view="viewGuide"><img src="./assets/icons/tab_cam_nang.svg" /><span>Skill Tree</span></button>
-        <button class="nav-btn" id="navTrainBtn"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Phòng Tập</span></button>
+      <!-- Top Navigation (4 Tab chính) -->
+      <nav class="top-nav" id="mainTopNav" style="grid-template-columns:repeat(4,1fr);">
+        <button class="nav-btn active" data-view="viewMap"><img src="./img/icon/tab_ban_do.svg" /><span>Bản Đồ</span></button>
+        <button class="nav-btn" data-view="viewHero"><img src="./img/icon/tab_tui_do.svg" /><span>Đội Hình</span></button>
+        <button class="nav-btn" data-view="viewMarket"><img src="./img/icon/btn_chotroi.svg" /><span>Cửa Hàng</span></button>
+        <button class="nav-btn" data-view="viewGuide"><img src="./img/icon/tab_cam_nang.svg" /><span>Kỹ Năng</span></button>
       </nav>
     </div>
 
     <div class="toast-bar" id="toastBar"></div>
+    <div class="reward-float-layer" id="rewardFloatLayer"></div>
 
     <main class="main-wrap">
-      <!-- 1. BẢN ĐỒ ẢI CÀY CUỐC (MẶC ĐỊNH) -->
+      <!-- 1. BẢN ĐỒ ẢI CÀY CUỐC (1x - 9x+) -->
       <section class="view active" id="viewMap">
         <div class="map-box">
           <img src="./assets/map/world_6_domains.jpg" alt="Bản Đồ Giang Hồ" />
           <div id="mapPins"></div>
+          <button class="map-corner-overview" id="mapOverviewBtn">🗺️ Tổng Thể Bản Đồ</button>
+          <div class="map-corner-boss" id="openBossModalBtn">
+            <div style="font-size:11.5px;font-weight:900;color:#fbbf24;">👹 Khiêu Chiến Boss</div>
+            <div style="font-size:9.5px;color:#cbd5e1;" id="bossCornerCountdown">Đang tải lịch Boss...</div>
+          </div>
         </div>
         <div id="stageList"></div>
       </section>
@@ -544,7 +675,7 @@
       <section class="view" id="viewArena">
         <div class="arena-hud">
           <span class="el-pill" id="arenaModeLabel">ẢI 1</span>
-          <span>Wave <strong id="waveVal">1</strong> · <strong id="timerVal">16s</strong></span>
+          <span>Đợt <strong id="waveVal">1</strong> · <strong id="timerVal">16s</strong></span>
           <span>❤️ <strong id="livesVal">3</strong></span>
           <div style="display:flex;gap:4px;">
             <button class="btn-rd" id="speedBtn" style="padding:4px 8px;">x1</button>
@@ -552,35 +683,30 @@
           </div>
         </div>
 
-        <div class="ghost-bar" id="ghostBar">
-          <span>⚔️ Bạn: <strong id="myKillsVal">0</strong></span>
-          <span id="ghostNameLabel">Độc Cô Cầu Bại</span>
-          <span>👻 <strong id="ghostKillsVal">0</strong></span>
-        </div>
-
         <div class="canvas-box">
           <canvas id="arenaCanvas" width="560" height="700"></canvas>
         </div>
 
-        <div class="battle-controls">
-          <div class="sp-pill"><span>LINH KHÍ SP</span><strong id="spVal">160</strong></div>
-          <button class="btn-rd primary" id="summonBtn" style="font-size:14px;">🎲 Triệu Hồi Kỹ Năng (<span id="summonCostVal">50</span> SP)</button>
+        <div class="battle-controls" style="grid-template-columns:auto 1fr auto;">
+          <div class="sp-pill"><span>LINH KHÍ</span><strong id="spVal">200</strong></div>
+          <button class="btn-rd primary" id="summonBtn" style="font-size:13px;">🎲 Triệu Hồi (<span id="summonCostVal">50</span>)</button>
+          <button class="btn-rd" id="toggleDpsBtn" style="padding:8px 9px;font-size:11px;">📊 Thống Kê</button>
         </div>
 
-        <div class="deck-5" id="deckBar"></div>
-        <div class="rd-card" id="dpsStatsCard" style="margin-top:8px;padding:7px 10px;">
+        <div class="deck-5 compact" id="deckBar"></div>
+        <div class="rd-card" id="dpsStatsCard" style="display:none;margin-top:6px;padding:7px 10px;">
           <div class="row-between" style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:3px;">
-            <span>📊 Thống Kê Sát Thương</span>
-            <span id="totalDmgLabel">0 ST</span>
+            <span>📊 Thống Kê Sát Thương Trận Đấu</span>
+            <span id="totalDmgLabel">0 Sát thương</span>
           </div>
-          <div class="muted" id="dpsBreakdown">Triệu hồi & kéo 2 ô giống nhau cùng cấp sao để Hợp Nhất ★</div>
+          <div class="muted" id="dpsBreakdown">Chưa có sát thương</div>
         </div>
 
         <!-- Panel Phòng Tập Luyện -->
         <aside class="train-panel" id="trainPanel">
           <div class="rd-card">
             <div class="rd-header">
-              <span>🧪 Bảng Test Kỹ Năng</span>
+              <span>🧪 Bảng Test Kỹ Năng (Phòng Tập)</span>
               <div style="display:flex;gap:4px;">
                 <button class="btn-rd" id="spawnMobBtn">+ Quái</button>
                 <button class="btn-rd danger" id="spawnBossBtn">+ Boss</button>
@@ -588,15 +714,15 @@
               </div>
             </div>
             <div class="row-between" style="margin-bottom:6px;">
-              <span class="muted" id="selectedInfo">Chọn ô trên bàn để chỉnh Lv/Sao</span>
+              <span class="muted" id="selectedInfo">Chọn ô trên bàn để chỉnh Cấp/Sao</span>
               <button class="btn-rd danger" id="delSlotBtn" style="display:none;padding:3px 8px;">Xóa ô</button>
             </div>
             <div class="row-between" style="margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:700;">Cấp: <strong id="masteryVal">Lv.1</strong></span>
+              <span style="font-size:12px;font-weight:700;">Cấp kỹ năng: <strong id="masteryVal">Cấp 1</strong></span>
               <div style="display:flex;gap:4px;">
-                <button class="btn-rd" id="lv1Btn">Lv.1</button>
-                <button class="btn-rd" id="lv10Btn">Lv.10</button>
-                <button class="btn-rd gold" id="lv20Btn">Lv.20</button>
+                <button class="btn-rd" id="lv1Btn">Cấp 1</button>
+                <button class="btn-rd" id="lv10Btn">Cấp 10</button>
+                <button class="btn-rd gold" id="lv20Btn">Cấp 20</button>
               </div>
             </div>
             <input type="range" id="masterySlider" min="1" max="20" value="1" style="width:100%;" />
@@ -617,71 +743,53 @@
         </aside>
       </section>
 
-      <!-- 3. ĐỘI HÌNH 5 KỸ NĂNG & BÍ KÍP -->
+      <!-- 3. ĐỘI HÌNH + TRANG BỊ + TÚI ĐỒ (GỘP CHUNG 1 TAB) -->
       <section class="view" id="viewHero">
         <div class="rd-card">
           <div class="rd-header">
-            <span>⚔️ Đội Hình Ra Trận (2 Công + 3 Buff)</span>
-            <span class="muted" id="heroEquipBonusText">5/5</span>
+            <span>⚔️ Đội Hình & Trang Bị (2 Công | 3 Hỗ Trợ)</span>
+            <span class="muted" style="font-size:10px;">Kéo thả kỹ năng hoặc trang bị vào ô</span>
           </div>
-          <div class="deck-5" id="heroDeckPreview"></div>
+          <div class="deck-equip-grid" id="heroDeckPreview"></div>
         </div>
+
+        <div class="jx1-bag-frame">
+          <div class="jx1-bag-title">TÚI ĐỒ HÀNH TRANG (<span id="bagCount">0</span>) — Kéo thả vào 3 ô dưới kỹ năng</div>
+          <div class="jx1-bag-grid" id="bagGrid"></div>
+        </div>
+
         <div class="rd-card">
-          <div class="rd-header"><span>📜 Kho Kỹ Năng & Luyện Cấp (Bạc + Mảnh)</span></div>
+          <div class="rd-header"><span>📜 Kho Kỹ Năng & Nâng Cấp (Bạc + Mảnh kỹ năng)</span></div>
           <div class="filter-tabs" id="heroSkillTabs"></div>
           <div class="dice-grid" id="heroSkillGrid"></div>
         </div>
       </section>
 
-      <!-- 4. TRANG BỊ 3 Ô GẮN VÀO KỸ NĂNG (HÀNH TRANG VLTK 1) -->
-      <section class="view" id="viewBag">
-        <div class="jx1-bag-frame">
-          <div class="jx1-bag-title">TRANG BỊ KỸ NĂNG (3 Ô: VŨ KHÍ · NHẪN · NGỌC BỘI)</div>
-          <div class="row-between" style="margin-bottom:6px;">
-            <span class="jx1-tip-muted">Kỹ năng:</span>
-            <select id="equipSkillSelect" class="btn-rd" style="max-width:240px;background:#0b1c14;border-color:#2d5a42;"></select>
-          </div>
-          <div class="jx1-tip-blue" id="skillEquipSummary" style="margin-bottom:8px;font-size:11.5px;"></div>
-          <div class="jx1-bag-grid" id="equippedGrid"></div>
-        </div>
-        <div class="jx1-bag-frame">
-          <div class="jx1-bag-title">HÀNH TRANG (<span id="bagCount">0</span>) — Nhấn vào đồ để xem / gắn / bán</div>
-          <div class="jx1-bag-grid" id="bagGrid"></div>
-        </div>
-      </section>
-
-      <!-- 5. CHỢ TRỜI & CỬA HÀNG -->
+      <!-- 4. CỬA HÀNG (CÁ NHÂN 20 PHÚT & THẾ GIỚI) -->
       <section class="view" id="viewMarket">
         <div class="rd-card">
-          <div class="rd-header"><span>🏪 Cửa Hàng Giang Hồ</span></div>
-          <div class="row-between" style="margin-bottom:8px;">
-            <div><strong>🎁 Rương Trang Bị</strong><div class="muted">Vũ Khí / Nhẫn / Ngọc Bội</div></div>
-            <button class="btn-rd gold" id="buyEquipChestBtn">350 Bạc</button>
+          <div class="filter-tabs" style="margin-bottom:8px;">
+            <button class="filter-tab active" id="shopTabPersonal">🏪 Cửa Hàng Cá Nhân</button>
+            <button class="filter-tab" id="shopTabWorld">🌏 Cửa Hàng Thế Giới</button>
           </div>
-          <div class="row-between">
-            <div><strong>📘 Rương Bí Kíp (C2–C3)</strong><div class="muted">Mở ngẫu nhiên 1 Bí Kíp hiếm</div></div>
-            <button class="btn-rd primary" id="buyBookChestBtn">2.500 Bạc</button>
+          <div id="shopPersonalPanel">
+            <div class="row-between" style="margin-bottom:8px;font-size:11.5px;">
+              <span class="muted">Bán tối đa 2 Bí Kíp Bậc 2 & Trang bị Bậc 1</span>
+              <span style="color:#fbbf24;font-weight:800;">Làm mới sau: <span id="shopCountdownVal">20:00</span></span>
+            </div>
+            <div id="personalShopGrid"></div>
           </div>
-        </div>
-        <div class="rd-card">
-          <div class="rd-header"><span>⚖️ Chợ Trời Tự Do (Thuế sàn 5%)</span></div>
-          <div id="marketGrid"></div>
+          <div id="shopWorldPanel" style="display:none;padding:18px 8px;text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px;">🌏 Cửa Hàng Thế Giới</div>
+            <div class="muted" style="line-height:1.6;">Tính năng giao dịch liên máy chủ bằng Bạc & Vàng đang được phát triển ở phiên bản tiếp theo.</div>
+          </div>
         </div>
       </section>
 
-      <!-- 6. GHOST PK -->
-      <section class="view" id="viewPk">
-        <div class="rd-card">
-          <div class="rd-header"><span>🥊 Ghost PK — Đấu Bóng Cao Thủ</span></div>
-          <p class="muted" style="margin:0 0 10px;">Thách đấu đội hình bóng của cao thủ để nhận Bạc & Danh Vọng.</p>
-          <div id="ghostList"></div>
-        </div>
-      </section>
-
-      <!-- 7. SKILL TREE (CẨM NANG CLASS 01 -> 03 + BUFF) -->
+      <!-- 5. KỸ NĂNG (TOÀN BỘ VÕ CÔNG BẬC 1 -> BẬC 3) -->
       <section class="view" id="viewGuide">
         <div class="rd-card">
-          <div class="rd-header"><span>🌳 Skill Tree Võ Lâm (Nhấn vào chiêu để xem)</span></div>
+          <div class="rd-header"><span>📖 Kỹ Năng Võ Lâm (Nhấn vào chiêu để xem & nâng cấp)</span></div>
           <div class="filter-tabs" id="guideFilterTabs"></div>
           <div id="guideGrid"></div>
         </div>
@@ -689,25 +797,85 @@
     </main>
   </div>
 
-  <!-- Modal Tạo Nhân Vật & Giới Thiệu -->
+  <!-- Modal Tạo Nhân Vật (Bỏ chọn hệ) -->
   <div class="modal-backdrop" id="createHeroModal">
     <div class="modal-box">
       <img src="./assets/map/title_cover.jpg" style="width:100%;height:115px;object-fit:cover;border-radius:10px;margin-bottom:8px;" />
       <h3 style="margin:0 0 4px;color:var(--accent-gold);">Võ Lâm Bàn Cờ — Khởi Tạo Nhân Vật</h3>
-      <p class="muted" style="margin:0 0 8px;">Thủ thành Random Dice kết hợp Võ Lâm Truyền Kỳ 1: Cày ải nhặt trang bị, săn Bí Kíp Class 02–03, giao dịch Chợ Trời & Ghost PK.</p>
+      <p class="muted" style="margin:0 0 8px;">Thủ thành Random Dice kết hợp Võ Lâm Truyền Kỳ 1: Cày ải nhặt trang bị, săn Bí Kíp Bậc 2–3, khiêu chiến Boss & nâng cấp kỹ năng.</p>
       <input type="text" id="heroNameInput" placeholder="Nhập danh xưng hiệp khách..." maxlength="20" value="Tiêu Phong" />
-      <div class="el-pick" id="elPickGroup">
-        <div class="el-opt active" data-el="kim">⚔️ Kim</div>
-        <div class="el-opt" data-el="moc">☠️ Mộc</div>
-        <div class="el-opt" data-el="thuy">❄️ Thủy</div>
-        <div class="el-opt" data-el="hoa">🔥 Hỏa</div>
-        <div class="el-opt" data-el="tho">⚡ Thổ</div>
-      </div>
       <button class="btn-rd gold" id="confirmHeroBtn" style="width:100%;padding:11px;font-size:14px;">Bắt Đầu Hành Tẩu</button>
     </div>
   </div>
 
-  <!-- Modal Xem Chi Tiết / Hành Động (Tooltip VLTK 1 & Nâng Cấp Kỹ Năng) -->
+  <!-- Modal Cấu Hình Hệ Thống -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px;color:var(--accent-gold);">⚙️ Cấu Hình Hệ Thống</h3>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid #263247;">
+        <span>Nhạc nền hệ thống</span>
+        <button class="btn-rd" id="toggleBgmBtn">Đang Bật</button>
+      </div>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid #263247;">
+        <span>Âm thanh hiệu ứng & thao tác</span>
+        <button class="btn-rd" id="toggleSfxBtn">Đang Bật</button>
+      </div>
+      <div style="margin:12px 0;">
+        <button class="btn-rd primary" id="openTrainingFromSettingsBtn" style="width:100%;padding:10px;">🧪 Vào Phòng Tập Luyện (Thử Kỹ Năng)</button>
+      </div>
+      <button class="btn-rd" id="settingsCloseBtn" style="width:100%;padding:8px;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Modal Giải Thích Thuật Ngữ (?) -->
+  <div class="modal-backdrop" id="glossaryModal">
+    <div class="modal-box jx1-tooltip-box" style="text-align:left;max-height:80vh;overflow-y:auto;">
+      <h3 style="margin:0 0 8px;color:#fbbf24;">❓ Giải Thích Thuật Ngữ Trong Trò Chơi</h3>
+      <div style="font-size:12px;line-height:1.6;color:#d1d5db;">
+        <p><strong style="color:#4ade80;">• Thể lực:</strong> Dùng để vào ải luyện công (tốn 10 Thể lực mỗi lượt, tối đa 150, tự hồi phục 5 Thể lực mỗi phút).</p>
+        <p><strong style="color:#fbbf24;">• Bạc:</strong> Tiền tệ chính dùng để nâng cấp kỹ năng và mua vật phẩm trong Cửa Hàng.</p>
+        <p><strong style="color:#60a5fa;">• Bậc kỹ năng (Bậc 1 / Bậc 2 / Bậc 3):</strong> Phân cấp võ công. Kỹ năng Bậc 2 và Bậc 3 cần nhặt hoặc mua Bí Kíp để lĩnh ngộ.</p>
+        <p><strong style="color:#c084fc;">• Mảnh kỹ năng (Lục / Xanh dương / Vàng):</strong> Rơi sau khi vượt ải cho chính 5 kỹ năng mang vào trận, kết hợp với Bạc để tăng cấp kỹ năng (tối đa Cấp 20).</p>
+        <p><strong style="color:#f87171;">• Khắc hệ Ngũ Hành:</strong> Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim — gây thêm 20% sát thương khi khắc hệ quái.</p>
+        <p><strong style="color:#fde68a;">• Hợp Nhất & Nâng Cấp Trong Trận:</strong> Kéo 2 ô kỹ năng giống nhau cùng số sao để hợp nhất lên sao cao hơn; nhấn vào ô kỹ năng dưới thanh đội hình để tăng cấp tạm thời trong trận bằng Linh Khí.</p>
+      </div>
+      <button class="btn-rd" id="glossaryCloseBtn" style="width:100%;padding:8px;margin-top:8px;">Đã Hiểu</button>
+    </div>
+  </div>
+
+  <!-- Modal Tổng Thể Bản Đồ -->
+  <div class="modal-backdrop" id="mapOverviewModal">
+    <div class="modal-box" style="text-align:left;max-height:82vh;overflow-y:auto;">
+      <h3 style="margin:0 0 8px;color:#fbbf24;">🗺️ Tổng Thể Bản Đồ Võ Lâm (Cấp 1x – 9x+)</h3>
+      <div id="mapOverviewBody"></div>
+      <button class="btn-rd" id="mapOverviewCloseBtn" style="width:100%;padding:8px;margin-top:10px;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Modal Khiêu Chiến Boss -->
+  <div class="modal-backdrop" id="bossModal">
+    <div class="modal-box" style="text-align:left;max-height:84vh;overflow-y:auto;">
+      <h3 style="margin:0 0 4px;color:#fbbf24;">👹 Khiêu Chiến Boss Giang Hồ</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:11.5px;">Mỗi cấp Boss chỉ được khiêu chiến tối đa 1 lần mỗi ngày theo khung giờ mở cửa.</p>
+      <div id="bossListBody"></div>
+      <button class="btn-rd" id="bossCloseBtn" style="width:100%;padding:8px;margin-top:8px;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Modal Hướng Dẫn Tân Thủ Trong Trận -->
+  <div class="modal-backdrop" id="battleTutorialModal">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 8px;color:#fbbf24;">📜 Hướng Dẫn Thao Tác Chiến Đấu</h3>
+      <div style="font-size:12.5px;line-height:1.6;color:#e2e8f0;margin-bottom:12px;">
+        <p><strong>1. Triệu hồi lần đầu:</strong> Lần triệu hồi đầu tiên luôn ra <strong>Kỹ năng Công</strong> để bạn thủ đợt quái đầu.</p>
+        <p><strong>2. Hợp Nhất (Merge):</strong> Kéo <strong>2 ô kỹ năng giống nhau cùng số sao (★)</strong> chồng lên nhau để nâng lên bậc sao cao hơn và đánh nhanh hơn.</p>
+        <p><strong>3. Tăng cấp kỹ năng trong trận:</strong> Khi đủ Linh Khí, nhấn trực tiếp vào <strong>ô kỹ năng ở thanh dưới cùng</strong> để tăng cấp tạm thời cho toàn bộ ô cùng loại trên bàn cờ.</p>
+      </div>
+      <button class="btn-rd gold" id="battleTutorialOkBtn" style="width:100%;padding:10px;">Đã Hiểu & Bắt Đầu Chiến Đấu</button>
+    </div>
+  </div>
+
+  <!-- Modal Xem Chi Tiết / Hành Động -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-box jx1-tooltip-box">
       <h3 id="detailTitle" style="margin:0 0 6px;font-size:15px;">Thông tin</h3>
@@ -717,12 +885,15 @@
     </div>
   </div>
 
-  <!-- Modal Kết Quả Trận Đấu -->
+  <!-- Modal Kết Quả Trận Đấu (Làm mới / Rời khỏi bản đồ) -->
   <div class="modal-backdrop" id="resultModal">
     <div class="modal-box">
       <h3 id="resultTitle" style="margin:0 0 8px;color:var(--accent-gold);">Thắng Lợi!</h3>
       <div id="resultBody" class="muted" style="margin-bottom:14px;line-height:1.6;"></div>
-      <button class="btn-rd gold" id="resultOkBtn" style="width:100%;padding:10px;">Nhận Thưởng & Về Bản Đồ</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-rd gold" id="resultReplayBtn" style="padding:10px;">Làm mới</button>
+        <button class="btn-rd" id="resultOkBtn" style="padding:10px;">Rời khỏi bản đồ</button>
+      </div>
     </div>
   </div>
 
@@ -731,7 +902,7 @@
     import { loadAllAssets } from './src/engine/assetLoader.js';
     import { JX1DiceGame } from './src/engine/game.js';
     import { SoundEngine } from './src/audio/soundEngine.js';
-    import { RPGStateManager, STAGES, EQUIP_SLOTS, RARITIES, GHOST_RIVALS } from './src/rpg/playerState.js';
+    import { RPGStateManager, MAP_TIERS, STAGES, EQUIP_SLOTS, RARITIES, BOSS_CHALLENGES } from './src/rpg/playerState.js';
 
     const sound = new SoundEngine();
     const rpg = new RPGStateManager();
@@ -740,21 +911,73 @@
     let game = null;
     let currentView = 'viewMap';
     let selectedStageId = 1;
+    let activeBossTier = 0;
     let isTrainingView = false;
-    let activeGhost = null;
-    let ghostKills = 0;
-    let ghostTimer = 0;
-    let trainFilter = 'all';
-    let heroSkillFilter = 'all';
-    let guideFilter = 'all';
-    let selectedEquipSkillId = null;
+    let openMapTiers = { '1x': true };
+
+    function fmtTimeMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function fmtTimeHMS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function classColor(classNum) {
+      if (classNum === 3) return '#fbbf24';
+      if (classNum === 2) return '#60a5fa';
+      return '#4ade80';
+    }
+
+    function classLabel(classNum) {
+      return `Bậc ${classNum || 1}`;
+    }
+
+    function shardColor(classNum) {
+      if (classNum === 3) return '#fbbf24';
+      if (classNum === 2) return '#60a5fa';
+      return '#4ade80';
+    }
 
     function toast(msg) {
       const el = document.getElementById('toastBar');
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function triggerRewardFloatAnimation(rewards) {
+      const layer = document.getElementById('rewardFloatLayer');
+      if (!layer) return;
+      const chips = [];
+      chips.push({ html: `<img src="./img/icon/res_bac.svg" /> +${rewards.silver.toLocaleString('vi-VN')} Bạc`, delay: 0 });
+      if (rewards.equipItem) {
+        const rar = RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0];
+        const iconHtml = rewards.equipItem.icon ? `<img src="./${rewards.equipItem.icon}" />` : '<span>⚔️</span>';
+        chips.push({ html: `${iconHtml} <span style="color:${rar.color};">${rewards.equipItem.name}</span>`, delay: 320 });
+      }
+      if (rewards.bookDrop) {
+        const bkIcon = rewards.bookDrop.classNum === 3 ? './img/icon/bi_kip_cap03.png' : './img/icon/bi_kip_cap2.webp';
+        chips.push({ html: `<img src="./${bkIcon}" /> <span style="color:${classColor(rewards.bookDrop.classNum)};">Bí Kíp: ${rewards.bookDrop.name}</span>`, delay: 640 });
+      }
+      chips.forEach((c, idx) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.className = 'reward-float-chip';
+          div.style.top = `${48 - idx * 6}%`;
+          div.innerHTML = c.html;
+          layer.appendChild(div);
+          setTimeout(() => div.remove(), 2300);
+        }, c.delay);
+      });
     }
 
     function renderActiveView(viewId = currentView) {
@@ -762,160 +985,182 @@
       renderTopBar();
       if (viewId === 'viewMap') renderMapView();
       else if (viewId === 'viewHero') renderHeroView();
-      else if (viewId === 'viewBag') renderBagView();
       else if (viewId === 'viewMarket') renderMarketView();
-      else if (viewId === 'viewPk') renderPkView();
       else if (viewId === 'viewGuide') renderGuideView();
-      else if (viewId === 'viewArena') renderDeckBar('deckBar');
+      else if (viewId === 'viewArena' && isTrainingView) renderTrainCatalog();
     }
 
     function switchView(viewId, trainMode = false) {
-      try {
-        sound.playSfx('click', 0.35);
-        sound.startBgm();
-        currentView = viewId;
-        isTrainingView = trainMode;
+      currentView = viewId;
+      isTrainingView = trainMode;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewId);
+      });
+      document.getElementById('mainTopNav').style.display = viewId === 'viewArena' ? 'none' : 'grid';
+      document.getElementById('trainPanel').classList.toggle('show', viewId === 'viewArena' && trainMode);
+
+      if (viewId === 'viewArena') {
+        game.paused = false;
+      } else {
         if (game) {
-          if (viewId !== 'viewArena') {
-            game.paused = true;
-          } else if (!game.stageCompleted && !game.gameOver) {
-            game.paused = false;
-          }
+          game.reset();
+          game.paused = true;
         }
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        const targetView = document.getElementById(viewId);
-        if (targetView) targetView.classList.add('active');
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        if (trainMode) {
-          document.getElementById('navTrainBtn').classList.add('active');
-        } else {
-          const match = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
-          if (match) match.classList.add('active');
-        }
-        document.getElementById('trainPanel').classList.toggle('show', trainMode);
         renderActiveView(viewId);
-      } catch (err) {
-        console.error('switchView error:', err);
       }
     }
 
     function showDetailModal(title, html, actions = []) {
       document.getElementById('detailTitle').innerHTML = title;
       document.getElementById('detailBody').innerHTML = html;
-      const actBox = document.getElementById('detailActions');
-      actBox.innerHTML = '';
+      const act = document.getElementById('detailActions');
+      act.innerHTML = '';
       for (const a of actions) {
         const b = document.createElement('button');
         b.className = `btn-rd ${a.cls || ''}`;
         b.style.flex = '1';
         b.textContent = a.label;
-        b.onclick = () => { a.onClick(); };
-        actBox.appendChild(b);
+        b.onclick = () => {
+          sound.playSfx('click', 0.35);
+          a.onClick();
+        };
+        act.appendChild(b);
       }
       document.getElementById('detailModal').classList.add('show');
     }
 
     function showSkillModal(t, allowActions = true) {
-      if (!t) return;
-      const unlocked = rpg.data ? !!rpg.data.unlockedSkills[t.id] : true;
-      const lv = rpg.data ? (rpg.data.skillLevels[t.id] || 1) : 1;
-      const shards = rpg.data ? (rpg.data.skillShards[t.id] || 0) : 0;
-      const inDeck = rpg.data ? rpg.data.deck.includes(t.id) : false;
-      const cost = rpg.data ? rpg.getUpgradeCost(t.id) : { silver: 0, shards: 0 };
+      const unlocked = !!rpg.data.unlockedSkills[t.id];
+      const lv = rpg.data.skillLevels[t.id] || 1;
+      const shards = rpg.data.skillShards[t.id] || 0;
+      const cost = rpg.getUpgradeCost(t.id);
+      const eq = rpg.getSkillEquipTotals(t.id);
+      const equippedObj = rpg.data.skillEquipments?.[t.id] || {};
+      const inDeck = rpg.data.deck.includes(t.id);
 
+      const baseDmg = t.baseDamage || 0;
+      const lvBonusDmg = Math.round(baseDmg * (lv - 1) * 0.14);
+      const eqBonusDmg = Math.round((baseDmg + lvBonusDmg) * (eq.dmgPct || 0));
+      const totalDmg = baseDmg + lvBonusDmg + eqBonusDmg;
+
+      const baseInterval = t.interval || 1;
+      const eqSpd = eq.spdPct || 0;
+      const effInterval = +(baseInterval / (1 + eqSpd)).toFixed(2);
+
+      const eqLines = EQUIP_SLOTS.map(s => {
+        const item = equippedObj[s.key];
+        const r = item ? (RARITIES.find(x => x.id === item.rarity) || RARITIES[0]) : null;
+        return `<div class="jx1-tip-line">${s.label}: <span style="color:${r ? r.color : '#6b7280'};">${item ? item.name : 'Trống'}</span></div>`;
+      }).join('');
+
+      const b3Note = t.classNum === 3
+        ? `<div class="jx1-tip-gold" style="margin:6px 0;font-weight:800;">📜 Lĩnh ngộ bí kíp bậc 3</div>`
+        : '';
+
+      const html = `
+        <div class="jx1-tip-muted">Hệ: ${(t.element || '').toUpperCase()} · <span style="color:${classColor(t.classNum)};font-weight:800;">${classLabel(t.classNum)}</span> · ${t.role === 'cast' ? 'Kỹ năng Công' : 'Kỹ năng Hỗ Trợ / Buff'}</div>
+        ${b3Note}
+        <div class="jx1-tip-white" style="margin:6px 0;">${t.desc || 'Kỹ năng đặc trưng võ lâm.'}</div>
+        <div class="jx1-tip-line">Cấp hiện tại: <strong class="jx1-tip-gold">Cấp ${lv}/20</strong></div>
+        <div class="jx1-tip-line">Mảnh kỹ năng: <strong style="color:${shardColor(t.classNum)};">${shards} mảnh</strong></div>
+        ${t.role === 'cast' ? `
+          <div style="margin:6px 0;padding:6px;background:rgba(15,23,42,0.7);border-radius:6px;">
+            <div class="jx1-tip-blue">• Sát thương cơ bản: <strong>${baseDmg}</strong></div>
+            <div class="jx1-tip-blue">• Cộng từ Cấp kỹ năng (Cấp ${lv}): <strong>+${lvBonusDmg}</strong></div>
+            <div class="jx1-tip-blue">• Cộng từ Trang bị (${Math.round((eq.dmgPct || 0) * 100)}%): <strong>+${eqBonusDmg}</strong></div>
+            <div class="jx1-tip-gold">• Tổng sát thương hiển thị: <strong>${totalDmg}</strong></div>
+            <div class="jx1-tip-blue">• Tốc độ xuất chiêu: <strong>${effInterval} giây/lần</strong> (gốc ${baseInterval}s, trang bị +${Math.round(eqSpd * 100)}%)</div>
+          </div>
+        ` : `
+          <div style="margin:6px 0;padding:6px;background:rgba(15,23,42,0.7);border-radius:6px;">
+            <div class="jx1-tip-blue">• Hiệu lực Hỗ trợ / Giảm giáp từ Trang bị: <strong>+${Math.round((eq.buffPowerPct || 0) * 100)}%</strong></div>
+            <div class="jx1-tip-blue">• Tốc độ thi triển: <strong>${effInterval} giây/lần</strong></div>
+          </div>
+        `}
+        <div style="margin-top:6px;">${eqLines}</div>
+        ${unlocked && lv < 20 ? `<div class="jx1-tip-gold" style="margin-top:6px;">Chi phí nâng Cấp ${lv + 1}: ${cost.shards} Mảnh + ${cost.silver.toLocaleString('vi-VN')} Bạc</div>` : ''}
+        ${!unlocked ? `<div class="jx1-tip-muted" style="margin-top:6px;">Chưa lĩnh ngộ — Hãy săn Bí Kíp khi đi ải hoặc mua tại Cửa Hàng!</div>` : ''}
+      `;
       const actions = [];
-      if (allowActions && rpg.data) {
+      if (allowActions && unlocked) {
         actions.push({
-          label: inDeck ? 'Gỡ khỏi Deck' : '+ Đưa vào Deck',
-          cls: inDeck ? 'danger' : 'primary',
+          label: inDeck ? 'Đang trong Đội Hình' : '+ Đưa vào Đội Hình',
+          cls: inDeck ? '' : 'primary',
           onClick: () => {
-            const r = rpg.toggleDeckSkill(t.id);
-            sound.playSfx(r.ok ? 'click' : 'fail', 0.35);
-            toast(r.msg);
-            document.getElementById('detailModal').classList.remove('show');
+            const res = rpg.toggleDeckSkill(t.id);
+            toast(res.msg);
             renderAllViews();
+            document.getElementById('detailModal').classList.remove('show');
           }
         });
-        if (unlocked && lv < 20) {
+        if (lv < 20) {
           actions.push({
-            label: `Luyện (${cost.silver}B · ${cost.shards}M)`,
+            label: `Nâng Cấp (${cost.shards} Mảnh)`,
             cls: 'gold',
             onClick: () => {
-              const r = rpg.upgradeSkill(t.id);
-              sound.playSfx(r.ok ? 'reward' : 'fail', 0.4);
-              toast(r.msg);
-              renderAllViews();
-              showSkillModal(t, allowActions);
+              const res = rpg.upgradeSkill(t.id);
+              toast(res.msg);
+              if (res.ok) {
+                sound.playSfx('upgrade', 0.45);
+                renderAllViews();
+                showSkillModal(t, allowActions);
+              }
             }
           });
         }
       }
-
-      showDetailModal(
-        `<img src="${t.icon}" style="width:24px;height:24px;vertical-align:middle;margin-right:6px;" /><span style="color:#ffd84d;">${t.name}</span>`,
-        `<div class="jx1-tip-white">Hệ: ${t.elementLabel} · Class 0${t.classNum || 1} · Hồi chiêu: ${t.cooldown}s</div>
-         <div class="jx1-tip-blue">Trạng thái: ${unlocked ? `Đã học (Lv.${lv}/20 · ${shards} Mảnh)` : 'Chưa mở (Rớt ải C2: 1%, C3: 0.5%)'}</div>
-         <div class="jx1-tip-blue">Sát thương: Lv.1 = ${t.damageLv1 || t.damage} → Lv.20 = ${t.damageLv20 || t.damage}</div>
-         <div class="jx1-tip-muted" style="margin-top:6px;">${t.desc || 'Mở khóa hiệu ứng mạnh tại mốc Lv.10 và Lv.20.'}</div>`,
-        actions
-      );
+      showDetailModal(`<span style="color:${classColor(t.classNum)};">${t.name}</span>`, html, actions);
     }
 
-    function showItemDetail(it, targetSkillId = null) {
-      if (!it) return;
+    function showItemDetail(it, equippedSkillId = null) {
       const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
-      const titleColor = it.rarity >= 4 ? '#ffd84d' : (it.rarity >= 2 ? '#7e98ff' : '#f2f2f2');
-      const slotInfo = EQUIP_SLOTS.find(s => s.key === it.slotKey)?.label || 'Trang Bị';
-      const lines = [];
-      if (it.stats.dmgPct) lines.push(`<div class="jx1-tip-blue">Sát thương kỹ năng: +${Math.round(it.stats.dmgPct * 100)}%</div>`);
-      if (it.stats.spdPct) lines.push(`<div class="jx1-tip-blue">Tốc độ xuất chiêu: +${Math.round(it.stats.spdPct * 100)}%</div>`);
-      if (it.stats.critPct) lines.push(`<div class="jx1-tip-blue">Tỉ lệ hội tâm: +${Math.round(it.stats.critPct * 100)}%</div>`);
-      if (it.stats.armorPenPct) lines.push(`<div class="jx1-tip-blue">Xuyên kháng Ngũ Hành: +${Math.round(it.stats.armorPenPct * 100)}%</div>`);
-      if (it.stats.buffPowerPct) lines.push(`<div class="jx1-tip-blue">Hiệu lực hỗ trợ (Buff): +${Math.round(it.stats.buffPowerPct * 100)}%</div>`);
+      const slot = EQUIP_SLOTS.find(s => s.key === it.slotKey);
+      const statLines = [];
+      if (it.stats.dmgPct) statLines.push(`<div class="jx1-tip-blue">Sát thương: +${Math.round(it.stats.dmgPct * 100)}%</div>`);
+      if (it.stats.spdPct) statLines.push(`<div class="jx1-tip-blue">Tốc độ xuất chiêu: +${Math.round(it.stats.spdPct * 100)}%</div>`);
+      if (it.stats.critPct) statLines.push(`<div class="jx1-tip-blue">Tỷ lệ chí mạng: +${Math.round(it.stats.critPct * 100)}%</div>`);
+      if (it.stats.armorPenPct) statLines.push(`<div class="jx1-tip-blue">Xuyên giáp: +${Math.round(it.stats.armorPenPct * 100)}%</div>`);
+      if (it.stats.buffPowerPct) statLines.push(`<div class="jx1-tip-blue">Hiệu lực Hỗ trợ: +${Math.round(it.stats.buffPowerPct * 100)}%</div>`);
 
+      const html = `
+        <div class="jx1-tip-muted">Loại: ${slot?.label || 'Trang bị'} · Phẩm chất: <span style="color:${r.color};font-weight:800;">${r.name}</span></div>
+        <div class="jx1-tip-white" style="margin:6px 0;">Không yêu cầu đẳng cấp — Kéo thả trực tiếp vào ô dưới kỹ năng để kích hoạt.</div>
+        ${statLines.join('')}
+      `;
       const actions = [];
-      if (targetSkillId) {
-        const ts = TALISMAN_MAP[targetSkillId];
+      if (equippedSkillId) {
         actions.push({
-          label: `Gắn vào ${ts?.shortName || 'Chiêu'}`,
-          cls: 'primary',
+          label: 'Tháo về Túi đồ',
+          cls: 'danger',
           onClick: () => {
-            const res = rpg.equipItemToSkill(it.uid, targetSkillId);
-            sound.playSfx(res.ok ? 'click' : 'fail', 0.4);
-            toast(res.msg);
+            rpg.unequipFromSkill(equippedSkillId, it.slotKey);
             document.getElementById('detailModal').classList.remove('show');
-            renderBagView();
-          }
-        });
-        actions.push({
-          label: `Rao bán (${it.price}B)`,
-          cls: 'gold',
-          onClick: () => {
-            const rSell = rpg.listEquipOnMarket(it.uid, it.price);
-            sound.playSfx('reward', 0.4);
-            toast(rSell.msg);
-            document.getElementById('detailModal').classList.remove('show');
-            renderBagView();
+            renderHeroView();
+            toast('Đã tháo trang bị về Túi đồ!');
           }
         });
       }
-
-      showDetailModal(
-        `<span style="color:${titleColor};">${it.name} [${r.name}]</span>`,
-        `<div class="jx1-tip-white">Loại trang bị: ${slotInfo}</div>
-         <div class="jx1-tip-white" style="margin-bottom:8px;">Gắn trực tiếp vào Kỹ Năng Công hoặc Buff</div>
-         ${lines.join('')}
-         <div class="jx1-tip-muted" style="margin-top:8px;">Giá tham khảo Chợ Trời: ${it.price} Bạc</div>`,
-        actions
-      );
+      showDetailModal(`<span style="color:${r.color};">${it.name}</span>`, html, actions);
     }
 
     function renderTopBar() {
       if (!rpg.data) return;
+      const stam = rpg.getStaminaStatus();
       document.getElementById('heroNameTop').textContent = rpg.data.name;
-      document.getElementById('heroElemTop').textContent = rpg.data.element;
-      document.getElementById('silverVal').textContent = rpg.data.silver;
-      document.getElementById('repVal').textContent = rpg.data.reputation;
+      document.getElementById('heroUidTop').textContent = `UID: ${rpg.data.uid}`;
+      document.getElementById('silverVal').textContent = rpg.data.silver.toLocaleString('vi-VN');
+      document.getElementById('staminaVal').textContent = `${stam.current}/${stam.max}`;
+    }
+
+    function updateBossCornerCountdown() {
+      if (!rpg.data) return;
+      const b2 = rpg.getBossWindowStatus(2);
+      const b3 = rpg.getBossWindowStatus(3);
+      const b2Txt = b2.isOpen ? 'Tinh Anh: Đang mở' : `Tinh Anh: ${fmtTimeHMS(b2.nextOpenSec)}`;
+      const b3Txt = b3.isOpen ? 'Hoàng Kim: Đang mở' : `Hoàng Kim: ${fmtTimeHMS(b3.nextOpenSec)}`;
+      document.getElementById('bossCornerCountdown').textContent = `${b2Txt} · ${b3Txt}`;
     }
 
     function renderMapView() {
@@ -923,616 +1168,751 @@
       const list = document.getElementById('stageList');
       pins.innerHTML = '';
       list.innerHTML = '';
-      for (const st of STAGES) {
-        const unlocked = st.id <= rpg.data.highestStage;
-        const pin = document.createElement('button');
-        pin.className = `map-pin ${unlocked ? '' : 'locked'} ${st.id === selectedStageId ? 'selected' : ''}`;
-        pin.style.left = `${st.x}%`;
-        pin.style.top = `${st.y}%`;
-        pin.textContent = `${st.id}. ${st.name}`;
-        pin.onclick = () => { if (unlocked) { selectedStageId = st.id; renderMapView(); } };
-        pins.appendChild(pin);
 
-        const card = document.createElement('div');
-        card.className = 'stage-item';
-        card.innerHTML = `
-          <div>
-            <strong>Ải ${st.id}: ${st.name}</strong>
-            <div class="muted">${st.waves} Wave · +${st.rewardSilver} Bạc · Mảnh Deck · Bí Kíp 1%/0.5%</div>
-          </div>
-          <button class="btn-rd ${unlocked ? 'primary' : ''}" ${unlocked ? '' : 'disabled'}>${unlocked ? '⚔️ Chiến' : '🔒'}</button>
+      STAGES.slice(0, 12).forEach(st => {
+        const p = document.createElement('div');
+        const unlocked = st.id <= rpg.data.highestStage;
+        p.className = `map-pin ${st.id === selectedStageId ? 'active' : ''} ${unlocked ? '' : 'locked'}`;
+        p.style.left = `${st.x}%`;
+        p.style.top = `${st.y}%`;
+        p.textContent = st.id;
+        p.onclick = () => {
+          if (!unlocked) { toast('Cần vượt ải trước để mở khóa!'); return; }
+          selectedStageId = st.id;
+          renderMapView();
+        };
+        pins.appendChild(p);
+      });
+
+      MAP_TIERS.forEach(tierInfo => {
+        const tierStages = STAGES.filter(s => s.tier === tierInfo.id);
+        const acc = document.createElement('div');
+        acc.className = `tier-accordion ${openMapTiers[tierInfo.id] ? 'open' : ''}`;
+
+        const head = document.createElement('div');
+        head.className = 'tier-head';
+        head.innerHTML = `
+          <span>🗺️ ${tierInfo.label} <span class="muted">(${tierStages.length} bản đồ)</span></span>
+          <span style="color:#fbbf24;">${openMapTiers[tierInfo.id] ? '▲' : '▼'}</span>
         `;
-        card.querySelector('button').onclick = () => unlocked && startBattleStage(st);
-        list.appendChild(card);
-      }
+        head.onclick = () => {
+          openMapTiers[tierInfo.id] = !openMapTiers[tierInfo.id];
+          renderMapView();
+        };
+        acc.appendChild(head);
+
+        const body = document.createElement('div');
+        body.className = 'tier-body';
+        tierStages.forEach(st => {
+          const unlocked = st.id <= rpg.data.highestStage;
+          const card = document.createElement('div');
+          card.className = 'stage-card';
+          card.style.opacity = unlocked ? '1' : '0.55';
+          card.innerHTML = `
+            <div class="row-between">
+              <div>
+                <div style="font-weight:800;font-size:12.5px;">Ải ${st.id}: ${st.name}</div>
+                <div class="muted" style="font-size:10.5px;">${st.waves} đợt quái · Thưởng ${st.rewardSilver.toLocaleString('vi-VN')} Bạc · Tốn 10 Thể lực</div>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <button class="btn-rd stage-detail-btn" style="padding:5px 8px;font-size:11px;">Chi tiết</button>
+                <button class="btn-rd ${unlocked ? 'gold' : ''} stage-play-btn" style="padding:6px 10px;font-size:11.5px;">${unlocked ? 'Luyện' : 'Khóa'}</button>
+              </div>
+            </div>
+            <div class="stage-detail-box">
+              <div>• <strong>Khuyến khích:</strong> <span style="color:${classColor(st.recommendedClass)};">${st.recommended}</span></div>
+              <div>• <strong>Cấu trúc:</strong> 15 đợt quái (Boss xuất hiện ở đợt 5, 10, 15).</div>
+              <div>• <strong>Vật phẩm rơi:</strong> ${st.dropsInfo}</div>
+            </div>
+          `;
+          card.querySelector('.stage-detail-btn').onclick = () => {
+            card.querySelector('.stage-detail-box').classList.toggle('open');
+          };
+          card.querySelector('.stage-play-btn').onclick = () => {
+            if (!unlocked) { toast('Hãy vượt ải trước để mở bản đồ này!'); return; }
+            startBattleStage(st);
+          };
+          body.appendChild(card);
+        });
+        acc.appendChild(body);
+        list.appendChild(acc);
+      });
+      updateBossCornerCountdown();
     }
 
     function makePointerDraggable(el, { dragType, payload, ghostHtml, onTap, onDrop }) {
-      el.style.touchAction = 'none';
       el.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.button && e.button !== 0) return;
         const startX = e.clientX;
         const startY = e.clientY;
         let dragging = false;
         let ghost = null;
-        let curHover = null;
-
-        const clearHover = () => {
-          if (curHover) { curHover.classList.remove('drop-hover'); curHover = null; }
-        };
+        let lastHover = null;
 
         const onMove = (ev) => {
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
-          if (!dragging && Math.hypot(dx, dy) >= 8) {
+          if (!dragging && Math.hypot(dx, dy) > 8) {
             dragging = true;
             ghost = document.createElement('div');
             ghost.className = 'drag-ghost';
             ghost.innerHTML = ghostHtml;
             document.body.appendChild(ghost);
           }
-          if (dragging) {
-            ev.preventDefault();
+          if (dragging && ghost) {
             ghost.style.left = `${ev.clientX}px`;
             ghost.style.top = `${ev.clientY}px`;
-            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop-type]');
-            clearHover();
-            if (target && target.dataset.dropType === dragType) {
-              curHover = target;
-              curHover.classList.add('drop-hover');
-            }
+            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(`[data-drop-${dragType}]`);
+            if (lastHover && lastHover !== target) lastHover.classList.remove('drop-hover');
+            if (target) target.classList.add('drop-hover');
+            lastHover = target;
           }
         };
 
         const onUp = (ev) => {
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
-          window.removeEventListener('pointercancel', onUp);
-          clearHover();
-          if (ghost) { ghost.remove(); ghost = null; }
+          if (lastHover) lastHover.classList.remove('drop-hover');
+          if (ghost) ghost.remove();
           if (!dragging) {
-            if (onTap) onTap(ev);
-          } else {
-            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop-type]');
-            if (target && target.dataset.dropType === dragType && onDrop) {
-              onDrop(target, payload);
-            }
+            if (onTap) onTap();
+            return;
+          }
+          const dropEl = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(`[data-drop-${dragType}]`);
+          if (dropEl && onDrop) {
+            onDrop(dropEl, payload);
           }
         };
 
-        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
-        window.addEventListener('pointercancel', onUp);
       });
     }
 
     function renderDeckBar(containerId) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = '';
-      const deck = rpg.data ? rpg.data.deck : [];
-      const isHeroDeck = containerId === 'heroDeckPreview';
-      for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
-        const id = deck[slotIdx];
-        const t = id ? TALISMAN_MAP[id] : null;
-        const card = document.createElement('div');
-        card.className = 'dice-tile';
-        if (isHeroDeck) {
-          card.dataset.dropType = 'deck-skill';
-          card.dataset.slotIndex = String(slotIdx);
-        }
-        if (t) {
-          const lv = rpg.data.skillLevels[id] || 1;
-          card.style.borderColor = t.border || '#3d4f6e';
-          card.innerHTML = `<img src="${t.icon}" /><div class="dt-name">${t.shortName}</div><div class="dt-lv">Lv.${lv}</div>`;
-          if (isHeroDeck) {
-            makePointerDraggable(card, {
-              dragType: 'deck-skill',
-              payload: { talismanId: t.id, fromSlot: slotIdx },
-              ghostHtml: `<img src="${t.icon}" style="width:22px;height:22px;" /><span>${t.shortName}</span>`,
-              onTap: () => showSkillModal(t, true),
-              onDrop: (targetEl, pl) => {
-                const toIdx = Number(targetEl.dataset.slotIndex);
-                if (pl.fromSlot != null) {
-                  rpg.swapDeckSlots(pl.fromSlot, toIdx);
-                  sound.playSfx('click', 0.3);
-                  renderAllViews();
-                }
-              }
-            });
-          } else {
-            card.onclick = () => {
-              if (isTrainingView && game) game.summonDice(t.id);
-              else showSkillModal(t, false);
-            };
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      const deckIds = rpg.data ? rpg.data.deck : ['kim_skill_360do_v_o_tu_o_ng_tra_m_class01', 'moc_skill_360do_tie_u_ly_phi_dao_class_01', 'buff_thanh_am', 'buff_tuy_diep', 'debuff_sau_vo_hinh'];
+      deckIds.forEach((id) => {
+        const t = TALISMAN_MAP[id];
+        if (!t) return;
+        const lv = game?.deckLevels?.[id] || 1;
+        const cost = 100 * lv;
+        const div = document.createElement('div');
+        div.className = 'deck-slot';
+        div.style.borderColor = t.color;
+        div.innerHTML = `
+          <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+          <div class="nm">${t.shortName}</div>
+          <div class="lv">Cấp ${lv} (${cost})</div>
+        `;
+        div.onclick = () => {
+          if (game && currentView === 'viewArena') {
+            sound.playSfx('upgrade', 0.4);
+            game.upgradeDeckDice(id);
+            renderDeckBar(containerId);
           }
-        } else {
-          card.style.opacity = '0.45';
-          card.innerHTML = `<div class="dt-name" style="padding:14px 0;">Ô #${slotIdx + 1}</div>`;
-        }
-        el.appendChild(card);
-      }
+        };
+        box.appendChild(div);
+      });
     }
 
     function makeFilterTabs(containerId, current, onChange) {
-      const tabs = [['all', 'Tất cả'], ['kim', 'Kim'], ['moc', 'Mộc'], ['thuy', 'Thủy'], ['hoa', 'Hỏa'], ['tho', 'Thổ'], ['buff', 'Buff']];
-      const el = document.getElementById(containerId);
-      el.innerHTML = '';
-      tabs.forEach(([k, label]) => {
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      const opts = [['all', 'Tất cả'], ['kim', 'Kim'], ['moc', 'Mộc'], ['thuy', 'Thủy'], ['hoa', 'Hỏa'], ['tho', 'Thổ'], ['buff', 'Hỗ Trợ']];
+      opts.forEach(([k, label]) => {
         const b = document.createElement('button');
-        b.className = `ftab ${current === k ? 'active' : ''}`;
+        b.className = `filter-tab ${current === k ? 'active' : ''}`;
         b.textContent = label;
-        b.onclick = () => { sound.playSfx('click', 0.25); onChange(k); };
-        el.appendChild(b);
+        b.onclick = () => { sound.playSfx('click', 0.2); onChange(k); };
+        box.appendChild(b);
       });
     }
 
     function filterSkills(filterKey) {
-      return TALISMANS.filter(t => {
-        if (filterKey === 'all') return true;
-        if (filterKey === 'buff') return t.role !== 'cast';
-        return t.element === filterKey && t.role === 'cast';
-      });
+      if (filterKey === 'all') return TALISMANS;
+      if (filterKey === 'buff') return TALISMANS.filter(t => t.role !== 'cast');
+      return TALISMANS.filter(t => t.element === filterKey && t.role === 'cast');
     }
 
+    let heroFilter = 'all';
     function renderHeroView() {
-      document.getElementById('heroEquipBonusText').textContent = `${rpg.data.deck.length}/5 Kỹ năng`;
-      renderDeckBar('heroDeckPreview');
-      makeFilterTabs('heroSkillTabs', heroSkillFilter, (k) => { heroSkillFilter = k; renderHeroView(); });
+      const preview = document.getElementById('heroDeckPreview');
+      preview.innerHTML = '';
 
-      const grid = document.getElementById('heroSkillGrid');
-      grid.innerHTML = '';
-      for (const t of filterSkills(heroSkillFilter)) {
-        const unlocked = !!rpg.data.unlockedSkills[t.id];
-        const lv = rpg.data.skillLevels[t.id] || 1;
-        const shards = rpg.data.skillShards[t.id] || 0;
-        const inDeck = rpg.data.deck.includes(t.id);
-        const tile = document.createElement('div');
-        tile.className = `col-tile ${inDeck ? 'in-deck' : ''} ${unlocked ? '' : 'locked'}`;
-        tile.innerHTML = `
-          <img src="${t.icon}" />
-          <div class="ct-name">${t.shortName}</div>
-          <div class="ct-meta">${unlocked ? `Lv.${lv} · 🧩${shards}` : `C${t.classNum || 1} · 🔒`}</div>
+      const castCol = document.createElement('div');
+      castCol.className = 'deck-side-col cast-2';
+      const divider = document.createElement('div');
+      divider.className = 'deck-divider';
+      const buffCol = document.createElement('div');
+      buffCol.className = 'deck-side-col buff-3';
+
+      rpg.data.deck.forEach((id, idx) => {
+        const t = TALISMAN_MAP[id];
+        const lv = rpg.data.skillLevels[id] || 1;
+        const unit = document.createElement('div');
+        unit.className = 'deck-unit';
+
+        const skillSlot = document.createElement('div');
+        skillSlot.className = 'deck-slot';
+        skillSlot.dataset.dropSkill = String(idx);
+        skillSlot.style.borderColor = t?.color || '#475569';
+        skillSlot.innerHTML = `
+          <div style="font-size:8px;color:${idx < 2 ? '#fca5a5' : '#93c5fd'};font-weight:800;">${idx < 2 ? `CÔNG #${idx + 1}` : `BUFF #${idx - 1}`}</div>
+          <img src="${t?.icon || ''}" onerror="this.style.visibility='hidden'" />
+          <div class="nm">${t?.shortName || 'Trống'}</div>
+          <div class="lv">Cấp ${lv}</div>
         `;
-        if (unlocked) {
-          makePointerDraggable(tile, {
-            dragType: 'deck-skill',
-            payload: { talismanId: t.id, fromSlot: null },
-            ghostHtml: `<img src="${t.icon}" style="width:22px;height:22px;" /><span>${t.shortName}</span>`,
-            onTap: () => showSkillModal(t, true),
-            onDrop: (targetEl, pl) => {
-              const toIdx = Number(targetEl.dataset.slotIndex);
-              const res = rpg.setDeckSlot(toIdx, pl.talismanId);
-              sound.playSfx(res.ok ? 'reward' : 'fail', 0.35);
-              toast(res.msg);
-              renderAllViews();
-            }
-          });
-        } else {
-          tile.onclick = () => showSkillModal(t, true);
-        }
-        grid.appendChild(tile);
-      }
-    }
-
-    function renderBagView() {
-      const selEl = document.getElementById('equipSkillSelect');
-      const learned = TALISMANS.filter(t => rpg.data.unlockedSkills[t.id]);
-      if (!selectedEquipSkillId || !rpg.data.unlockedSkills[selectedEquipSkillId]) {
-        selectedEquipSkillId = rpg.data.deck[0] || learned[0]?.id;
-      }
-      selEl.innerHTML = learned.map(t =>
-        `<option value="${t.id}" ${t.id === selectedEquipSkillId ? 'selected' : ''}>${t.name} (${t.role === 'cast' ? 'Công' : 'Buff'})</option>`
-      ).join('');
-      selEl.onchange = () => { selectedEquipSkillId = selEl.value; renderBagView(); };
-
-      const targetSkill = TALISMAN_MAP[selectedEquipSkillId];
-      const tot = rpg.getSkillEquipTotals(selectedEquipSkillId);
-      document.getElementById('skillEquipSummary').textContent = targetSkill
-        ? `+${Math.round(tot.dmgPct * 100)}% Công · +${Math.round(tot.spdPct * 100)}% Tốc · +${Math.round(tot.critPct * 100)}% Crit · +${Math.round(tot.buffPowerPct * 100)}% Buff`
-        : '';
-
-      const eqGrid = document.getElementById('equippedGrid');
-      eqGrid.innerHTML = '';
-      const curGear = rpg.data.skillEquipments?.[selectedEquipSkillId] || {};
-      for (const s of EQUIP_SLOTS) {
-        const it = curGear[s.key];
-        const card = document.createElement('div');
-        card.className = 'jx1-slot-cell';
-        card.dataset.dropType = 'equip-slot';
-        card.dataset.slotKey = s.key;
-        const nameCol = it ? (it.rarity >= 4 ? '#ffd84d' : (it.rarity >= 2 ? '#7e98ff' : '#f2f2f2')) : '#8ea89b';
-        card.style.borderColor = it ? nameCol : '#224a35';
-        card.innerHTML = it
-          ? `<strong style="color:${nameCol};font-size:11px;">${it.name}</strong>
-             <span class="jx1-tip-blue" style="font-size:10px;">+${Math.round(it.stats.dmgPct * 100)}%C · +${Math.round(it.stats.spdPct * 100)}%T</span>
-             <button class="btn-rd" style="padding:3px;font-size:10px;background:#10291e;">Tháo</button>`
-          : `<strong class="jx1-tip-white" style="font-size:11px;">${s.label}</strong><span class="jx1-tip-muted" style="font-size:10px;">Kéo đồ vào đây</span>`;
-        if (it) {
-          makePointerDraggable(card, {
-            dragType: 'bag-unequip',
-            payload: { slotKey: s.key },
-            ghostHtml: `<span style="color:${nameCol};">${it.name}</span>`,
-            onTap: (e) => {
-              if (e.target.tagName === 'BUTTON') {
-                rpg.unequipFromSkill(selectedEquipSkillId, s.key);
-                sound.playSfx('click', 0.3);
-                renderBagView();
+        makePointerDraggable(skillSlot, {
+          dragType: 'skill',
+          payload: { fromSlot: idx, talismanId: id },
+          ghostHtml: `<img src="${t?.icon || ''}" style="width:20px;height:20px;"><span>${t?.shortName || ''}</span>`,
+          onTap: () => { if (t) showSkillModal(t, true); },
+          onDrop: (dropEl, p) => {
+            const toIdx = Number(dropEl.dataset.dropSkill);
+            if (p.fromSlot !== undefined) {
+              if (!rpg.swapDeckSlots(p.fromSlot, toIdx)) {
+                toast('Chỉ hoán đổi được trong nhóm Công hoặc nhóm Hỗ Trợ!');
               } else {
-                showItemDetail(it, null);
+                sound.playSfx('click', 0.3);
+                renderHeroView();
               }
-            },
-            onDrop: () => {
-              rpg.unequipFromSkill(selectedEquipSkillId, s.key);
-              sound.playSfx('click', 0.3);
-              toast(`Đã tháo ${it.name} về Hành Trang!`);
-              renderBagView();
             }
-          });
-        }
-        eqGrid.appendChild(card);
-      }
+          }
+        });
+        unit.appendChild(skillSlot);
+
+        const eqRow = document.createElement('div');
+        eqRow.className = 'equip-mini-row';
+        const eqObj = rpg.data.skillEquipments?.[id] || {};
+        EQUIP_SLOTS.forEach((s) => {
+          const item = eqObj[s.key];
+          const r = item ? (RARITIES.find(x => x.id === item.rarity) || RARITIES[0]) : null;
+          const slotDiv = document.createElement('div');
+          slotDiv.className = 'equip-mini-slot';
+          slotDiv.dataset.dropEquip = `${id}::${s.key}`;
+          slotDiv.title = `${s.label}${item ? `: ${item.name}` : ' (Trống)'}`;
+          if (r) slotDiv.style.borderColor = r.color;
+          const fallbackEmoji = s.key === 'weapon' ? '⚔️' : (s.key === 'pendant' ? '🟢' : '📿');
+          slotDiv.innerHTML = item
+            ? (item.icon ? `<img src="./${item.icon}" />` : `<span>${fallbackEmoji}</span>`)
+            : `<span style="opacity:0.35;font-size:10px;">${fallbackEmoji}</span><span class="slot-tag">${s.key === 'weapon' ? 'VK' : (s.key === 'pendant' ? 'NB' : 'DC')}</span>`;
+          slotDiv.onclick = () => {
+            if (item) showItemDetail(item, id);
+            else toast(`Kéo ${s.label} từ Túi đồ thả vào ô này!`);
+          };
+          eqRow.appendChild(slotDiv);
+        });
+        unit.appendChild(eqRow);
+
+        if (idx < 2) castCol.appendChild(unit);
+        else buffCol.appendChild(unit);
+      });
+
+      preview.appendChild(castCol);
+      preview.appendChild(divider);
+      preview.appendChild(buffCol);
 
       document.getElementById('bagCount').textContent = rpg.data.bag.length;
       const bagGrid = document.getElementById('bagGrid');
       bagGrid.innerHTML = '';
-      bagGrid.dataset.dropType = 'bag-unequip';
       if (rpg.data.bag.length === 0) {
-        bagGrid.innerHTML = '<div class="jx1-tip-muted" style="grid-column:1/-1;padding:12px;text-align:center;">Hành trang trống — đi Ải để nhặt đồ!</div>';
-        return;
-      }
-      for (const it of rpg.data.bag) {
-        const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
-        const card = document.createElement('div');
-        card.className = 'jx1-slot-cell';
-        const nameCol = it.rarity >= 4 ? '#ffd84d' : (it.rarity >= 2 ? '#7e98ff' : '#f2f2f2');
-        card.style.borderColor = nameCol;
-        card.innerHTML = `
-          <strong style="color:${nameCol};font-size:11px;">${it.name}</strong>
-          <span class="jx1-tip-muted" style="font-size:10px;">${r.name}</span>
-          <span class="jx1-tip-blue" style="font-size:10px;">+${Math.round(it.stats.dmgPct * 100)}%C · +${Math.round(it.stats.spdPct * 100)}%T</span>
-        `;
-        makePointerDraggable(card, {
-          dragType: 'equip-slot',
-          payload: { item: it },
-          ghostHtml: `<span style="color:${nameCol};">${it.name}</span>`,
-          onTap: () => showItemDetail(it, selectedEquipSkillId),
-          onDrop: (targetEl, pl) => {
-            if (targetEl.dataset.slotKey !== pl.item.slotKey) {
-              sound.playSfx('fail', 0.35);
-              toast(`Món này chỉ gắn vào ô ${EQUIP_SLOTS.find(x => x.key === pl.item.slotKey)?.label}!`);
-              return;
+        bagGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px;">Túi đồ trống — Hãy luyện ải hoặc mua tại Cửa Hàng!</div>';
+      } else {
+        rpg.data.bag.forEach(it => {
+          const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
+          const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
+          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'pendant' ? '🟢' : '📿');
+          const c = document.createElement('div');
+          c.className = 'jx1-bag-slot';
+          c.style.borderColor = r.color;
+          c.innerHTML = `
+            ${it.icon ? `<img src="./${it.icon}" style="width:28px;height:28px;object-fit:contain;" />` : `<span style="font-size:18px;">${fallbackEmoji}</span>`}
+            <div style="font-size:8.5px;color:${r.color};font-weight:800;margin-top:2px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
+            <div style="font-size:7.5px;color:#9ca3af;">${s?.label || ''}</div>
+          `;
+          makePointerDraggable(c, {
+            dragType: 'equip',
+            payload: it,
+            ghostHtml: `<span>${fallbackEmoji}</span><span style="color:${r.color};">${it.name}</span>`,
+            onTap: () => showItemDetail(it, null),
+            onDrop: (dropEl, item) => {
+              const [targetSkillId, targetSlotKey] = (dropEl.dataset.dropEquip || '').split('::');
+              if (!targetSkillId) return;
+              if (targetSlotKey !== item.slotKey) {
+                const needSlot = EQUIP_SLOTS.find(x => x.key === targetSlotKey)?.label || targetSlotKey;
+                toast(`Ô này chỉ nhận ${needSlot}!`);
+                return;
+              }
+              const res = rpg.equipItemToSkill(item.uid, targetSkillId);
+              toast(res.msg);
+              if (res.ok) {
+                sound.playSfx('upgrade', 0.35);
+                renderHeroView();
+              }
             }
-            const res = rpg.equipItemToSkill(pl.item.uid, selectedEquipSkillId);
-            sound.playSfx(res.ok ? 'reward' : 'fail', 0.4);
-            toast(res.msg);
-            renderBagView();
-          }
+          });
+          bagGrid.appendChild(c);
         });
-        bagGrid.appendChild(card);
       }
-    }
 
-    function renderMarketView() {
-      const mGrid = document.getElementById('marketGrid');
-      mGrid.innerHTML = '';
-      for (const l of rpg.data.marketListings) {
+      makeFilterTabs('heroSkillTabs', heroFilter, (k) => { heroFilter = k; renderHeroView(); });
+      const grid = document.getElementById('heroSkillGrid');
+      grid.innerHTML = '';
+      filterSkills(heroFilter).forEach(t => {
+        const unlocked = !!rpg.data.unlockedSkills[t.id];
+        const lv = rpg.data.skillLevels[t.id] || 1;
+        const shards = rpg.data.skillShards[t.id] || 0;
         const card = document.createElement('div');
-        card.className = 'stage-item';
-        if (l.type === 'equip') {
-          const r = RARITIES.find(x => x.id === l.item.rarity) || RARITIES[0];
-          card.innerHTML = `
-            <div><strong style="color:${r.color};">${l.item.name}</strong><div class="muted">${l.seller} · +${Math.round(l.item.stats.dmgPct * 100)}% Công</div></div>
-            <button class="btn-rd gold">${l.isMine ? 'Thu hồi' : `${l.priceSilver} Bạc`}</button>
-          `;
-        } else {
-          const t = TALISMAN_MAP[l.talismanId];
-          card.innerHTML = `
-            <div><strong>📜 ${t?.name || l.talismanId}</strong><div class="muted">${l.seller} · Class 0${t?.classNum || 2}</div></div>
-            <button class="btn-rd gold">${l.priceSilver} Bạc</button>
-          `;
-        }
-        card.querySelector('button').onclick = () => {
-          const res = rpg.buyMarketItem(l.uid);
-          sound.playSfx(res.ok ? 'reward' : 'fail', 0.4);
-          toast(res.msg);
-          renderAllViews();
-        };
-        mGrid.appendChild(card);
-      }
-    }
-
-    function renderPkView() {
-      const gList = document.getElementById('ghostList');
-      gList.innerHTML = '';
-      for (const g of GHOST_RIVALS) {
-        const card = document.createElement('div');
-        card.className = 'stage-item';
+        card.className = `dice-card ${rpg.data.deck.includes(t.id) ? 'selected' : ''}`;
+        card.style.opacity = unlocked ? '1' : '0.45';
         card.innerHTML = `
-          <div><strong>👻 ${g.name}</strong> <span class="el-pill">${g.rank}</span><div class="muted">Lực chiến: ${g.power} · +${g.rewardSilver} Bạc</div></div>
-          <button class="btn-rd primary">Khiêu Chiến</button>
+          <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+          <div class="nm" style="color:${classColor(t.classNum)};">${t.name}</div>
+          <div class="sub">${unlocked ? `Cấp ${lv} · <span style="color:${shardColor(t.classNum)};">${shards} Mảnh</span>` : `Khóa (${classLabel(t.classNum)})`}</div>
         `;
-        card.querySelector('button').onclick = () => startGhostPk(g);
-        gList.appendChild(card);
-      }
-    }
-
-    function renderGuideView() {
-      makeFilterTabs('guideFilterTabs', guideFilter, (k) => { guideFilter = k; renderGuideView(); });
-      const root = document.getElementById('guideGrid');
-      root.innerHTML = '';
-      const list = filterSkills(guideFilter);
-      const tiers = [
-        { cls: 1, title: '🌱 Nhánh Class 01 (Cơ Bản)' },
-        { cls: 2, title: '⚔️ Nhánh Class 02 (Trung Cấp · Rớt 1%)' },
-        { cls: 3, title: '👑 Nhánh Class 03 (Tuyệt Học · Rớt 0.5%)' }
-      ];
-      tiers.forEach((tier, tIdx) => {
-        const items = list.filter(x => (x.classNum || 1) === tier.cls);
-        if (items.length === 0) return;
-        const box = document.createElement('div');
-        box.style.marginBottom = '8px';
-        box.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin:6px 0;">${tier.title}</div>`;
-        const grid = document.createElement('div');
-        grid.className = 'dice-grid';
-        for (const t of items) {
-          const unlocked = rpg.data ? !!rpg.data.unlockedSkills[t.id] : false;
-          const lv = rpg.data ? (rpg.data.skillLevels[t.id] || 1) : 1;
-          const tile = document.createElement('div');
-          tile.className = `col-tile ${unlocked ? 'in-deck' : 'locked'}`;
-          tile.innerHTML = `<img src="${t.icon}" /><div class="ct-name">${t.shortName}</div><div class="ct-meta">${unlocked ? `Lv.${lv}` : '🔒'}</div>`;
-          tile.onclick = () => showSkillModal(t, false);
-          grid.appendChild(tile);
+        if (unlocked) {
+          makePointerDraggable(card, {
+            dragType: 'skill',
+            payload: { talismanId: t.id },
+            ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
+            onTap: () => showSkillModal(t, true),
+            onDrop: (dropEl, p) => {
+              const slotIdx = Number(dropEl.dataset.dropSkill);
+              const res = rpg.setDeckSlot(slotIdx, p.talismanId);
+              toast(res.msg);
+              if (res.ok) { sound.playSfx('click', 0.3); renderHeroView(); }
+            }
+          });
+        } else {
+          card.onclick = () => showSkillModal(t, false);
         }
-        box.appendChild(grid);
-        if (tIdx < tiers.length - 1) {
-          const arrow = document.createElement('div');
-          arrow.style.cssText = 'text-align:center;color:var(--accent-gold);font-size:15px;margin-top:4px;';
-          arrow.textContent = '⬇️';
-          box.appendChild(arrow);
-        }
-        root.appendChild(box);
+        grid.appendChild(card);
       });
     }
 
+    function renderMarketView() {
+      rpg.syncPersonalShop();
+      const grid = document.getElementById('personalShopGrid');
+      grid.innerHTML = '';
+      const remainSec = Math.max(0, Math.floor((rpg.data.shopPersonal.resetAt - Date.now()) / 1000));
+      document.getElementById('shopCountdownVal').textContent = fmtTimeMMSS(remainSec);
+
+      rpg.data.shopPersonal.items.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'row-between';
+        row.style.padding = '8px';
+        row.style.marginBottom = '6px';
+        row.style.background = '#101621';
+        row.style.border = '1px solid #263247';
+        row.style.borderRadius = '9px';
+        row.style.opacity = entry.sold ? '0.45' : '1';
+
+        if (entry.type === 'book') {
+          const t = TALISMAN_MAP[entry.talismanId];
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img src="./img/icon/bi_kip_cap2.webp" style="width:32px;height:32px;object-fit:contain;" />
+              <div>
+                <div style="font-weight:800;color:#60a5fa;font-size:12.5px;">Bí Kíp: ${t?.name || entry.talismanId}</div>
+                <div class="muted" style="font-size:10.5px;">Kỹ năng Bậc 2 · Hệ ${(t?.element || '').toUpperCase()}</div>
+              </div>
+            </div>
+            <button class="btn-rd ${entry.sold ? '' : 'gold'}" ${entry.sold ? 'disabled' : ''}>${entry.sold ? 'Đã mua' : `${entry.priceSilver.toLocaleString('vi-VN')} Bạc`}</button>
+          `;
+        } else {
+          const it = entry.item;
+          const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
+          const slot = EQUIP_SLOTS.find(s => s.key === it.slotKey);
+          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'pendant' ? '🟢' : '📿');
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${it.icon ? `<img src="./${it.icon}" style="width:32px;height:32px;object-fit:contain;" />` : `<span style="font-size:22px;">${fallbackEmoji}</span>`}
+              <div>
+                <div style="font-weight:800;color:${r.color};font-size:12.5px;">${it.name}</div>
+                <div class="muted" style="font-size:10.5px;">${slot?.label || ''} · ${r.name}</div>
+              </div>
+            </div>
+            <button class="btn-rd ${entry.sold ? '' : 'primary'}" ${entry.sold ? 'disabled' : ''}>${entry.sold ? 'Đã mua' : `${entry.priceSilver.toLocaleString('vi-VN')} Bạc`}</button>
+          `;
+        }
+
+        const btn = row.querySelector('button');
+        if (!entry.sold) {
+          btn.onclick = () => {
+            const res = rpg.buyPersonalShopItem(entry.uid);
+            toast(res.msg);
+            if (res.ok) {
+              sound.playSfx('reward', 0.4);
+              renderAllViews();
+            }
+          };
+        }
+        grid.appendChild(row);
+      });
+    }
+
+    let guideFilter = 'all';
+    function renderGuideView() {
+      makeFilterTabs('guideFilterTabs', guideFilter, (k) => { guideFilter = k; renderGuideView(); });
+      const grid = document.getElementById('guideGrid');
+      grid.innerHTML = '';
+      [1, 2, 3].forEach(cls => {
+        const list = filterSkills(guideFilter).filter(t => (t.classNum || 1) === cls);
+        if (!list.length) return;
+        const sec = document.createElement('div');
+        sec.style.marginBottom = '10px';
+        sec.innerHTML = `
+          <div style="font-weight:800;font-size:12px;color:${classColor(cls)};margin:6px 0;">
+            ${cls === 1 ? '🌿 Kỹ Năng Bậc 1 (Cơ bản)' : (cls === 2 ? '📘 Kỹ Năng Bậc 2 (Học Bí Kíp Bậc 2)' : '🔥 Kỹ Năng Bậc 3 (Lĩnh ngộ bí kíp bậc 3)')}
+          </div>
+        `;
+        const row = document.createElement('div');
+        row.className = 'dice-grid';
+        row.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        list.forEach(t => {
+          const unlocked = !!rpg.data.unlockedSkills[t.id];
+          const c = document.createElement('div');
+          c.className = 'dice-card';
+          c.style.opacity = unlocked ? '1' : '0.55';
+          c.innerHTML = `
+            <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+            <div style="font-size:10.5px;font-weight:800;color:${classColor(t.classNum)};line-height:1.25;margin-top:3px;">${t.name}</div>
+            <div class="sub">${unlocked ? `Cấp ${rpg.data.skillLevels[t.id] || 1}` : 'Chưa mở'}</div>
+          `;
+          c.onclick = () => showSkillModal(t, true);
+          row.appendChild(c);
+        });
+        sec.appendChild(row);
+        grid.appendChild(sec);
+      });
+    }
+
+    let trainFilter = 'all';
     function renderTrainCatalog() {
       makeFilterTabs('trainFilterTabs', trainFilter, (k) => { trainFilter = k; renderTrainCatalog(); });
-      const list = filterSkills(trainFilter);
-      document.getElementById('trainCatTitle').textContent = `Kho Kỹ Năng (${list.length})`;
-      const cat = document.getElementById('trainCatalog');
-      cat.innerHTML = '';
-      for (const t of list) {
-        const tile = document.createElement('div');
-        tile.className = 'col-tile';
-        tile.innerHTML = `<img src="${t.icon}" /><div class="ct-name">${t.shortName}</div><div class="ct-meta">${t.elementLabel}</div>`;
-        tile.onclick = () => {
-          sound.playSfx('click', 0.25);
-          if (game) game.summonDice(t.id);
+      const box = document.getElementById('trainCatalog');
+      box.innerHTML = '';
+      filterSkills(trainFilter).forEach(t => {
+        const c = document.createElement('div');
+        c.className = 'dice-card';
+        c.innerHTML = `<img src="${t.icon}" onerror="this.style.visibility='hidden'" /><div class="nm" style="color:${classColor(t.classNum)};">${t.shortName}</div><div class="sub">${classLabel(t.classNum)}</div>`;
+        c.onclick = () => {
+          sound.playSfx('summon', 0.35);
+          game.spawnSpecificOnBoard(t.id);
         };
-        cat.appendChild(tile);
-      }
+        box.appendChild(c);
+      });
     }
 
     function renderAllViews() {
-      renderActiveView(currentView);
+      if (!rpg.data) return;
+      renderTopBar();
+      renderMapView();
+      renderHeroView();
+      renderMarketView();
+      renderGuideView();
     }
 
-    let isStartingMode = false;
+    function maybeShowBattleTutorial() {
+      if (!rpg.data.tutorialSeen) {
+        game.paused = true;
+        document.getElementById('battleTutorialModal').classList.add('show');
+      }
+    }
+
     async function startBattleStage(st) {
-      if (isStartingMode || !game) return;
-      isStartingMode = true;
-      try {
-        activeGhost = null;
-        document.getElementById('ghostBar').classList.remove('show');
-        document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id} · ${st.name.toUpperCase()}`;
-        switchView('viewArena', false);
-        game.paused = true;
-        await game.setMode({
-          trainingMode: false,
-          stageConfig: st,
-          activeDeck: rpg.data.deck,
-          skillLevels: rpg.data.skillLevels,
-          skillEquipMap: rpg.getAllSkillEquipMap(),
-          onElementCast: (el) => sound.playElement(el),
-          onStageComplete: (stage) => {
-            const rw = rpg.grantStageRewards(stage.id);
-            sound.playSfx('reward', 0.6);
-            const rar = RARITIES.find(x => x.id === rw.equipItem.rarity) || RARITIES[0];
-            const shardHtml = rw.deckShards?.length
-              ? `<div style="margin-top:6px;font-size:11px;">🧩 <strong>Mảnh Kỹ Năng:</strong> ${rw.deckShards.map(s => `${s.name} +${s.gain}`).join(' · ')}</div>`
-              : '';
-            const bookHtml = rw.bookDrop
-              ? `<div style="margin-top:6px;padding:6px;border:1px solid var(--border-gold);border-radius:8px;background:#1a130f;">
-                   ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (C${rw.bookDrop.classNum})` : `📜 <strong>Trùng Bí Kíp:</strong> +2 Mảnh ${rw.bookDrop.name}`}
-                 </div>`
-              : `<div class="muted" style="margin-top:4px;">Bí Kíp (1% / 0.5%) chưa rớt lượt này</div>`;
-            showResult('🏆 Vượt Ải Thành Công!', `
-              <div>🪙 <strong>+${rw.silver} Bạc</strong></div>
-              <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
-              ${shardHtml}
-              ${bookHtml}
-              ${renderDamageSummaryHtml()}
-            `);
-          },
-          onGameOver: () => {
-            sound.playSfx('fail', 0.5);
-            showResult('💀 Thất Bại', `Hãy luyện cấp kỹ năng hoặc gắn thêm trang bị rồi tái chiến!${renderDamageSummaryHtml()}`);
-          }
-        });
-        if (currentView === 'viewArena') game.paused = false;
-      } finally {
-        isStartingMode = false;
+      const check = rpg.consumeStamina(10);
+      if (!check.ok) {
+        toast(check.msg);
+        return;
       }
+      selectedStageId = st.id;
+      activeBossTier = 0;
+      renderTopBar();
+      document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id}`;
+      sound.startBgm();
+      switchView('viewArena', false);
+      renderDeckBar('deckBar');
+      await game.setMode({
+        trainingMode: false,
+        stageConfig: st,
+        bossChallengeTier: 0,
+        activeDeck: rpg.data.deck,
+        skillLevels: rpg.data.skillLevels,
+        skillEquipMap: rpg.getAllSkillEquipMap(),
+        onElementCast: (el) => sound.playSfx(el, 0.28),
+        onStageComplete: () => {
+          sound.playSfx('reward', 0.65);
+          const rewards = rpg.grantStageRewards(st.id);
+          renderTopBar();
+          triggerRewardFloatAnimation(rewards);
+          const rar = rewards.equipItem ? (RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0]) : null;
+          const shardsHtml = rewards.deckShards.map(s => `<span style="color:${shardColor(s.classNum)};">${s.name} +${s.gain} Mảnh</span>`).join(' · ');
+          const eqHtml = rewards.equipItem
+            ? `<div style="margin-top:6px;">🎁 Trang bị nhận được: <strong style="color:${rar.color};">${rewards.equipItem.name}</strong></div>`
+            : `<div class="muted" style="margin-top:6px;">Không rớt trang bị lượt này.</div>`;
+          const bkHtml = rewards.bookDrop
+            ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 LĨNH NGỘ BÍ KÍP: ${rewards.bookDrop.name}!</div>`
+            : '';
+          showResult(
+            `Vượt Ải ${st.id}: ${st.name}!`,
+            `<div>🪙 Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} Bạc</strong></div>
+             <div style="margin-top:4px;">🧩 Mảnh kỹ năng: ${shardsHtml}</div>
+             ${eqHtml}${bkHtml}
+             <hr style="border-color:#263247;margin:10px 0;">
+             <div style="font-size:11.5px;">${renderDamageSummaryHtml()}</div>`
+          );
+        },
+        onGameOver: () => {
+          sound.playSfx('boss', 0.45);
+          showResult(`Thất Thủ Tại Ải ${st.id}`, `Quái đã tràn vào thành!<br/>Hãy nâng cấp kỹ năng hoặc gắn thêm trang bị rồi thử lại.<br/><br/>${renderDamageSummaryHtml()}`);
+        }
+      });
+      maybeShowBattleTutorial();
     }
 
-    async function startGhostPk(rival) {
-      if (isStartingMode || !game) return;
-      isStartingMode = true;
-      try {
-        activeGhost = rival;
-        ghostKills = 0;
-        ghostTimer = 0;
-        document.getElementById('ghostBar').classList.add('show');
-        document.getElementById('ghostNameLabel').textContent = `👻 ${rival.name}`;
-        document.getElementById('arenaModeLabel').textContent = `GHOST PK · ${rival.rank.toUpperCase()}`;
-        switchView('viewArena', false);
-        game.paused = true;
-        await game.setMode({
-          trainingMode: false,
-          stageConfig: { id: 99, name: 'Ghost PK', waves: 3, hpMult: rival.stageHpMult },
-          activeDeck: rpg.data.deck,
-          skillLevels: rpg.data.skillLevels,
-          skillEquipMap: rpg.getAllSkillEquipMap(),
-          onElementCast: (el) => sound.playElement(el),
-          onStageComplete: () => {
-            const won = game.totalKills >= ghostKills;
-            if (won) {
-              rpg.data.silver += rival.rewardSilver;
-              rpg.data.reputation += rival.rewardRep;
-              rpg.save();
-              sound.playSfx('reward', 0.6);
-              showResult('🏆 Thắng Ghost PK!', `+${rival.rewardSilver} Bạc<br/>+${rival.rewardRep} Danh Vọng<br/>Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} Đối thủ${renderDamageSummaryHtml()}`);
-            } else {
-              sound.playSfx('fail', 0.5);
-              showResult('Thua Sát Nút', `Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} ${rival.name}${renderDamageSummaryHtml()}`);
-            }
-          },
-          onGameOver: () => {
-            sound.playSfx('fail', 0.5);
-            showResult('Thất Bại Ghost PK', `${rival.name} đã trụ vững lâu hơn bạn!${renderDamageSummaryHtml()}`);
-          }
-        });
-        if (currentView === 'viewArena') game.paused = false;
-      } finally {
-        isStartingMode = false;
+    async function startBossChallenge(tier) {
+      const status = rpg.getBossWindowStatus(tier);
+      if (status.usedToday) {
+        toast('Bạn đã khiêu chiến Boss này hôm nay rồi!');
+        return;
       }
+      if (!status.isOpen) {
+        toast(`Chưa tới giờ mở cửa (${status.scheduleText})!`);
+        return;
+      }
+      document.getElementById('bossModal').classList.remove('show');
+      activeBossTier = tier;
+      document.getElementById('arenaModeLabel').textContent = status.name.toUpperCase();
+      sound.startBgm();
+      switchView('viewArena', false);
+      renderDeckBar('deckBar');
+      await game.setMode({
+        trainingMode: false,
+        stageConfig: { id: tier, name: status.bossName, waves: 1, hpMult: status.hpMult, bossChallengeTier: tier },
+        bossChallengeTier: tier,
+        activeDeck: rpg.data.deck,
+        skillLevels: rpg.data.skillLevels,
+        skillEquipMap: rpg.getAllSkillEquipMap(),
+        onElementCast: (el) => sound.playSfx(el, 0.28),
+        onStageComplete: () => {
+          sound.playSfx('reward', 0.7);
+          const rewards = rpg.grantBossRewards(tier);
+          renderTopBar();
+          triggerRewardFloatAnimation(rewards);
+          const rar = rewards.equipItem ? (RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0]) : null;
+          showResult(
+            `Hạ Gục ${status.bossName}!`,
+            `<div>🪙 Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} Bạc</strong></div>
+             <div style="margin-top:6px;">🎁 Trang bị: <strong style="color:${rar?.color || '#fff'};">${rewards.equipItem?.name || ''}</strong></div>
+             ${rewards.bookDrop ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 BÍ KÍP: ${rewards.bookDrop.name}!</div>` : ''}
+             <hr style="border-color:#263247;margin:10px 0;">
+             <div style="font-size:11.5px;">${renderDamageSummaryHtml()}</div>`
+          );
+        },
+        onGameOver: () => {
+          rpg.markBossAttemptUsed(tier);
+          showResult('Khiêu Chiến Thất Bại', `Đã tiêu hao lượt khiêu chiến Boss hôm nay.<br/><br/>${renderDamageSummaryHtml()}`);
+        }
+      });
     }
 
     async function enterTrainingRoom() {
-      if (isStartingMode || !game) return;
-      isStartingMode = true;
-      try {
-        activeGhost = null;
-        document.getElementById('ghostBar').classList.remove('show');
-        document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN';
-        switchView('viewArena', true);
-        renderTrainCatalog();
-        game.paused = true;
-        await game.setMode({
-          trainingMode: true,
-          onElementCast: (el) => sound.playElement(el)
-        });
-        if (currentView === 'viewArena') game.paused = false;
-      } finally {
-        isStartingMode = false;
-      }
+      activeBossTier = 0;
+      document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN';
+      switchView('viewArena', true);
+      renderDeckBar('deckBar');
+      await game.setMode({
+        trainingMode: true,
+        activeDeck: rpg.data.deck,
+        skillLevels: rpg.data.skillLevels,
+        skillEquipMap: rpg.getAllSkillEquipMap(),
+        onElementCast: (el) => sound.playSfx(el, 0.22)
+      });
+      renderTrainCatalog();
+      toast('Phòng Tập Luyện: Thử nghiệm toàn bộ kỹ năng & cấp độ!');
     }
 
     function renderDamageSummaryHtml() {
-      if (!game || !game.damageBySkill) return '';
-      const entries = Object.entries(game.damageBySkill).sort((a, b) => b[1] - a[1]);
+      const entries = Object.entries(game?.damageBySkill || {}).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) return 'Chưa ghi nhận sát thương.';
       const total = entries.reduce((s, x) => s + x[1], 0);
-      if (total <= 0) return '';
-      const rows = entries.slice(0, 4).map(([id, val]) => {
+      return `<strong>Thống kê sát thương:</strong><br/>` + entries.slice(0, 5).map(([id, v]) => {
         const t = TALISMAN_MAP[id];
-        const pct = Math.round((val / total) * 100);
-        return `<div class="row-between" style="font-size:11px;margin-top:2px;"><span>${t?.name || id}</span><strong>${val.toLocaleString()} (${pct}%)</strong></div>`;
-      }).join('');
-      return `<div style="margin-top:8px;padding:7px;background:#0e131c;border:1px solid #2b384e;border-radius:8px;text-align:left;"><div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:3px;">📊 Thống kê sát thương (${total.toLocaleString()})</div>${rows}</div>`;
+        return `• ${t?.name || id}: <strong style="color:#fbbf24;">${v.toLocaleString('vi-VN')}</strong> (${Math.round((v / total) * 100)}%)`;
+      }).join('<br/>');
     }
 
     function showResult(title, html) {
       document.getElementById('resultTitle').textContent = title;
       document.getElementById('resultBody').innerHTML = html;
+      document.getElementById('resultReplayBtn').style.display = activeBossTier > 0 ? 'none' : 'block';
       document.getElementById('resultModal').classList.add('show');
     }
 
-    function bindUIEvents() {
-      // Khóa zoom khi nhấp liên tục / chụm ngón trên điện thoại
-      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+    function openBossChallengeModal() {
+      const body = document.getElementById('bossListBody');
+      body.innerHTML = '';
+      BOSS_CHALLENGES.forEach(cfg => {
+        const st = rpg.getBossWindowStatus(cfg.tier);
+        const card = document.createElement('div');
+        card.className = 'stage-card';
+        card.style.borderColor = cfg.badgeColor;
+        card.innerHTML = `
+          <div style="display:flex;gap:10px;align-items:center;">
+            <img src="./${cfg.icon}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1.5px solid ${cfg.badgeColor};" />
+            <div style="flex:1;">
+              <div style="font-weight:900;color:${cfg.badgeColor};font-size:13px;">${cfg.name} — ${cfg.bossName}</div>
+              <div class="muted" style="font-size:11px;">Khung giờ: ${cfg.scheduleText}</div>
+              <div style="font-size:11px;color:${st.isOpen ? '#4ade80' : '#fbbf24'};font-weight:700;">
+                ${st.usedToday ? 'Đã khiêu chiến hôm nay (0/1)' : (st.isOpen ? 'Đang mở cửa (1/1 lượt)' : `Mở sau: ${fmtTimeHMS(st.nextOpenSec)}`)}
+              </div>
+            </div>
+            <button class="btn-rd ${(!st.usedToday && st.isOpen) ? 'gold' : ''}" ${(!st.usedToday && st.isOpen) ? '' : 'disabled'}>Khiêu Chiến</button>
+          </div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #263247;font-size:11px;color:#cbd5e1;">
+            <strong>Rơi vật phẩm:</strong> ${cfg.dropsList.join(' · ')}
+          </div>
+        `;
+        const btn = card.querySelector('button');
+        if (!st.usedToday && st.isOpen) {
+          btn.onclick = () => startBossChallenge(cfg.tier);
+        }
+        body.appendChild(card);
+      });
+      document.getElementById('bossModal').classList.add('show');
+    }
 
+    function openMapOverviewModal() {
+      const body = document.getElementById('mapOverviewBody');
+      body.innerHTML = '';
+      MAP_TIERS.forEach(tierInfo => {
+        const list = STAGES.filter(s => s.tier === tierInfo.id);
+        const div = document.createElement('div');
+        div.style.marginBottom = '8px';
+        div.style.padding = '8px';
+        div.style.background = '#101621';
+        div.style.borderRadius = '8px';
+        div.innerHTML = `
+          <div style="font-weight:800;color:${classColor(tierInfo.recClass)};font-size:12px;">${tierInfo.label} (${list.length} bản đồ)</div>
+          <div class="muted" style="font-size:11px;margin-top:2px;">${list.map(s => s.name).join(' · ')}</div>
+        `;
+        div.onclick = () => {
+          openMapTiers[tierInfo.id] = true;
+          document.getElementById('mapOverviewModal').classList.remove('show');
+          renderMapView();
+        };
+        body.appendChild(div);
+      });
+      document.getElementById('mapOverviewModal').classList.add('show');
+    }
+
+    function bindUIEvents() {
       document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
         btn.onclick = () => {
-          if (btn.dataset.view === 'viewArena' && !game.stageConfig && !isTrainingView) {
-            toast('Hãy chọn 1 Ải trên Bản Đồ để vào trận!');
-            return;
-          }
+          sound.playSfx('click', 0.3);
           switchView(btn.dataset.view, false);
         };
       });
-      document.getElementById('navTrainBtn').onclick = () => enterTrainingRoom();
-      document.getElementById('muteBtn').onclick = () => {
-        const m = sound.toggleMuteAll();
-        document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
+
+      document.getElementById('settingsBtn').onclick = () => {
+        sound.playSfx('click', 0.25);
+        document.getElementById('toggleBgmBtn').textContent = sound.muted ? 'Đang Tắt' : 'Đang Bật';
+        document.getElementById('toggleSfxBtn').textContent = sound.muted ? 'Đang Tắt' : 'Đang Bật';
+        document.getElementById('settingsModal').classList.add('show');
       };
-      document.getElementById('muteBtn').textContent = sound.muted ? '🔇' : '🔊';
+      document.getElementById('settingsCloseBtn').onclick = () => document.getElementById('settingsModal').classList.remove('show');
+      document.getElementById('toggleBgmBtn').onclick = () => {
+        const m = sound.toggleMute();
+        document.getElementById('toggleBgmBtn').textContent = m ? 'Đang Tắt' : 'Đang Bật';
+        document.getElementById('toggleSfxBtn').textContent = m ? 'Đang Tắt' : 'Đang Bật';
+      };
+      document.getElementById('toggleSfxBtn').onclick = () => document.getElementById('toggleBgmBtn').click();
+      document.getElementById('openTrainingFromSettingsBtn').onclick = () => {
+        document.getElementById('settingsModal').classList.remove('show');
+        enterTrainingRoom();
+      };
+
+      document.getElementById('glossaryBtn').onclick = () => {
+        sound.playSfx('click', 0.25);
+        document.getElementById('glossaryModal').classList.add('show');
+      };
+      document.getElementById('glossaryCloseBtn').onclick = () => document.getElementById('glossaryModal').classList.remove('show');
+
+      document.getElementById('mapOverviewBtn').onclick = openMapOverviewModal;
+      document.getElementById('mapOverviewCloseBtn').onclick = () => document.getElementById('mapOverviewModal').classList.remove('show');
+      document.getElementById('openBossModalBtn').onclick = openBossChallengeModal;
+      document.getElementById('bossCloseBtn').onclick = () => document.getElementById('bossModal').classList.remove('show');
+
+      document.getElementById('shopTabPersonal').onclick = () => {
+        document.getElementById('shopTabPersonal').classList.add('active');
+        document.getElementById('shopTabWorld').classList.remove('active');
+        document.getElementById('shopPersonalPanel').style.display = 'block';
+        document.getElementById('shopWorldPanel').style.display = 'none';
+      };
+      document.getElementById('shopTabWorld').onclick = () => {
+        document.getElementById('shopTabWorld').classList.add('active');
+        document.getElementById('shopTabPersonal').classList.remove('active');
+        document.getElementById('shopPersonalPanel').style.display = 'none';
+        document.getElementById('shopWorldPanel').style.display = 'block';
+      };
+
+      document.getElementById('toggleDpsBtn').onclick = () => {
+        const card = document.getElementById('dpsStatsCard');
+        card.style.display = card.style.display === 'none' ? 'block' : 'none';
+      };
+
+      document.getElementById('battleTutorialOkBtn').onclick = () => {
+        rpg.data.tutorialSeen = true;
+        rpg.save();
+        document.getElementById('battleTutorialModal').classList.remove('show');
+        game.paused = false;
+      };
 
       document.getElementById('summonBtn').onclick = () => {
-        sound.playSfx('click', 0.35);
-        game.summonDice();
+        sound.playSfx('summon', 0.4);
+        if (!game.summonDice()) toast('Không đủ Linh Khí hoặc bàn cờ đã đầy!');
       };
       document.getElementById('speedBtn').onclick = () => {
-        game.speedMult = game.speedMult === 1 ? 2 : 1;
+        game.speedMult = game.speedMult === 1 ? 2 : (game.speedMult === 2 ? 3 : 1);
         document.getElementById('speedBtn').textContent = `x${game.speedMult}`;
       };
       document.getElementById('leaveBattleBtn').onclick = () => {
+        game.reset();
         game.paused = true;
         switchView('viewMap', false);
       };
 
-      document.getElementById('spawnMobBtn').onclick = () => game.spawnEnemyNow();
+      document.getElementById('spawnMobBtn').onclick = () => game._spawnEnemy(false);
       document.getElementById('spawnBossBtn').onclick = () => game.spawnBossNow();
-      document.getElementById('clearBoardBtn').onclick = () => game.clearBoard();
-      document.getElementById('delSlotBtn').onclick = () => {
-        if (game.selectedSlotIndex != null) game.clearSlot(game.selectedSlotIndex);
-      };
-      const setSelLv = (lv) => {
-        const sel = game.selectedSlotIndex != null ? game.slots[game.selectedSlotIndex] : null;
-        if (sel?.talismanId) game.setSkillMastery(sel.talismanId, lv);
-      };
-      document.getElementById('lv1Btn').onclick = () => setSelLv(1);
-      document.getElementById('lv10Btn').onclick = () => setSelLv(10);
-      document.getElementById('lv20Btn').onclick = () => setSelLv(20);
-      document.getElementById('masterySlider').oninput = (e) => setSelLv(Number(e.target.value));
+      document.getElementById('clearBoardBtn').onclick = () => { game.clearBoard(); };
+      document.getElementById('delSlotBtn').onclick = () => game.deleteSelectedSlot();
+      document.getElementById('masterySlider').oninput = (e) => game.setSelectedSkillMastery(e.target.value);
+      document.getElementById('lv1Btn').onclick = () => game.setSelectedSkillMastery(1);
+      document.getElementById('lv10Btn').onclick = () => game.setSelectedSkillMastery(10);
+      document.getElementById('lv20Btn').onclick = () => game.setSelectedSkillMastery(20);
       document.querySelectorAll('#pipBtns button').forEach(b => {
-        b.onclick = () => {
-          if (game.selectedSlotIndex != null) game.setSlotPip(game.selectedSlotIndex, Number(b.dataset.pip));
-        };
+        b.onclick = () => game.setSelectedSlotPip(Number(b.dataset.pip));
       });
 
-      document.getElementById('buyEquipChestBtn').onclick = () => {
-        const r = rpg.buyShopPack('equip_chest');
-        sound.playSfx(r.ok ? 'reward' : 'fail', 0.45);
-        toast(r.msg);
-        renderAllViews();
-      };
-      document.getElementById('buyBookChestBtn').onclick = () => {
-        const r = rpg.buyShopPack('book_chest');
-        sound.playSfx(r.ok ? 'reward' : 'fail', 0.45);
-        toast(r.msg);
-        renderAllViews();
-      };
-      document.getElementById('detailCloseBtn').onclick = () => {
-        document.getElementById('detailModal').classList.remove('show');
+      document.getElementById('detailCloseBtn').onclick = () => document.getElementById('detailModal').classList.remove('show');
+      document.getElementById('resultReplayBtn').onclick = () => {
+        document.getElementById('resultModal').classList.remove('show');
+        const st = STAGES.find(s => s.id === selectedStageId) || STAGES[0];
+        startBattleStage(st);
       };
       document.getElementById('resultOkBtn').onclick = () => {
         document.getElementById('resultModal').classList.remove('show');
+        game.reset();
+        game.paused = true;
         switchView('viewMap', false);
       };
 
-      let pickedEl = 'kim';
-      document.querySelectorAll('#elPickGroup .el-opt').forEach(o => {
-        o.onclick = () => {
-          document.querySelectorAll('#elPickGroup .el-opt').forEach(x => x.classList.remove('active'));
-          o.classList.add('active');
-          pickedEl = o.dataset.el;
-          sound.playSfx('click', 0.25);
-        };
-      });
       document.getElementById('confirmHeroBtn').onclick = () => {
         const name = document.getElementById('heroNameInput').value;
-        rpg.initHero(name, pickedEl);
+        rpg.initHero(name);
         document.getElementById('createHeroModal').classList.remove('show');
         sound.playSfx('reward', 0.5);
         sound.startBgm();
@@ -1542,7 +1922,6 @@
     }
 
     function boot() {
-      // Khởi tạo game NGAY lập tức, không chặn người chơi chờ tải ảnh
       const initialAssets = { bg: null, elements: {}, talismans: {} };
       game = new JX1DiceGame(canvas, initialAssets, (ui) => {
         document.getElementById('spVal').textContent = ui.trainingMode ? '∞' : ui.sp;
@@ -1550,16 +1929,14 @@
         document.getElementById('waveVal').textContent = ui.wave;
         document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
         document.getElementById('livesVal').textContent = ui.lives;
-        document.getElementById('myKillsVal').textContent = ui.totalKills;
-        document.getElementById('ghostKillsVal').textContent = ghostKills;
 
         const dmgEntries = Object.entries(ui.damageBySkill || {}).sort((a, b) => b[1] - a[1]);
         const totalDmg = dmgEntries.reduce((s, x) => s + x[1], 0);
-        document.getElementById('totalDmgLabel').textContent = `${totalDmg.toLocaleString()} ST`;
+        document.getElementById('totalDmgLabel').textContent = `${totalDmg.toLocaleString('vi-VN')} Sát thương`;
         if (totalDmg > 0) {
-          document.getElementById('dpsBreakdown').innerHTML = dmgEntries.slice(0, 3).map(([id, v]) => {
+          document.getElementById('dpsBreakdown').innerHTML = dmgEntries.slice(0, 4).map(([id, v]) => {
             const t = TALISMAN_MAP[id];
-            return `${t?.shortName || id}: <strong>${v.toLocaleString()}</strong> (${Math.round((v / totalDmg) * 100)}%)`;
+            return `${t?.shortName || id}: <strong>${v.toLocaleString('vi-VN')}</strong> (${Math.round((v / totalDmg) * 100)}%)`;
           }).join(' · ');
         } else {
           document.getElementById('dpsBreakdown').textContent = 'Kéo 2 ô giống nhau cùng ★ để Hợp Nhất lên cấp!';
@@ -1570,11 +1947,11 @@
           const t = TALISMAN_MAP[sel.talismanId];
           const mlv = ui.skillMasteryLevels[sel.talismanId] || 1;
           document.getElementById('selectedInfo').textContent = `${t.name} (Ô #${sel.index + 1})`;
-          document.getElementById('masteryVal').textContent = `Lv.${mlv}`;
+          document.getElementById('masteryVal').textContent = `Cấp ${mlv}`;
           document.getElementById('masterySlider').value = mlv;
           document.getElementById('delSlotBtn').style.display = 'inline-block';
         } else {
-          document.getElementById('selectedInfo').textContent = 'Chọn ô trên bàn để chỉnh Lv/Sao';
+          document.getElementById('selectedInfo').textContent = 'Chọn ô trên bàn để chỉnh Cấp/Sao';
           document.getElementById('delSlotBtn').style.display = 'none';
         }
       });
@@ -1587,10 +1964,21 @@
         renderAllViews();
       }
 
-      // Tải nền bản đồ + Ngũ Hành ngầm không chặn UI
       loadAllAssets([]).then((loaded) => {
         Object.assign(game.assets, loaded);
       });
+
+      setInterval(() => {
+        if (!rpg.data) return;
+        renderTopBar();
+        if (currentView === 'viewMap') updateBossCornerCountdown();
+        if (currentView === 'viewMarket') {
+          rpg.syncPersonalShop();
+          const remainSec = Math.max(0, Math.floor((rpg.data.shopPersonal.resetAt - Date.now()) / 1000));
+          const el = document.getElementById('shopCountdownVal');
+          if (el) el.textContent = fmtTimeMMSS(remainSec);
+        }
+      }, 1000);
 
       let last = performance.now();
       const loop = (now) => {
@@ -1599,14 +1987,6 @@
         if (currentView === 'viewArena' && game) {
           game.update(dt);
           game.render();
-          if (activeGhost && !game.paused && !game.gameOver) {
-            ghostTimer += dt * game.speedMult;
-            if (ghostTimer >= 1.2) {
-              ghostTimer = 0;
-              ghostKills += Math.random() < (0.45 + activeGhost.power / 15000) ? 1 : 0;
-              document.getElementById('ghostKillsVal').textContent = ghostKills;
-            }
-          }
         }
         requestAnimationFrame(loop);
       };
