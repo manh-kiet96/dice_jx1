@@ -21,6 +21,9 @@ const BOARD_W = BOARD_COLS * SLOT_SIZE + (BOARD_COLS - 1) * SLOT_GAP; // 330
 const BOARD_H = BOARD_ROWS * SLOT_SIZE + (BOARD_ROWS - 1) * SLOT_GAP; // 194
 const BOARD_X = (CANVAS_W - BOARD_W) / 2; // 115
 const BOARD_Y = 235;
+const TRAINING_CAST_SLOT = 12;
+const TRAINING_BUFF_SLOTS = [7, 11, 13];
+const TRAINING_ACTIVE_SLOTS = new Set([7, 11, 12, 13]);
 
 const UPGRADE_COSTS = [100, 200, 400, 700, 0]; // LV 1 -> MAX (5)
 const ELEMENTS = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
@@ -94,6 +97,8 @@ export class JX1DiceGame {
 
   reset() {
     this.trainingMode = true;
+    this.trainingCastMode = 'auto';
+    this._manualCastQueue = 0;
     this.stageConfig = null;
     this.stageCompleted = false;
     this.activeDeck = DECK_TALISMANS.map(t => t.id);
@@ -367,6 +372,96 @@ export class JX1DiceGame {
     this._addToast(WAYPOINTS[0].x + 55, WAYPOINTS[0].y - 30, 'BOSS XUẤT HIỆN!', '#ff5c7a');
   }
 
+  spawnTrainingDummy() {
+    this.enemies = [{
+      id: 'training_dummy',
+      x: CANVAS_W / 2,
+      y: 120,
+      dist: 0,
+      hp: 999999999,
+      maxHp: 999999999,
+      armor: 0.15,
+      element: 'kim',
+      speed: 0,
+      radius: 30,
+      isBoss: true,
+      isDummy: true,
+      bossTier: 1,
+      spReward: 0,
+      slowTimer: 0,
+      slowPct: 0,
+      poisonTimer: 0,
+      poisonDps: 0,
+      poisonTick: 0,
+      poisonStacks: 0,
+      poisonAmp: 0,
+      statusDurBonus: 0,
+      dmgTakenAmp: 0,
+      debuffTimer: 0,
+      armorBreakPct: 0,
+      debuffSheet: null,
+      debuffElapsed: 0,
+      debuffs: [],
+      hitFlash: 0,
+      dummyAnimElapsed: 0
+    }];
+  }
+
+  async setTrainingFormation({ castId, buffIds = [], skillEquipMap = null, castMode = 'auto' } = {}) {
+    this.trainingMode = true;
+    this.trainingCastMode = castMode;
+    this._manualCastQueue = 0;
+    if (skillEquipMap) this.skillEquipMap = { ...skillEquipMap };
+    const toLoad = [castId, ...buffIds].filter(Boolean);
+    await Promise.all(toLoad.map(id => loadTalismanEntry(this.assets, TALISMAN_MAP[id])));
+
+    for (const s of this.slots) {
+      s.talismanId = null;
+      s.pip = 0;
+      s.cooldownTimer = 0;
+      s.buffDmgBonus = 0;
+      s.buffSpeedBonus = 0;
+      s.buffTeamSheets = [];
+      s.orbitCount = 0;
+    }
+
+    if (castId && TALISMAN_MAP[castId]) {
+      this.skillMasteryLevels[castId] = 20;
+      const castSlot = this.slots[TRAINING_CAST_SLOT];
+      castSlot.talismanId = castId;
+      castSlot.pip = 1;
+      castSlot.cooldownTimer = 0.05;
+      this.selectedSlotIndex = TRAINING_CAST_SLOT;
+    }
+    TRAINING_BUFF_SLOTS.forEach((slotIdx, i) => {
+      const bId = buffIds[i];
+      if (bId && TALISMAN_MAP[bId]) {
+        this.skillMasteryLevels[bId] = 20;
+        const bSlot = this.slots[slotIdx];
+        bSlot.talismanId = bId;
+        bSlot.pip = 1;
+        bSlot.cooldownTimer = 0.02;
+      }
+    });
+
+    this.projectiles = [];
+    this.effects = [];
+    this.traps = [];
+    this.floatingTexts = [];
+    this.damageBySkill = {};
+    this.spawnTrainingDummy();
+    this._emitUI();
+  }
+
+  triggerTrainingSingleCast() {
+    if (!this.trainingMode) return;
+    this._manualCastQueue = 1;
+    for (const idx of TRAINING_ACTIVE_SLOTS) {
+      const s = this.slots[idx];
+      if (s?.talismanId) s.cooldownTimer = 0;
+    }
+  }
+
   _spawnEnemy(isBoss = false) {
     const stageMult = this.stageConfig?.hpMult || 1.0;
     const scale = (1 + (this.wave - 1) * 0.42) * stageMult;
@@ -540,31 +635,19 @@ export class JX1DiceGame {
         }
       }
     } else {
-      this.waveTimer -= dt;
-      if (this.waveTimer <= 0) {
-        this.wave++;
-        this.waveTimer = 18;
-        this.enemiesSpawnedInWave = 0;
-        const isBossWave = this.wave % 5 === 0;
-        if (isBossWave) {
-          this._spawnEnemy(true);
-          this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave} — BOSS!`, '#ff5c7a');
-        } else {
-          this._addToast(CANVAS_W / 2, 110, `WAVE ${this.wave}`, '#7ae2ff');
-        }
-      }
-
-      this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0) {
-        this._spawnEnemy(false);
-        this.enemiesSpawnedInWave++;
-        this.spawnTimer = Math.max(0.65, 1.55 - this.wave * 0.06);
+      // Phòng Tập Luyện: chỉ dùng 1 Cột Tập Luyện cố định ở hướng 12 giờ
+      if (this.enemies.length === 0 || !this.enemies.some(e => e.isDummy)) {
+        this.spawnTrainingDummy();
       }
     }
 
     // 2. Update Enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
+      if (e.isDummy) {
+        e.hp = e.maxHp;
+        e.dummyAnimElapsed = (e.dummyAnimElapsed || 0) + dt;
+      }
       if (e.hitFlash > 0) e.hitFlash -= dt;
 
       if (e.slowTimer > 0) {
@@ -701,7 +784,8 @@ export class JX1DiceGame {
       const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (sEquip.spdPct || 0));
       slot.cooldownTimer -= dt;
 
-      if (slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
+      const canCastNow = !this.trainingMode || this.trainingCastMode !== 'manual' || this._manualCastQueue > 0;
+      if (canCastNow && slot.cooldownTimer <= 0 && (t.skill_type === 'buff_dice' || this.enemies.length > 0)) {
         const fired = this._dispatchSkill(slot, t, lv);
         if (fired) {
           if (this.onElementCast) this.onElementCast(t.element);
@@ -711,6 +795,9 @@ export class JX1DiceGame {
           slot.cooldownTimer = 0.15;
         }
       }
+    }
+    if (this.trainingMode && this.trainingCastMode === 'manual' && this._manualCastQueue > 0) {
+      this._manualCastQueue = 0;
     }
 
     // 4. Update Traps (Loại 3: Đặt bẫy đón đầu -> cháy trên mặt đất 3-4s gây dame mọi quái đi qua)
@@ -1028,6 +1115,13 @@ export class JX1DiceGame {
       ft.life -= dt;
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
+
+    // Giới hạn số lượng thực thể VFX/đạn/chữ bay để chống giật lag & nóng máy
+    if (this.projectiles.length > 140) this.projectiles.splice(0, this.projectiles.length - 140);
+    if (this.vfx.length > 60) this.vfx.splice(0, this.vfx.length - 60);
+    if (this.shards.length > 80) this.shards.splice(0, this.shards.length - 80);
+    if (this.floatingTexts.length > 45) this.floatingTexts.splice(0, this.floatingTexts.length - 45);
+    if (this.traps.length > 24) this.traps.splice(0, this.traps.length - 24);
     for (let i = this.mergeRings.length - 1; i >= 0; i--) {
       const mr = this.mergeRings[i];
       mr.life -= dt;
@@ -1978,6 +2072,8 @@ export class JX1DiceGame {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
+    if (this.trainingMode) return;
+
     // Đường đi của quái
     ctx.save();
     ctx.lineCap = 'round';
@@ -2059,20 +2155,23 @@ export class JX1DiceGame {
   }
 
   _drawBoard(ctx) {
-    // Khung nền bàn cờ 3x5 u tối
-    ctx.save();
-    ctx.fillStyle = 'rgba(12, 16, 22, 0.78)';
-    ctx.strokeStyle = 'rgba(96, 130, 150, 0.35)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(BOARD_X - 14, BOARD_Y - 14, BOARD_W + 28, BOARD_H + 28, 16);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Khung nền bàn cờ (ẩn khung 3x5 khi đang ở Phòng Tập hình _|_)
+    if (!this.trainingMode) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(12, 16, 22, 0.78)';
+      ctx.strokeStyle = 'rgba(96, 130, 150, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(BOARD_X - 14, BOARD_Y - 14, BOARD_W + 28, BOARD_H + 28, 16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     const dragFrom = this.dragState ? this.slots[this.dragState.fromIndex] : null;
 
     for (const slot of this.slots) {
+      if (this.trainingMode && !TRAINING_ACTIVE_SLOTS.has(slot.index)) continue;
       const isValidMergeTarget =
         dragFrom &&
         slot.index !== dragFrom.index &&
@@ -2225,6 +2324,27 @@ export class JX1DiceGame {
   _drawEnemies(ctx) {
     for (const e of this.enemies) {
       ctx.save();
+      if (e.isDummy) {
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath();
+        ctx.ellipse(e.x, e.y + 34, 28, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (e.hitFlash > 0 && this.assets.trainingDummyHit) {
+          const sheet = this.assets.trainingDummyHit;
+          const frame = Math.floor((e.dummyAnimElapsed || 0) * sheet.fps) % sheet.canvases.length;
+          drawSpriteFrame(ctx, sheet, frame, e.x, e.y, 78, 1);
+        } else if (this.assets.trainingDummyIdle) {
+          ctx.drawImage(this.assets.trainingDummyIdle, e.x - 32, e.y - 40, 64, 78);
+        }
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CỘT TẬP LUYỆN', e.x, e.y - 48);
+        ctx.restore();
+        continue;
+      }
+
       // Bóng
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
       ctx.beginPath();

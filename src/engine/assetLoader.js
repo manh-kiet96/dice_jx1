@@ -804,6 +804,23 @@ export async function loadTalismanEntry(cache, t) {
   return entry;
 }
 
+async function loadHorizontalStripSheet(url, frameCount = 6, fps = 16) {
+  const res = await loadImage(url);
+  if (!res.ok || !res.img) return null;
+  const img = res.img;
+  const fw = Math.floor(img.width / frameCount);
+  const fh = img.height;
+  const canvases = [];
+  for (let i = 0; i < frameCount; i++) {
+    const c = document.createElement('canvas');
+    c.width = fw;
+    c.height = fh;
+    c.getContext('2d').drawImage(img, i * fw, 0, fw, fh, 0, 0, fw, fh);
+    canvases.push(c);
+  }
+  return { canvases, maxDim: Math.max(fw, fh), fps, anchorX: 0.5, anchorY: 0.5 };
+}
+
 export async function loadAllAssets(talismans, onProgress) {
   const cache = { bg: null, elements: {}, talismans: {} };
   const bgRes = await loadImage('./img/background_node_map02.png');
@@ -823,6 +840,12 @@ export async function loadAllAssets(talismans, onProgress) {
     }),
     loadImage('./img/ngu_hanh/boss_hoang_kim.png').then(r => {
       if (r.ok) cache.bossHoangKimImg = r.img;
+    }),
+    loadImage('./img/training/cot_test.webp').then(r => {
+      if (r.ok) cache.trainingDummyIdle = r.img;
+    }),
+    loadHorizontalStripSheet('./img/training/cot_test_6frame.webp', 6, 18).then(s => {
+      cache.trainingDummyHit = s;
     }),
     decodeAPNGSheet('./skill/moc/poison_effect.png', { fps: 14 }).then(s => {
       cache.poisonEffect = s;

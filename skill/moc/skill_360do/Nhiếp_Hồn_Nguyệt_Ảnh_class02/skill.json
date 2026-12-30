@@ -1,4 +1,11 @@
 {
+  "_huong_dan": {
+    "mo_ta": "Chỉnh sửa thông số kỹ năng tại đây. Giữ nguyên cấu trúc JSON hợp lệ.",
+    "baseStats": "damage: Sát thương gốc | cooldownSec: Thời gian hồi (giây) | castRange: Tầm đánh | projectileSpeed: Tốc độ bay | projectileCount: Số tia/đạn | critChance: Tỷ lệ chí mạng (0.05 = 5%) | critDamageMult: Hệ số chí mạng (1.5 = 150%)",
+    "statusEffects": "slowPct: Làm chậm (0.2 = 20%) | slowDurationSec: Thời gian làm chậm (giây) | poisonDps: Sát thương độc/giây | poisonDurationSec: Thời gian trúng độc (giây)",
+    "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
+    "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
+  },
   "id": "moc_doc_tieu",
   "name": "Cửu Cung Độc Tiêu",
   "shortName": "Mộc 01",
@@ -41,7 +48,7 @@
     "critDamageMult": 1.5
   },
   "durationAndDot": {
-    "enemyEffectDurationSec": 3.0,
+    "enemyEffectDurationSec": 3,
     "dotTickMs": 500,
     "groundDurationSec": null,
     "groundTickMs": null

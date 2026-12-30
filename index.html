@@ -687,7 +687,7 @@
           <canvas id="arenaCanvas" width="560" height="700"></canvas>
         </div>
 
-        <div class="battle-controls" style="grid-template-columns:auto 1fr auto;">
+        <div class="battle-controls" id="battleControlsRow" style="grid-template-columns:auto 1fr auto;">
           <div class="sp-pill"><span>LINH KHÍ</span><strong id="spVal">200</strong></div>
           <button class="btn-rd primary" id="summonBtn" style="font-size:13px;">🎲 Triệu Hồi (<span id="summonCostVal">50</span>)</button>
           <button class="btn-rd" id="toggleDpsBtn" style="padding:8px 9px;font-size:11px;">📊 Thống Kê</button>
@@ -702,43 +702,41 @@
           <div class="muted" id="dpsBreakdown">Chưa có sát thương</div>
         </div>
 
-        <!-- Panel Phòng Tập Luyện -->
+        <!-- Panel Phòng Tập Luyện (Cột 12h · Bàn _|_ 6h: 1 Công + 3 Buff · Trang bị test) -->
         <aside class="train-panel" id="trainPanel">
           <div class="rd-card">
             <div class="rd-header">
-              <span>🧪 Bảng Test Kỹ Năng (Phòng Tập)</span>
+              <span>🧪 Phòng Tập Luyện (Cấp 20 · Kỹ năng đã mở)</span>
               <div style="display:flex;gap:4px;">
-                <button class="btn-rd" id="spawnMobBtn">+ Quái</button>
-                <button class="btn-rd danger" id="spawnBossBtn">+ Boss</button>
-                <button class="btn-rd" id="clearBoardBtn">Dọn</button>
+                <button class="btn-rd gold" id="trainSingleCastBtn">⚡ Cast 1 Lần</button>
+                <button class="btn-rd primary" id="trainAutoToggleBtn">🔄 Auto: Bật</button>
               </div>
             </div>
-            <div class="row-between" style="margin-bottom:6px;">
-              <span class="muted" id="selectedInfo">Chọn ô trên bàn để chỉnh Cấp/Sao</span>
-              <button class="btn-rd danger" id="delSlotBtn" style="display:none;padding:3px 8px;">Xóa ô</button>
-            </div>
-            <div class="row-between" style="margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:700;">Cấp kỹ năng: <strong id="masteryVal">Cấp 1</strong></span>
-              <div style="display:flex;gap:4px;">
-                <button class="btn-rd" id="lv1Btn">Cấp 1</button>
-                <button class="btn-rd" id="lv10Btn">Cấp 10</button>
-                <button class="btn-rd gold" id="lv20Btn">Cấp 20</button>
-              </div>
-            </div>
-            <input type="range" id="masterySlider" min="1" max="20" value="1" style="width:100%;" />
-            <div style="display:flex;gap:4px;margin-top:6px;" id="pipBtns">
-              <button class="btn-rd" data-pip="1">1★</button>
-              <button class="btn-rd" data-pip="2">2★</button>
-              <button class="btn-rd" data-pip="3">3★</button>
-              <button class="btn-rd" data-pip="5">5★</button>
-              <button class="btn-rd gold" data-pip="7">★7</button>
-            </div>
-          </div>
 
-          <div class="rd-card">
-            <div class="rd-header"><span id="trainCatTitle">Kho Kỹ Năng (53)</span></div>
-            <div class="filter-tabs" id="trainFilterTabs"></div>
-            <div class="dice-grid" id="trainCatalog" style="max-height:280px;overflow-y:auto;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#fca5a5;margin-bottom:4px;">⚔️ Đội Hình _|_ (Đã Mở Khóa)</div>
+                <label class="muted" style="font-size:10px;display:block;">1. Kỹ năng Công (Giữa dưới):</label>
+                <select id="trainCastSelect" class="btn-rd" style="width:100%;margin-bottom:5px;text-align:left;"></select>
+                <label class="muted" style="font-size:10px;display:block;">2. Hỗ Trợ Trên:</label>
+                <select id="trainBuff1Select" class="btn-rd" style="width:100%;margin-bottom:4px;text-align:left;"></select>
+                <label class="muted" style="font-size:10px;display:block;">3. Hỗ Trợ Trái:</label>
+                <select id="trainBuff2Select" class="btn-rd" style="width:100%;margin-bottom:4px;text-align:left;"></select>
+                <label class="muted" style="font-size:10px;display:block;">4. Hỗ Trợ Phải:</label>
+                <select id="trainBuff3Select" class="btn-rd" style="width:100%;text-align:left;"></select>
+              </div>
+
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:4px;">🎒 Trang Bị Test (Thử Thông Số)</div>
+                <label class="muted" style="font-size:10px;display:block;">Vũ Khí:</label>
+                <select id="trainEqWeapon" class="btn-rd" style="width:100%;margin-bottom:5px;text-align:left;"></select>
+                <label class="muted" style="font-size:10px;display:block;">Ngọc Bội:</label>
+                <select id="trainEqPendant" class="btn-rd" style="width:100%;margin-bottom:5px;text-align:left;"></select>
+                <label class="muted" style="font-size:10px;display:block;">Dây Chuyền:</label>
+                <select id="trainEqNecklace" class="btn-rd" style="width:100%;margin-bottom:6px;text-align:left;"></select>
+                <div id="trainStatPreview" style="font-size:10.5px;line-height:1.45;background:#101621;border:1px solid #263247;border-radius:8px;padding:6px;color:#cbd5e1;"></div>
+              </div>
+            </div>
           </div>
         </aside>
       </section>
@@ -1000,6 +998,11 @@
       });
       document.getElementById('mainTopNav').style.display = viewId === 'viewArena' ? 'none' : 'grid';
       document.getElementById('trainPanel').classList.toggle('show', viewId === 'viewArena' && trainMode);
+      document.getElementById('battleControlsRow').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
+      document.getElementById('deckBar').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
+      if (viewId === 'viewArena' && trainMode) {
+        document.getElementById('dpsStatsCard').style.display = 'block';
+      }
 
       if (viewId === 'viewArena') {
         game.paused = false;
@@ -1589,21 +1592,128 @@
       });
     }
 
-    let trainFilter = 'all';
-    function renderTrainCatalog() {
-      makeFilterTabs('trainFilterTabs', trainFilter, (k) => { trainFilter = k; renderTrainCatalog(); });
-      const box = document.getElementById('trainCatalog');
-      box.innerHTML = '';
-      filterSkills(trainFilter).forEach(t => {
-        const c = document.createElement('div');
-        c.className = 'dice-card';
-        c.innerHTML = `<img src="${t.icon}" onerror="this.style.visibility='hidden'" /><div class="nm" style="color:${classColor(t.classNum)};">${t.shortName}</div><div class="sub">${classLabel(t.classNum)}</div>`;
-        c.onclick = () => {
-          sound.playSfx('summon', 0.35);
-          game.spawnSpecificOnBoard(t.id);
-        };
-        box.appendChild(c);
+    let trainCastMode = 'auto';
+    const TRAIN_SAMPLE_GEAR = {
+      weapon: [
+        { id: 'none', label: 'Không trang bị', stats: {} },
+        { id: 'eq_w1', label: 'Vũ Khí Bậc 1 (Lục): +10% ST, +7% Xuyên giáp', stats: { dmgPct: 0.10, spdPct: 0.02, armorPenPct: 0.07 } },
+        { id: 'eq_w2', label: 'Vũ Khí Bậc 2 (Xanh): +19% ST, +13% Xuyên giáp', stats: { dmgPct: 0.19, spdPct: 0.04, armorPenPct: 0.13 } },
+        { id: 'eq_w3', label: 'Vũ Khí Bậc 3 (Tím): +31% ST, +22% Xuyên giáp', stats: { dmgPct: 0.31, spdPct: 0.06, armorPenPct: 0.22 } }
+      ],
+      pendant: [
+        { id: 'none', label: 'Không trang bị', stats: {} },
+        { id: 'eq_p1', label: 'Ngọc Bội Bậc 1 (Lục): +8% Tốc, +7% Hỗ trợ', stats: { dmgPct: 0.03, spdPct: 0.08, buffPowerPct: 0.07 } },
+        { id: 'eq_p2', label: 'Ngọc Bội Bậc 2 (Xanh): +15% Tốc, +13% Hỗ trợ', stats: { dmgPct: 0.06, spdPct: 0.15, buffPowerPct: 0.13 } },
+        { id: 'eq_p3', label: 'Ngọc Bội Bậc 3 (Tím): +25% Tốc, +22% Hỗ trợ', stats: { dmgPct: 0.09, spdPct: 0.25, buffPowerPct: 0.22 } }
+      ],
+      necklace: [
+        { id: 'none', label: 'Không trang bị', stats: {} },
+        { id: 'eq_n1', label: 'Dây Chuyền Bậc 1 (Lục): +5% ST, +6% Chí mạng', stats: { dmgPct: 0.05, spdPct: 0.02, critPct: 0.06 } },
+        { id: 'eq_n2', label: 'Dây Chuyền Bậc 2 (Xanh): +9% ST, +11% Chí mạng', stats: { dmgPct: 0.09, spdPct: 0.04, critPct: 0.11 } },
+        { id: 'eq_n3', label: 'Dây Chuyền Bậc 3 (Tím): +16% ST, +19% Chí mạng', stats: { dmgPct: 0.16, spdPct: 0.06, critPct: 0.19 } }
+      ]
+    };
+
+    function getTrainSelectedGearTotals() {
+      const selIds = [
+        ['weapon', document.getElementById('trainEqWeapon')?.value],
+        ['pendant', document.getElementById('trainEqPendant')?.value],
+        ['necklace', document.getElementById('trainEqNecklace')?.value]
+      ];
+      const out = { dmgPct: 0, spdPct: 0, critPct: 0, armorPenPct: 0, buffPowerPct: 0 };
+      const allOwned = [...(rpg.data?.bag || [])];
+      Object.values(rpg.data?.skillEquipments || {}).forEach(eq => {
+        Object.values(eq || {}).forEach(it => { if (it) allOwned.push(it); });
       });
+      for (const [slotKey, val] of selIds) {
+        if (!val || val === 'none') continue;
+        const owned = allOwned.find(x => x.uid === val);
+        const sample = TRAIN_SAMPLE_GEAR[slotKey].find(x => x.id === val);
+        const st = owned?.stats || sample?.stats;
+        if (st) {
+          out.dmgPct += st.dmgPct || 0;
+          out.spdPct += st.spdPct || 0;
+          out.critPct += st.critPct || 0;
+          out.armorPenPct += st.armorPenPct || 0;
+          out.buffPowerPct += st.buffPowerPct || 0;
+        }
+      }
+      return out;
+    }
+
+    async function applyTrainingFormation() {
+      const castId = document.getElementById('trainCastSelect').value;
+      const buffIds = [
+        document.getElementById('trainBuff1Select').value,
+        document.getElementById('trainBuff2Select').value,
+        document.getElementById('trainBuff3Select').value
+      ].filter(x => x && x !== 'none');
+
+      const eqTotals = getTrainSelectedGearTotals();
+      const equipMap = {};
+      if (castId) equipMap[castId] = eqTotals;
+      buffIds.forEach(bid => { equipMap[bid] = eqTotals; });
+
+      const t = TALISMAN_MAP[castId];
+      const preview = document.getElementById('trainStatPreview');
+      if (t && preview) {
+        const baseDmg = t.baseDamage || 0;
+        const lv20Dmg = Math.round(baseDmg * (1 + 19 * 0.14));
+        const finalDmg = Math.round(lv20Dmg * (1 + (eqTotals.dmgPct || 0)));
+        const effInterval = +((t.interval || 1) / (1 + (eqTotals.spdPct || 0))).toFixed(2);
+        preview.innerHTML = `
+          <div style="font-weight:800;color:${classColor(t.classNum)};">${t.name} (Cấp 20)</div>
+          <div>• Sát thương gốc Cấp 20: <strong>${lv20Dmg}</strong></div>
+          <div>• Sau trang bị (+${Math.round(eqTotals.dmgPct * 100)}%): <strong style="color:#fbbf24;">${finalDmg}</strong></div>
+          <div>• Tốc độ xuất chiêu: <strong>${effInterval}s</strong> (+${Math.round(eqTotals.spdPct * 100)}%)</div>
+          <div>• Chí mạng +${Math.round(eqTotals.critPct * 100)}% · Xuyên giáp +${Math.round(eqTotals.armorPenPct * 100)}%</div>
+        `;
+      }
+
+      await game.setTrainingFormation({
+        castId,
+        buffIds,
+        skillEquipMap: equipMap,
+        castMode: trainCastMode
+      });
+    }
+
+    function renderTrainCatalog() {
+      const unlockedCast = TALISMANS.filter(t => rpg.data.unlockedSkills[t.id] && t.role === 'cast');
+      const unlockedBuff = TALISMANS.filter(t => rpg.data.unlockedSkills[t.id] && t.role !== 'cast');
+
+      const castSel = document.getElementById('trainCastSelect');
+      const prevCast = castSel.value;
+      castSel.innerHTML = unlockedCast.map(t => `<option value="${t.id}">${t.name} (${classLabel(t.classNum)})</option>`).join('');
+      if (unlockedCast.some(t => t.id === prevCast)) castSel.value = prevCast;
+      else if (rpg.data.deck[0] && unlockedCast.some(t => t.id === rpg.data.deck[0])) castSel.value = rpg.data.deck[0];
+
+      const buffOpts = `<option value="none">-- Trống --</option>` + unlockedBuff.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      ['trainBuff1Select', 'trainBuff2Select', 'trainBuff3Select'].forEach((sid, idx) => {
+        const el = document.getElementById(sid);
+        const prev = el.value;
+        el.innerHTML = buffOpts;
+        if (prev && (prev === 'none' || unlockedBuff.some(t => t.id === prev))) el.value = prev;
+        else if (rpg.data.deck[idx + 2] && unlockedBuff.some(t => t.id === rpg.data.deck[idx + 2])) el.value = rpg.data.deck[idx + 2];
+      });
+
+      const allOwned = [...(rpg.data?.bag || [])];
+      Object.values(rpg.data?.skillEquipments || {}).forEach(eq => {
+        Object.values(eq || {}).forEach(it => { if (it) allOwned.push(it); });
+      });
+
+      const fillGearSelect = (selId, slotKey) => {
+        const el = document.getElementById(selId);
+        const prev = el.value;
+        const ownedItems = allOwned.filter(x => x.slotKey === slotKey);
+        const ownedHtml = ownedItems.map(it => `<option value="${it.uid}">[Đang có] ${it.name}</option>`).join('');
+        const sampleHtml = TRAIN_SAMPLE_GEAR[slotKey].map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+        el.innerHTML = sampleHtml + ownedHtml;
+        if (prev) el.value = prev;
+      };
+      fillGearSelect('trainEqWeapon', 'weapon');
+      fillGearSelect('trainEqPendant', 'pendant');
+      fillGearSelect('trainEqNecklace', 'necklace');
     }
 
     function renderAllViews() {
@@ -1721,9 +1831,10 @@
 
     async function enterTrainingRoom() {
       activeBossTier = 0;
+      trainCastMode = 'auto';
+      document.getElementById('trainAutoToggleBtn').textContent = '🔄 Auto: Bật';
       document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN';
       switchView('viewArena', true);
-      renderDeckBar('deckBar');
       await game.setMode({
         trainingMode: true,
         activeDeck: rpg.data.deck,
@@ -1732,7 +1843,8 @@
         onElementCast: (el) => sound.playSfx(el, 0.22)
       });
       renderTrainCatalog();
-      toast('Phòng Tập Luyện: Thử nghiệm toàn bộ kỹ năng & cấp độ!');
+      await applyTrainingFormation();
+      toast('Phòng Tập: Cột ở 12h · Đội hình _|_ ở 6h (chỉ thử kỹ năng đã mở khóa)!');
     }
 
     function renderDamageSummaryHtml() {
@@ -1885,16 +1997,19 @@
         switchView('viewMap', false);
       };
 
-      document.getElementById('spawnMobBtn').onclick = () => game._spawnEnemy(false);
-      document.getElementById('spawnBossBtn').onclick = () => game.spawnBossNow();
-      document.getElementById('clearBoardBtn').onclick = () => { game.clearBoard(); };
-      document.getElementById('delSlotBtn').onclick = () => game.deleteSelectedSlot();
-      document.getElementById('masterySlider').oninput = (e) => game.setSelectedSkillMastery(e.target.value);
-      document.getElementById('lv1Btn').onclick = () => game.setSelectedSkillMastery(1);
-      document.getElementById('lv10Btn').onclick = () => game.setSelectedSkillMastery(10);
-      document.getElementById('lv20Btn').onclick = () => game.setSelectedSkillMastery(20);
-      document.querySelectorAll('#pipBtns button').forEach(b => {
-        b.onclick = () => game.setSelectedSlotPip(Number(b.dataset.pip));
+      document.getElementById('trainSingleCastBtn').onclick = () => {
+        trainCastMode = 'manual';
+        game.trainingCastMode = 'manual';
+        document.getElementById('trainAutoToggleBtn').textContent = '🔄 Auto: Tắt';
+        game.triggerTrainingSingleCast();
+      };
+      document.getElementById('trainAutoToggleBtn').onclick = () => {
+        trainCastMode = trainCastMode === 'auto' ? 'manual' : 'auto';
+        game.trainingCastMode = trainCastMode;
+        document.getElementById('trainAutoToggleBtn').textContent = trainCastMode === 'auto' ? '🔄 Auto: Bật' : '🔄 Auto: Tắt';
+      };
+      ['trainCastSelect', 'trainBuff1Select', 'trainBuff2Select', 'trainBuff3Select', 'trainEqWeapon', 'trainEqPendant', 'trainEqNecklace'].forEach(id => {
+        document.getElementById(id).onchange = () => applyTrainingFormation();
       });
 
       document.getElementById('detailCloseBtn').onclick = () => document.getElementById('detailModal').classList.remove('show');
@@ -1940,19 +2055,6 @@
           }).join(' · ');
         } else {
           document.getElementById('dpsBreakdown').textContent = 'Kéo 2 ô giống nhau cùng ★ để Hợp Nhất lên cấp!';
-        }
-
-        const sel = ui.selectedSlot;
-        if (sel) {
-          const t = TALISMAN_MAP[sel.talismanId];
-          const mlv = ui.skillMasteryLevels[sel.talismanId] || 1;
-          document.getElementById('selectedInfo').textContent = `${t.name} (Ô #${sel.index + 1})`;
-          document.getElementById('masteryVal').textContent = `Cấp ${mlv}`;
-          document.getElementById('masterySlider').value = mlv;
-          document.getElementById('delSlotBtn').style.display = 'inline-block';
-        } else {
-          document.getElementById('selectedInfo').textContent = 'Chọn ô trên bàn để chỉnh Cấp/Sao';
-          document.getElementById('delSlotBtn').style.display = 'none';
         }
       });
       game.paused = true;
