@@ -158,8 +158,35 @@ const EQUIP_NAME_POOL = {
   ]
 };
 
+const WEAPON_IMAGES_BY_RARITY = {
+  1: [
+    'img/item/trang_bi/vukhi/item_vukhi_baotay.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_dao_01.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_dao_02.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap1.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_no.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'
+  ],
+  2: [
+    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap2.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap_2.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap2.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_thuong_cap2.webp'
+  ],
+  3: [
+    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3_01.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_dao_cap3.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap3.webp'
+  ]
+};
+
 const EQUIP_IMAGES = {
-  weapon: [],
+  weapon: [
+    ...WEAPON_IMAGES_BY_RARITY[1],
+    ...WEAPON_IMAGES_BY_RARITY[2],
+    ...WEAPON_IMAGES_BY_RARITY[3]
+  ],
   pendant: [
     'img/item/trang_bi/item_ngocboi/iteam_ngocboi_01.webp',
     'img/item/trang_bi/item_ngocboi/iteam_ngocboi_02.webp',
@@ -176,7 +203,9 @@ export function createEquipment(slotKey, rarityId = 1) {
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
   const names = EQUIP_NAME_POOL[normalizedSlot] || ['Trang Bị Võ Lâm'];
   const name = names[Math.floor(Math.random() * names.length)];
-  const imgs = EQUIP_IMAGES[normalizedSlot] || [];
+  const imgs = normalizedSlot === 'weapon'
+    ? (WEAPON_IMAGES_BY_RARITY[Math.min(3, Math.max(1, rarityId))] || EQUIP_IMAGES.weapon)
+    : (EQUIP_IMAGES[normalizedSlot] || []);
   const icon = imgs.length ? imgs[Math.floor(Math.random() * imgs.length)] : null;
   const m = r.mult;
   const stats = {
