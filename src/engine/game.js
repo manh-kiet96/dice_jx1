@@ -112,6 +112,7 @@ export class JX1DiceGame {
     this.gameOver = false;
     this.shardWaveOffset = 0;
     this.totalKills = 0;
+    this.damageBySkill = {};
     this.selectedSlotIndex = null;
 
     this.deckLevels = {};
@@ -189,6 +190,7 @@ export class JX1DiceGame {
       speedMult: this.speedMult,
       gameOver: this.gameOver,
       totalKills: this.totalKills,
+      damageBySkill: { ...this.damageBySkill },
       emptySlots: this.slots.filter(s => !s.talismanId).length
     });
   }
@@ -206,9 +208,12 @@ export class JX1DiceGame {
     }
 
     const deckIds = this.activeDeck && this.activeDeck.length > 0 ? this.activeDeck : DECK_TALISMANS.map(t => t.id);
+    const hasAttackOnBoard = this.slots.some(s => s.talismanId && TALISMAN_MAP[s.talismanId]?.role === 'cast');
+    const castIds = deckIds.filter(id => TALISMAN_MAP[id]?.role === 'cast');
+    const poolIds = (!forcedId && !this.trainingMode && !hasAttackOnBoard && castIds.length > 0) ? castIds : deckIds;
     const chosen = forcedId
       ? TALISMAN_MAP[forcedId]
-      : TALISMAN_MAP[deckIds[Math.floor(Math.random() * deckIds.length)]];
+      : TALISMAN_MAP[poolIds[Math.floor(Math.random() * poolIds.length)]];
     if (!chosen) return false;
 
     await loadTalismanEntry(this.assets, chosen);
@@ -264,7 +269,7 @@ export class JX1DiceGame {
       this.skillEquipMap = { ...skillEquipMap };
     }
     if (!trainingMode) {
-      this.sp = 160;
+      this.sp = 200;
       this.summonCost = 50;
       this.lives = 3;
       this.wave = 1;
@@ -356,11 +361,12 @@ export class JX1DiceGame {
 
   _spawnEnemy(isBoss = false) {
     const stageMult = this.stageConfig?.hpMult || 1.0;
-    const scale = (1 + (this.wave - 1) * 0.48) * stageMult;
-    const baseHp = isBoss ? 12000 * scale : (900 + this.enemiesSpawnedInWave * 95) * scale;
-    const speed = isBoss ? 36 : 58 + Math.min(24, this.wave * 2);
+    const scale = (1 + (this.wave - 1) * 0.42) * stageMult;
+    const baseHp = isBoss ? 4200 * scale : (380 + this.enemiesSpawnedInWave * 45) * scale;
+    const speed = isBoss ? 34 : 54 + Math.min(22, this.wave * 2);
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
+    const bossArmor = this.stageConfig ? Math.min(0.55, 0.15 + (this.stageConfig.id - 1) * 0.08) : 0.35;
     this.enemies.push({
       id: Math.random().toString(36).slice(2),
       x: pos.x,
@@ -368,7 +374,7 @@ export class JX1DiceGame {
       dist: 0,
       hp: baseHp,
       maxHp: baseHp,
-      armor: isBoss ? 0.55 : 0.15, // Boss giáp rất cao (55%), quái thường 15%
+      armor: isBoss ? bossArmor : 0.10,
       element,
       speed,
       radius: isBoss ? 24 : 14,
@@ -426,6 +432,7 @@ export class JX1DiceGame {
 
     const onMove = (e) => {
       if (!this.dragState) return;
+      if (e.cancelable) e.preventDefault();
       const { x, y } = getPos(e);
       this.dragState.x = x;
       this.dragState.y = y;
@@ -443,9 +450,12 @@ export class JX1DiceGame {
         toSlot.pip === fromSlot.pip &&
         fromSlot.pip < 7
       ) {
-        // Hợp nhất (Merge): nâng cấp sao +1 và đổi ngẫu nhiên phù trong bộ bài
+        // Hợp nhất (Merge): nâng cấp sao +1 và đổi ngẫu nhiên kỹ năng trong bộ bài hiện tại
         const newPip = fromSlot.pip + 1;
-        const nextTalisman = DECK_TALISMANS[Math.floor(Math.random() * DECK_TALISMANS.length)];
+        const deckIds = this.activeDeck && this.activeDeck.length > 0 ? this.activeDeck : DECK_TALISMANS.map(t => t.id);
+        const nextId = deckIds[Math.floor(Math.random() * deckIds.length)];
+        const nextTalisman = TALISMAN_MAP[nextId] || DECK_TALISMANS[0];
+        loadTalismanEntry(this.assets, nextTalisman);
 
         fromSlot.talismanId = null;
         fromSlot.pip = 0;
@@ -727,7 +737,7 @@ export class JX1DiceGame {
         for (const e of this.enemies) {
           if (Math.hypot(e.x - trap.x, e.y - trap.y) <= trap.radius + e.radius) {
             if (!trap.hitCooldowns.has(e.id)) {
-              this._damageEnemy(e, trap.damage, t.color);
+              this._damageEnemy(e, trap.damage, t.color, false, t.element, t.id);
               trap.hitCooldowns.set(e.id, 0.5);
             }
             e.slowPct = Math.max(e.slowPct, 0.35);
@@ -898,12 +908,12 @@ export class JX1DiceGame {
       if (le.dotTimer <= 0) {
         le.dotTimer += le.dotInterval;
         if (target) {
-          this._damageEnemy(target, le.dotDamage, le.color, true);
+          this._damageEnemy(target, le.dotDamage, le.color, true, null, le.talismanId);
         } else {
           // Quái gốc đã chết -> bất kỳ quái sau nào đi qua vùng hiệu ứng tại chỗ đều dính sát thương
           for (const e of this.enemies) {
             if (Math.hypot(e.x - le.x, e.y - le.y) <= le.aoeRadius + e.radius) {
-              this._damageEnemy(e, le.dotDamage, le.color, true);
+              this._damageEnemy(e, le.dotDamage, le.color, true, null, le.talismanId);
             }
           }
         }
@@ -1265,7 +1275,7 @@ export class JX1DiceGame {
             }
             for (const e of this.enemies) {
               if (Math.hypot(e.x - cx, e.y - cy) <= 36 + e.radius) {
-                this._damageEnemy(e, dmg, t.color);
+                this._damageEnemy(e, dmg, t.color, false, t.element, t.id);
               }
             }
             if (asset.mainCast2) {
@@ -1315,7 +1325,7 @@ export class JX1DiceGame {
         const spawnUnifiedBolt = () => {
           for (const e of this.enemies) {
             if (Math.hypot(e.x - bx, e.y - by) <= 32 + e.radius) {
-              this._damageEnemy(e, dmg, t.color);
+              this._damageEnemy(e, dmg, t.color, false, t.element, t.id);
             }
           }
           this.vfx.push({
@@ -1459,7 +1469,7 @@ export class JX1DiceGame {
       const burstInterval = t.burstInterval || 0.45;
       const canSub = (t.projectile || asset?.projectile) && (!t.subUnlockLv || lv >= t.subUnlockLv);
 
-      this._damageEnemy(target, dmg * 0.6, t.color, false, t.element);
+      this._damageEnemy(target, dmg * 0.6, t.color, false, t.element, t.id);
       this.latchedEffects.push({
         talismanId: t.id,
         lv,
@@ -1493,7 +1503,7 @@ export class JX1DiceGame {
       const gx = target.x;
       const gy = target.y;
       const dotDmg = Math.max(15, Math.round((t.dotDamage || 75) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
-      this._damageEnemy(target, dmg, t.color);
+      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
       if (asset?.mainCast) {
         this.traps.push({
           talismanId: t.id,
@@ -1517,7 +1527,7 @@ export class JX1DiceGame {
 
     if (t.skill_type === 'fly_cascade') {
       // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
-      this._damageEnemy(target, dmg, t.color);
+      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
       if (asset?.mainCast) {
         const off1 = Math.round((t.mainCastSize || 60) * (t.mainCastOffsetY || 0));
         const off2 = Math.round((t.mainCast2Size || 68) * (t.mainCast2OffsetY ?? t.mainCastOffsetY ?? 0));
@@ -1605,7 +1615,7 @@ export class JX1DiceGame {
       const critMult = t.critMult ?? 1.6;
       const isCrit = Math.random() < critChance;
       const finalDmg = isCrit ? dmg * critMult : dmg;
-      this._damageEnemy(target, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element);
+      this._damageEnemy(target, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element, t.id);
 
       if (asset?.mainCast) {
         const totalFrames = asset.mainCast.frames || 1;
@@ -1659,7 +1669,7 @@ export class JX1DiceGame {
       const waveOffset = this.shardWaveOffset;
       this.shardWaveOffset = (this.shardWaveOffset + (t.shardAngleStepDeg || 10)) % 360;
 
-      this._damageEnemy(target, dmg, t.color, false, t.element);
+      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
       target.slowPct = Math.max(target.slowPct, 0.3);
       target.slowTimer = Math.max(target.slowTimer, 1.2);
 
@@ -1786,7 +1796,7 @@ export class JX1DiceGame {
   _onProjectileHitEnemy(p, hitEnemy, t, asset) {
     const isCrit = Math.random() < (0.08 + (p.critBonus || 0));
     const finalDmg = isCrit ? p.damage * 1.6 : p.damage;
-    this._damageEnemy(hitEnemy, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element);
+    this._damageEnemy(hitEnemy, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element, t.id);
 
     if (t.slowPct) {
       const slowVal = (p.lv >= 20 && t.slowPctLv20) ? t.slowPctLv20 : t.slowPct;
@@ -1869,7 +1879,7 @@ export class JX1DiceGame {
     e.poisonTimer = Math.max(e.poisonTimer || 0, extDur);
   }
 
-  _damageEnemy(e, amount, color, isDot = false, attackElement = null) {
+  _damageEnemy(e, amount, color, isDot = false, attackElement = null, sourceSkillId = null) {
     // Khắc hệ Ngũ Hành chuẩn VLTK1: khắc +30%, bị khắc -15%
     const isCounter = attackElement && ELEMENT_COUNTER[attackElement] === e.element;
     const isCountered = attackElement && ELEMENT_COUNTER[e.element] === attackElement;
@@ -1879,6 +1889,9 @@ export class JX1DiceGame {
     const vulnMult = 1 + (e.dmgTakenAmp || 0);
     const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor) * vulnMult));
     e.hp -= dmg;
+    if (sourceSkillId) {
+      this.damageBySkill[sourceSkillId] = (this.damageBySkill[sourceSkillId] || 0) + dmg;
+    }
     if (!isDot) e.hitFlash = 0.05;
     this.floatingTexts.push({
       x: e.x + (Math.random() - 0.5) * 18,

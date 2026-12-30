@@ -45,6 +45,13 @@
       border-right: 1px solid #202a3c;
     }
 
+    /* Sticky Wrapper tránh top-nav đè lên topbar/nội dung */
+    .sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #10151f;
+    }
     /* Top Header */
     .topbar {
       display: flex;
@@ -53,9 +60,6 @@
       padding: 10px 12px;
       background: linear-gradient(180deg, #1f293a, #141a26);
       border-bottom: 1px solid var(--border-dim);
-      position: sticky;
-      top: 0;
-      z-index: 30;
     }
     .hero-badge {
       display: flex;
@@ -100,7 +104,7 @@
       font-size: 14px;
     }
 
-    /* Top Tab Navigation (nằm phía trên) */
+    /* Top Tab Navigation (nằm phía trên, ngay dưới topbar) */
     .top-nav {
       display: flex;
       gap: 4px;
@@ -109,9 +113,6 @@
       border-bottom: 1px solid var(--border-dim);
       overflow-x: auto;
       scrollbar-width: none;
-      position: sticky;
-      top: 51px;
-      z-index: 29;
     }
     .top-nav::-webkit-scrollbar { display: none; }
     .nav-btn {
@@ -475,30 +476,32 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Status Bar -->
-    <header class="topbar">
-      <div class="hero-badge">
-        <span id="heroNameTop">Hiệp Khách</span>
-        <span class="el-pill" id="heroElemTop">Kim</span>
-      </div>
-      <div class="res-row">
-        <div class="res-pill">🪙 <span id="silverVal">500</span></div>
-        <div class="res-pill" style="color:#93c5fd;">⚔️ <span id="repVal">0</span></div>
-        <button class="icon-btn" id="muteBtn" title="Âm thanh">🔊</button>
-      </div>
-    </header>
+    <div class="sticky-head">
+      <!-- Top Status Bar -->
+      <header class="topbar">
+        <div class="hero-badge">
+          <span id="heroNameTop">Hiệp Khách</span>
+          <span class="el-pill" id="heroElemTop">Kim</span>
+        </div>
+        <div class="res-row">
+          <div class="res-pill">🪙 <span id="silverVal">500</span></div>
+          <div class="res-pill" style="color:#93c5fd;">⚔️ <span id="repVal">0</span></div>
+          <button class="icon-btn" id="muteBtn" title="Âm thanh">🔊</button>
+        </div>
+      </header>
 
-    <!-- Top Navigation (Phía trên) -->
-    <nav class="top-nav">
-      <button class="nav-btn active" data-view="viewMap"><img src="./assets/icons/tab_ban_do.svg" /><span>Ải PvE</span></button>
-      <button class="nav-btn" data-view="viewArena" id="navArenaBtn"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Trận Đấu</span></button>
-      <button class="nav-btn" data-view="viewHero"><img src="./assets/icons/tab_nhan_vat.svg" /><span>Đội Hình</span></button>
-      <button class="nav-btn" data-view="viewBag"><img src="./assets/icons/tab_tui_do.svg" /><span>Trang Bị</span></button>
-      <button class="nav-btn" data-view="viewMarket"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Chợ Trời</span></button>
-      <button class="nav-btn" data-view="viewPk"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Ghost PK</span></button>
-      <button class="nav-btn" data-view="viewGuide"><img src="./assets/icons/tab_cam_nang.svg" /><span>Skill Tree</span></button>
-      <button class="nav-btn" id="navTrainBtn"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Phòng Tập</span></button>
-    </nav>
+      <!-- Top Navigation (Phía trên) -->
+      <nav class="top-nav">
+        <button class="nav-btn active" data-view="viewMap"><img src="./assets/icons/tab_ban_do.svg" /><span>Ải PvE</span></button>
+        <button class="nav-btn" data-view="viewArena" id="navArenaBtn"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Trận Đấu</span></button>
+        <button class="nav-btn" data-view="viewHero"><img src="./assets/icons/tab_nhan_vat.svg" /><span>Đội Hình</span></button>
+        <button class="nav-btn" data-view="viewBag"><img src="./assets/icons/tab_tui_do.svg" /><span>Trang Bị</span></button>
+        <button class="nav-btn" data-view="viewMarket"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Chợ Trời</span></button>
+        <button class="nav-btn" data-view="viewPk"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Ghost PK</span></button>
+        <button class="nav-btn" data-view="viewGuide"><img src="./assets/icons/tab_cam_nang.svg" /><span>Skill Tree</span></button>
+        <button class="nav-btn" id="navTrainBtn"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Phòng Tập</span></button>
+      </nav>
+    </div>
 
     <div class="toast-bar" id="toastBar"></div>
 
@@ -540,6 +543,13 @@
         </div>
 
         <div class="deck-5" id="deckBar"></div>
+        <div class="rd-card" id="dpsStatsCard" style="margin-top:8px;padding:7px 10px;">
+          <div class="row-between" style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:3px;">
+            <span>📊 Thống Kê Sát Thương</span>
+            <span id="totalDmgLabel">0 ST</span>
+          </div>
+          <div class="muted" id="dpsBreakdown">Triệu hồi & kéo 2 ô giống nhau cùng cấp sao để Hợp Nhất ★</div>
+        </div>
 
         <!-- Panel Phòng Tập Luyện -->
         <aside class="train-panel" id="trainPanel">
@@ -1162,11 +1172,12 @@
             <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
             ${shardHtml}
             ${bookHtml}
+            ${renderDamageSummaryHtml()}
           `);
         },
         onGameOver: () => {
           sound.playSfx('fail', 0.5);
-          showResult('💀 Thất Bại', 'Hãy luyện cấp kỹ năng hoặc gắn thêm trang bị rồi tái chiến!');
+          showResult('💀 Thất Bại', `Hãy luyện cấp kỹ năng hoặc gắn thêm trang bị rồi tái chiến!${renderDamageSummaryHtml()}`);
         }
       });
     }
@@ -1216,6 +1227,19 @@
         trainingMode: true,
         onElementCast: (el) => sound.playElement(el)
       });
+    }
+
+    function renderDamageSummaryHtml() {
+      if (!game || !game.damageBySkill) return '';
+      const entries = Object.entries(game.damageBySkill).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, x) => s + x[1], 0);
+      if (total <= 0) return '';
+      const rows = entries.slice(0, 4).map(([id, val]) => {
+        const t = TALISMAN_MAP[id];
+        const pct = Math.round((val / total) * 100);
+        return `<div class="row-between" style="font-size:11px;margin-top:2px;"><span>${t?.name || id}</span><strong>${val.toLocaleString()} (${pct}%)</strong></div>`;
+      }).join('');
+      return `<div style="margin-top:8px;padding:7px;background:#0e131c;border:1px solid #2b384e;border-radius:8px;text-align:left;"><div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:3px;">📊 Thống kê sát thương (${total.toLocaleString()})</div>${rows}</div>`;
     }
 
     function showResult(title, html) {
@@ -1325,6 +1349,18 @@
         document.getElementById('livesVal').textContent = ui.lives;
         document.getElementById('myKillsVal').textContent = ui.totalKills;
         document.getElementById('ghostKillsVal').textContent = ghostKills;
+
+        const dmgEntries = Object.entries(ui.damageBySkill || {}).sort((a, b) => b[1] - a[1]);
+        const totalDmg = dmgEntries.reduce((s, x) => s + x[1], 0);
+        document.getElementById('totalDmgLabel').textContent = `${totalDmg.toLocaleString()} ST`;
+        if (totalDmg > 0) {
+          document.getElementById('dpsBreakdown').innerHTML = dmgEntries.slice(0, 3).map(([id, v]) => {
+            const t = TALISMAN_MAP[id];
+            return `${t?.shortName || id}: <strong>${v.toLocaleString()}</strong> (${Math.round((v / totalDmg) * 100)}%)`;
+          }).join(' · ');
+        } else {
+          document.getElementById('dpsBreakdown').textContent = 'Kéo 2 ô giống nhau cùng ★ để Hợp Nhất lên cấp!';
+        }
 
         const sel = ui.selectedSlot;
         if (sel) {
