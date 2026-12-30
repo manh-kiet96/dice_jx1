@@ -174,6 +174,7 @@ export class JX1DiceGame {
     if (!this.onUIUpdate) return;
     const selSlot = this.selectedSlotIndex != null ? this.slots[this.selectedSlotIndex] : null;
     this.onUIUpdate({
+      trainingMode: this.trainingMode,
       sp: Math.floor(this.sp),
       summonCost: this.summonCost,
       lives: this.lives,

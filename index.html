@@ -1318,7 +1318,7 @@
       // Khởi tạo game NGAY lập tức, không chặn người chơi chờ tải ảnh
       const initialAssets = { bg: null, elements: {}, talismans: {} };
       game = new JX1DiceGame(canvas, initialAssets, (ui) => {
-        document.getElementById('spVal').textContent = game.trainingMode ? '∞' : ui.sp;
+        document.getElementById('spVal').textContent = ui.trainingMode ? '∞' : ui.sp;
         document.getElementById('summonCostVal').textContent = ui.summonCost;
         document.getElementById('waveVal').textContent = ui.wave;
         document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
