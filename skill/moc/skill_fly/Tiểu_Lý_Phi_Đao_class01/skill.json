@@ -60,5 +60,7 @@
       "pip4": "",
       "pip7": ""
     }
-  }
+  },
+  "weaponType": "phitieu",
+  "weaponTypeLabel": "Phi Tiêu / Phi Đao"
 }

@@ -72,5 +72,7 @@
       "pip4": "",
       "pip7": ""
     }
-  }
+  },
+  "weaponType": "vongtay",
+  "weaponTypeLabel": "Vòng Tay"
 }

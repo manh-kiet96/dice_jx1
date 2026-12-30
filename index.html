@@ -715,14 +715,18 @@
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
               <div>
-                <div style="font-size:11px;font-weight:800;color:#fca5a5;margin-bottom:4px;">⚔️ Đội Hình _|_ (Đã Mở Khóa)</div>
-                <label class="muted" style="font-size:10px;display:block;">1. Kỹ năng Công (Giữa dưới):</label>
-                <select id="trainCastSelect" class="btn-rd" style="width:100%;margin-bottom:5px;text-align:left;"></select>
-                <label class="muted" style="font-size:10px;display:block;">2. Hỗ Trợ Trên:</label>
-                <select id="trainBuff1Select" class="btn-rd" style="width:100%;margin-bottom:4px;text-align:left;"></select>
-                <label class="muted" style="font-size:10px;display:block;">3. Hỗ Trợ Trái:</label>
-                <select id="trainBuff2Select" class="btn-rd" style="width:100%;margin-bottom:4px;text-align:left;"></select>
-                <label class="muted" style="font-size:10px;display:block;">4. Hỗ Trợ Phải:</label>
+                <div style="font-size:11px;font-weight:800;color:#fca5a5;margin-bottom:4px;">⚔️ Đội Hình _|_ (Kéo thả hoặc chọn)</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px;" id="trainTGrid">
+                  <div></div>
+                  <div class="deck-slot" data-drop-train="buff1" id="trainSlotBuff1" style="padding:4px 2px;"></div>
+                  <div></div>
+                  <div class="deck-slot" data-drop-train="buff2" id="trainSlotBuff2" style="padding:4px 2px;"></div>
+                  <div class="deck-slot" data-drop-train="cast" id="trainSlotCast" style="padding:4px 2px;"></div>
+                  <div class="deck-slot" data-drop-train="buff3" id="trainSlotBuff3" style="padding:4px 2px;"></div>
+                </div>
+                <select id="trainCastSelect" class="btn-rd" style="width:100%;margin-bottom:4px;text-align:left;"></select>
+                <select id="trainBuff1Select" class="btn-rd" style="width:100%;margin-bottom:3px;text-align:left;"></select>
+                <select id="trainBuff2Select" class="btn-rd" style="width:100%;margin-bottom:3px;text-align:left;"></select>
                 <select id="trainBuff3Select" class="btn-rd" style="width:100%;text-align:left;"></select>
               </div>
 
@@ -736,6 +740,10 @@
                 <select id="trainEqNecklace" class="btn-rd" style="width:100%;margin-bottom:6px;text-align:left;"></select>
                 <div id="trainStatPreview" style="font-size:10.5px;line-height:1.45;background:#101621;border:1px solid #263247;border-radius:8px;padding:6px;color:#cbd5e1;"></div>
               </div>
+            </div>
+            <div style="margin-top:8px;border-top:1px solid #263247;padding-top:6px;">
+              <div class="muted" style="font-size:10.5px;margin-bottom:4px;">Kéo thả kỹ năng đã mở khóa vào ô _|_ ở trên (hoặc lên bàn cờ):</div>
+              <div class="dice-grid" id="trainUnlockedGrid" style="max-height:175px;overflow-y:auto;"></div>
             </div>
           </div>
         </aside>
@@ -900,7 +908,7 @@
     import { loadAllAssets } from './src/engine/assetLoader.js';
     import { JX1DiceGame } from './src/engine/game.js';
     import { SoundEngine } from './src/audio/soundEngine.js';
-    import { RPGStateManager, MAP_TIERS, STAGES, EQUIP_SLOTS, RARITIES, BOSS_CHALLENGES } from './src/rpg/playerState.js';
+    import { RPGStateManager, MAP_TIERS, STAGES, EQUIP_SLOTS, RARITIES, BOSS_CHALLENGES, getSkillEquipSlots, getSkillWeaponType, WEAPON_TYPE_LABELS } from './src/rpg/playerState.js';
 
     const sound = new SoundEngine();
     const rpg = new RPGStateManager();
@@ -1052,18 +1060,21 @@
       const eqSpd = eq.spdPct || 0;
       const effInterval = +(baseInterval / (1 + eqSpd)).toFixed(2);
 
-      const eqLines = EQUIP_SLOTS.map(s => {
+      const skillSlots = getSkillEquipSlots(t.id);
+      const eqLines = skillSlots.map(s => {
         const item = equippedObj[s.key];
         const r = item ? (RARITIES.find(x => x.id === item.rarity) || RARITIES[0]) : null;
         return `<div class="jx1-tip-line">${s.label}: <span style="color:${r ? r.color : '#6b7280'};">${item ? item.name : 'Trống'}</span></div>`;
       }).join('');
+
+      const wtLabel = t.role === 'cast' ? WEAPON_TYPE_LABELS[getSkillWeaponType(t.id)] : 'Vòng Tay';
 
       const b3Note = t.classNum === 3
         ? `<div class="jx1-tip-gold" style="margin:6px 0;font-weight:800;">📜 Lĩnh ngộ bí kíp bậc 3</div>`
         : '';
 
       const html = `
-        <div class="jx1-tip-muted">Hệ: ${(t.element || '').toUpperCase()} · <span style="color:${classColor(t.classNum)};font-weight:800;">${classLabel(t.classNum)}</span> · ${t.role === 'cast' ? 'Kỹ năng Công' : 'Kỹ năng Hỗ Trợ / Buff'}</div>
+        <div class="jx1-tip-muted">Hệ: ${(t.element || '').toUpperCase()} · <span style="color:${classColor(t.classNum)};font-weight:800;">${classLabel(t.classNum)}</span> · Trang bị: <strong style="color:#fde68a;">${wtLabel}</strong></div>
         ${b3Note}
         <div class="jx1-tip-white" style="margin:6px 0;">${t.desc || 'Kỹ năng đặc trưng võ lâm.'}</div>
         <div class="jx1-tip-line">Cấp hiện tại: <strong class="jx1-tip-gold">Cấp ${lv}/20</strong></div>
@@ -1120,6 +1131,7 @@
     function showItemDetail(it, equippedSkillId = null) {
       const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
       const slot = EQUIP_SLOTS.find(s => s.key === it.slotKey);
+      const wtInfo = it.weaponType ? ` (${WEAPON_TYPE_LABELS[it.weaponType] || it.weaponType})` : '';
       const statLines = [];
       if (it.stats.dmgPct) statLines.push(`<div class="jx1-tip-blue">Sát thương: +${Math.round(it.stats.dmgPct * 100)}%</div>`);
       if (it.stats.spdPct) statLines.push(`<div class="jx1-tip-blue">Tốc độ xuất chiêu: +${Math.round(it.stats.spdPct * 100)}%</div>`);
@@ -1128,7 +1140,7 @@
       if (it.stats.buffPowerPct) statLines.push(`<div class="jx1-tip-blue">Hiệu lực Hỗ trợ: +${Math.round(it.stats.buffPowerPct * 100)}%</div>`);
 
       const html = `
-        <div class="jx1-tip-muted">Loại: ${slot?.label || 'Trang bị'} · Phẩm chất: <span style="color:${r.color};font-weight:800;">${r.name}</span></div>
+        <div class="jx1-tip-muted">Loại: ${slot?.label || 'Trang bị'}${wtInfo} · Phẩm chất: <span style="color:${r.color};font-weight:800;">${r.name}</span></div>
         <div class="jx1-tip-white" style="margin:6px 0;">Không yêu cầu đẳng cấp — Kéo thả trực tiếp vào ô dưới kỹ năng để kích hoạt.</div>
         ${statLines.join('')}
       `;
@@ -1389,7 +1401,8 @@
         const eqRow = document.createElement('div');
         eqRow.className = 'equip-mini-row';
         const eqObj = rpg.data.skillEquipments?.[id] || {};
-        EQUIP_SLOTS.forEach((s) => {
+        const skillSlots = getSkillEquipSlots(id);
+        skillSlots.forEach((s) => {
           const item = eqObj[s.key];
           const r = item ? (RARITIES.find(x => x.id === item.rarity) || RARITIES[0]) : null;
           const slotDiv = document.createElement('div');
@@ -1397,10 +1410,11 @@
           slotDiv.dataset.dropEquip = `${id}::${s.key}`;
           slotDiv.title = `${s.label}${item ? `: ${item.name}` : ' (Trống)'}`;
           if (r) slotDiv.style.borderColor = r.color;
-          const fallbackEmoji = s.key === 'weapon' ? '⚔️' : (s.key === 'pendant' ? '🟢' : '📿');
+          const fallbackEmoji = s.key === 'weapon' ? '⚔️' : (s.key === 'bracelet' ? '⭕' : (s.key === 'pendant' ? '🟢' : '📿'));
+          const tagShort = s.key === 'weapon' ? 'VK' : (s.key === 'bracelet' ? 'VT' : (s.key === 'pendant' ? 'NB' : 'DC'));
           slotDiv.innerHTML = item
             ? (item.icon ? `<img src="./${item.icon}" />` : `<span>${fallbackEmoji}</span>`)
-            : `<span style="opacity:0.35;font-size:10px;">${fallbackEmoji}</span><span class="slot-tag">${s.key === 'weapon' ? 'VK' : (s.key === 'pendant' ? 'NB' : 'DC')}</span>`;
+            : `<span style="opacity:0.35;font-size:10px;">${fallbackEmoji}</span><span class="slot-tag">${tagShort}</span>`;
           slotDiv.onclick = () => {
             if (item) showItemDetail(item, id);
             else toast(`Kéo ${s.label} từ Túi đồ thả vào ô này!`);
@@ -1426,14 +1440,15 @@
         rpg.data.bag.forEach(it => {
           const r = RARITIES.find(x => x.id === it.rarity) || RARITIES[0];
           const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
-          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'pendant' ? '🟢' : '📿');
+          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿'));
+          const wtShort = it.weaponType ? ` · ${WEAPON_TYPE_LABELS[it.weaponType] || ''}` : '';
           const c = document.createElement('div');
           c.className = 'jx1-bag-slot';
           c.style.borderColor = r.color;
           c.innerHTML = `
             ${it.icon ? `<img src="./${it.icon}" style="width:28px;height:28px;object-fit:contain;" />` : `<span style="font-size:18px;">${fallbackEmoji}</span>`}
             <div style="font-size:8.5px;color:${r.color};font-weight:800;margin-top:2px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
-            <div style="font-size:7.5px;color:#9ca3af;">${s?.label || ''}</div>
+            <div style="font-size:7.5px;color:#9ca3af;">${s?.label || ''}${wtShort}</div>
           `;
           makePointerDraggable(c, {
             dragType: 'equip',
@@ -1676,6 +1691,41 @@
         skillEquipMap: equipMap,
         castMode: trainCastMode
       });
+      renderTrainTGrid();
+    }
+
+    function renderTrainTGrid() {
+      const slotMap = [
+        ['trainSlotCast', 'trainCastSelect', 'CÔNG'],
+        ['trainSlotBuff1', 'trainBuff1Select', 'BUFF 1'],
+        ['trainSlotBuff2', 'trainBuff2Select', 'BUFF 2'],
+        ['trainSlotBuff3', 'trainBuff3Select', 'BUFF 3']
+      ];
+      slotMap.forEach(([boxId, selId, tag]) => {
+        const box = document.getElementById(boxId);
+        const val = document.getElementById(selId)?.value;
+        const t = val && val !== 'none' ? TALISMAN_MAP[val] : null;
+        if (!box) return;
+        box.style.borderColor = t?.color || '#334155';
+        box.innerHTML = t
+          ? `<img src="${t.icon}" style="width:24px;height:24px;" /><div class="nm" style="font-size:8.5px;">${t.shortName}</div>`
+          : `<div class="muted" style="font-size:9px;padding:8px 0;">${tag}</div>`;
+      });
+    }
+
+    function assignSkillToTrainSlot(targetKey, talismanId) {
+      const t = TALISMAN_MAP[talismanId];
+      if (!t || !rpg.data.unlockedSkills[talismanId]) return;
+      if (targetKey === 'cast') {
+        if (t.role !== 'cast') { toast('Ô giữa dưới chỉ nhận Kỹ năng Công!'); return; }
+        document.getElementById('trainCastSelect').value = talismanId;
+      } else {
+        if (t.role === 'cast') { toast('3 ô xung quanh chỉ nhận Kỹ năng Hỗ Trợ / Buff!'); return; }
+        const selId = targetKey === 'buff1' ? 'trainBuff1Select' : (targetKey === 'buff2' ? 'trainBuff2Select' : 'trainBuff3Select');
+        document.getElementById(selId).value = talismanId;
+      }
+      sound.playSfx('click', 0.3);
+      applyTrainingFormation();
     }
 
     function renderTrainCatalog() {
@@ -1714,6 +1764,28 @@
       fillGearSelect('trainEqWeapon', 'weapon');
       fillGearSelect('trainEqPendant', 'pendant');
       fillGearSelect('trainEqNecklace', 'necklace');
+
+      // Danh sách kỹ năng đã mở khóa có thể kéo thả trực tiếp vào đội hình _|_
+      const grid = document.getElementById('trainUnlockedGrid');
+      if (grid) {
+        grid.innerHTML = '';
+        [...unlockedCast, ...unlockedBuff].forEach(t => {
+          const c = document.createElement('div');
+          c.className = 'dice-card';
+          c.innerHTML = `<img src="${t.icon}" onerror="this.style.visibility='hidden'" /><div class="nm" style="color:${classColor(t.classNum)};">${t.shortName}</div><div class="sub">${t.role === 'cast' ? 'Công' : 'Hỗ Trợ'}</div>`;
+          makePointerDraggable(c, {
+            dragType: 'train',
+            payload: { talismanId: t.id },
+            ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
+            onTap: () => assignSkillToTrainSlot(t.role === 'cast' ? 'cast' : 'buff1', t.id),
+            onDrop: (dropEl, p) => {
+              assignSkillToTrainSlot(dropEl.dataset.dropTrain, p.talismanId);
+            }
+          });
+          grid.appendChild(c);
+        });
+      }
+      renderTrainTGrid();
     }
 
     function renderAllViews() {

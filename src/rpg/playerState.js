@@ -131,9 +131,67 @@ export const STAGES = (() => {
 
 export const EQUIP_SLOTS = [
   { key: 'weapon', label: 'Vũ Khí' },
+  { key: 'bracelet', label: 'Vòng Tay' },
   { key: 'pendant', label: 'Ngọc Bội' },
   { key: 'necklace', label: 'Dây Chuyền' }
 ];
+
+export const WEAPON_TYPE_LABELS = {
+  no: 'Nỏ',
+  phitieu: 'Phi Tiêu / Phi Đao',
+  dao: 'Đao',
+  bong: 'Bổng',
+  kiem: 'Kiếm',
+  baotay: 'Bao Tay',
+  vongtay: 'Vòng Tay'
+};
+
+export const SKILL_WEAPON_MAP = {
+  // Nỏ
+  moc_skill_fly_ba_o_vu_le_hoa_class02: 'no',
+  moc_skill_fly_thie_n_lie_n_tu_sa_t_class03: 'no',
+  moc_skill_360do_thie_n_la_i_a_vo_ng_class01: 'no',
+  // Phi tiêu / Phi đao
+  moc_cuu_cung: 'phitieu',
+  moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02: 'phitieu',
+  moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02: 'phitieu',
+  moc_skill_fly_tie_u_ly_phi_ao_class01: 'phitieu',
+  // Đao
+  moc_skill_360do_huye_n_a_m_tra_m_class02: 'dao',
+  kim_skill_360do_vo_tu_o_ng_tra_m_class02: 'dao',
+  tho_skill_360do_cu_u_thie_n_du_o_ng_phong_class03: 'dao',
+  thuy_skill_360do_ba_ng_tung_vo_a_nh_class02: 'dao',
+  thuy_skill_360do_ba_ng_tu_o_c_oa_t_ky_class03: 'dao',
+  // Bổng
+  hoa_skill_360do_bo_ng_huy_nh_lu_o_c_i_a_class_03: 'bong',
+  hoa_skill_360do_thie_n_ha_vo_ca_u_class02: 'bong',
+  // Kiếm
+  tho_skill_360do_va_n_kie_m_quy_to_ng_class03: 'kiem',
+  thuy_skill_360do_kie_m_hoa_va_n_tinh_class03: 'kiem'
+};
+
+export function getSkillWeaponType(talismanId) {
+  const t = TALISMAN_MAP[talismanId];
+  if (!t || t.role !== 'cast') return 'vongtay';
+  return SKILL_WEAPON_MAP[talismanId] || 'baotay';
+}
+
+export function getSkillEquipSlots(talismanId) {
+  const t = TALISMAN_MAP[talismanId];
+  if (!t || t.role !== 'cast') {
+    return [
+      { key: 'bracelet', label: 'Vòng Tay' },
+      { key: 'pendant', label: 'Ngọc Bội' },
+      { key: 'necklace', label: 'Dây Chuyền' }
+    ];
+  }
+  const wt = getSkillWeaponType(talismanId);
+  return [
+    { key: 'weapon', label: `Vũ Khí (${WEAPON_TYPE_LABELS[wt]})` },
+    { key: 'pendant', label: 'Ngọc Bội' },
+    { key: 'necklace', label: 'Dây Chuyền' }
+  ];
+}
 
 export const RARITIES = [
   { id: 1, name: 'Bậc 1 (Lục)', short: 'Lục', color: '#4ade80', mult: 1.0 },
@@ -143,11 +201,13 @@ export const RARITIES = [
 ];
 
 const EQUIP_NAME_POOL = {
-  weapon: [
-    'Huyền Thiết Trọng Kiếm', 'Thanh Sương Bao Tay', 'Phá Thiên Kích', 'Hỏa Long Triền Thủ',
-    'Long Tuyền Bảo Kiếm', 'Thái A Thần Kiếm', 'Băng Phách Ngân Châm', 'Định Quốc Thần Binh',
-    'Tử Kim Hộ Uyển', 'Xích Tiêu Bảo Đao'
-  ],
+  no: ['Thiên Cơ Liên Nỏ', 'Khổng Tước Linh Nỏ', 'Bạo Vũ Thần Nỏ', 'Đoạt Mệnh Tụ Tiễn'],
+  phitieu: ['Tiểu Lý Phi Đao', 'Cửu Cung Phi Tinh Tiêu', 'Linh Xà Phi Đao', 'Huyền Thiết Phi Tiêu'],
+  dao: ['Huyền Thiết Bảo Đao', 'Xích Tiêu Cuồng Đao', 'Đồ Long Bảo Đao', 'Băng Phách Hàn Đao'],
+  bong: ['Thanh Trúc Đả Cẩu Bổng', 'Hỏa Long Bổng', 'Thiên Hạ Bổng', 'Bàn Long Tề Mi Côn'],
+  kiem: ['Long Tuyền Bảo Kiếm', 'Thái A Thần Kiếm', 'Vạn Kiếm Quy Tông Kiếm', 'Thanh Sương Kiếm'],
+  baotay: ['Thanh Sương Bao Tay', 'Hỏa Long Triền Thủ', 'Tử Kim Hộ Uyển', 'Định Quốc Triền Thủ'],
+  bracelet: ['Bạch Ngọc Tỷ Trạc', 'Thanh Long Kim Trạc', 'An Bang Huyền Ngọc Trạc', 'Phượng Hoàng Vòng Tay'],
   pendant: [
     'Thanh Tâm Ngọc Bội', 'An Bang Băng Tinh Bội', 'Định Quốc Linh Bội', 'Bích Huyết Ngọc Bội',
     'Vô Cực Tường Vân Bội', 'Linh Lung Phỉ Thúy Bội', 'Thiên Nhẫn Hỏa Bội', 'Càn Khôn Bội'
@@ -158,35 +218,30 @@ const EQUIP_NAME_POOL = {
   ]
 };
 
-const WEAPON_IMAGES_BY_RARITY = {
-  1: [
-    'img/item/trang_bi/vukhi/item_vukhi_baotay.webp',
+const WEAPON_IMAGES_BY_TYPE = {
+  no: ['img/item/trang_bi/vukhi/item_vukhi_no.webp'],
+  phitieu: ['img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'],
+  dao: [
     'img/item/trang_bi/vukhi/item_vukhi_dao_01.webp',
     'img/item/trang_bi/vukhi/item_vukhi_dao_02.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap1.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_no.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'
+    'img/item/trang_bi/vukhi/item_vukhi_dao_cap3.webp'
   ],
-  2: [
+  bong: ['img/item/trang_bi/vukhi/item_vukhi_thuong_cap2.webp'],
+  kiem: [
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap1.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap2.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap3.webp'
+  ],
+  baotay: [
+    'img/item/trang_bi/vukhi/item_vukhi_baotay.webp',
     'img/item/trang_bi/vukhi/item_vukhi_baotay_cap2.webp',
     'img/item/trang_bi/vukhi/item_vukhi_baotay_cap_2.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap2.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_thuong_cap2.webp'
-  ],
-  3: [
     'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3_01.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_dao_cap3.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap3.webp'
+    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3_01.webp'
   ]
 };
 
 const EQUIP_IMAGES = {
-  weapon: [
-    ...WEAPON_IMAGES_BY_RARITY[1],
-    ...WEAPON_IMAGES_BY_RARITY[2],
-    ...WEAPON_IMAGES_BY_RARITY[3]
-  ],
   pendant: [
     'img/item/trang_bi/item_ngocboi/iteam_ngocboi_01.webp',
     'img/item/trang_bi/item_ngocboi/iteam_ngocboi_02.webp',
@@ -198,26 +253,40 @@ const EQUIP_IMAGES = {
   ]
 };
 
-export function createEquipment(slotKey, rarityId = 1) {
+const WEAPON_SUBTYPES = ['no', 'phitieu', 'dao', 'bong', 'kiem', 'baotay'];
+
+export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null) {
   const normalizedSlot = slotKey === 'ring' ? 'necklace' : slotKey;
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
-  const names = EQUIP_NAME_POOL[normalizedSlot] || ['Trang Bị Võ Lâm'];
+  let weaponType = null;
+  let poolKey = normalizedSlot;
+  let imgs = EQUIP_IMAGES[normalizedSlot] || [];
+
+  if (normalizedSlot === 'weapon') {
+    weaponType = forcedWeaponType || WEAPON_SUBTYPES[Math.floor(Math.random() * WEAPON_SUBTYPES.length)];
+    poolKey = weaponType;
+    imgs = WEAPON_IMAGES_BY_TYPE[weaponType] || WEAPON_IMAGES_BY_TYPE.baotay;
+  } else if (normalizedSlot === 'bracelet') {
+    weaponType = 'vongtay';
+    poolKey = 'bracelet';
+    imgs = [];
+  }
+
+  const names = EQUIP_NAME_POOL[poolKey] || ['Trang Bị Võ Lâm'];
   const name = names[Math.floor(Math.random() * names.length)];
-  const imgs = normalizedSlot === 'weapon'
-    ? (WEAPON_IMAGES_BY_RARITY[Math.min(3, Math.max(1, rarityId))] || EQUIP_IMAGES.weapon)
-    : (EQUIP_IMAGES[normalizedSlot] || []);
   const icon = imgs.length ? imgs[Math.floor(Math.random() * imgs.length)] : null;
   const m = r.mult;
   const stats = {
     dmgPct: normalizedSlot === 'weapon' ? +(0.10 * m).toFixed(2) : (normalizedSlot === 'necklace' ? +(0.05 * m).toFixed(2) : +(0.03 * m).toFixed(2)),
-    spdPct: normalizedSlot === 'pendant' ? +(0.08 * m).toFixed(2) : +(0.02 * m).toFixed(2),
+    spdPct: (normalizedSlot === 'pendant' || normalizedSlot === 'bracelet') ? +(0.08 * m).toFixed(2) : +(0.02 * m).toFixed(2),
     critPct: normalizedSlot === 'necklace' ? +(0.06 * m).toFixed(2) : 0,
     armorPenPct: normalizedSlot === 'weapon' ? +(0.07 * m).toFixed(2) : 0,
-    buffPowerPct: normalizedSlot === 'pendant' ? +(0.07 * m).toFixed(2) : +(0.04 * m).toFixed(2)
+    buffPowerPct: (normalizedSlot === 'pendant' || normalizedSlot === 'bracelet') ? +(0.08 * m).toFixed(2) : +(0.04 * m).toFixed(2)
   };
   return {
     uid: `eq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     slotKey: normalizedSlot,
+    weaponType,
     rarity: rarityId,
     name,
     icon,
@@ -307,7 +376,7 @@ function generatePersonalShopItems() {
     });
   }
   // Còn lại là trang bị Bậc 1 (Lục)
-  const slots = ['weapon', 'pendant', 'necklace', 'weapon'];
+  const slots = ['weapon', 'bracelet', 'pendant', 'necklace'];
   for (const s of slots) {
     const eq = createEquipment(s, 1);
     items.push({
@@ -338,11 +407,11 @@ export function createNewProfile(heroName) {
     unlocked[t.id] = isStarter;
     levels[t.id] = 1;
     shards[t.id] = isStarter ? 2 : 0;
-    skillEquipments[t.id] = { weapon: null, pendant: null, necklace: null };
+    skillEquipments[t.id] = { weapon: null, bracelet: null, pendant: null, necklace: null };
   }
 
   const deck = getDefaultDeck();
-  skillEquipments[deck[0]].weapon = createEquipment('weapon', 1);
+  skillEquipments[deck[0]].weapon = createEquipment('weapon', 1, getSkillWeaponType(deck[0]));
   const now = Date.now();
 
   return {
@@ -359,7 +428,7 @@ export function createNewProfile(heroName) {
     skillLevels: levels,
     skillShards: shards,
     skillEquipments,
-    bag: [createEquipment('pendant', 1), createEquipment('necklace', 2)],
+    bag: [createEquipment('pendant', 1), createEquipment('necklace', 2), createEquipment('bracelet', 1)],
     shopPersonal: {
       resetAt: now + SHOP_RESET_MS,
       items: generatePersonalShopItems()
@@ -531,20 +600,36 @@ export class RPGStateManager {
     if (!this.data?.unlockedSkills?.[talismanId]) {
       return { ok: false, msg: 'Kỹ năng này chưa được lĩnh ngộ!' };
     }
+    const t = TALISMAN_MAP[talismanId];
     const idx = this.data.bag.findIndex(x => x.uid === uid);
     if (idx < 0) return { ok: false, msg: 'Không tìm thấy trang bị trong Túi đồ!' };
     const item = this.data.bag[idx];
     const slotKey = item.slotKey === 'ring' ? 'necklace' : item.slotKey;
     item.slotKey = slotKey;
+
+    const isCast = t?.role === 'cast';
+    if (isCast && slotKey === 'bracelet') {
+      return { ok: false, msg: 'Kỹ năng Công dùng Vũ Khí, không dùng Vòng Tay!' };
+    }
+    if (!isCast && slotKey === 'weapon') {
+      return { ok: false, msg: 'Kỹ năng Hỗ Trợ dùng Vòng Tay, không dùng Vũ Khí!' };
+    }
+    if (isCast && slotKey === 'weapon') {
+      const reqType = getSkillWeaponType(talismanId);
+      const itemType = item.weaponType || 'baotay';
+      if (itemType !== reqType) {
+        return { ok: false, msg: `${t.shortName} chỉ trang bị được ${WEAPON_TYPE_LABELS[reqType]}!` };
+      }
+    }
+
     if (!this.data.skillEquipments[talismanId]) {
-      this.data.skillEquipments[talismanId] = { weapon: null, pendant: null, necklace: null };
+      this.data.skillEquipments[talismanId] = { weapon: null, bracelet: null, pendant: null, necklace: null };
     }
     const prev = this.data.skillEquipments[talismanId][slotKey];
     this.data.skillEquipments[talismanId][slotKey] = item;
     this.data.bag.splice(idx, 1);
     if (prev) this.data.bag.push(prev);
     this.save();
-    const t = TALISMAN_MAP[talismanId];
     return { ok: true, msg: `Đã trang bị ${item.name} cho ${t?.name || 'Kỹ năng'}!` };
   }
 

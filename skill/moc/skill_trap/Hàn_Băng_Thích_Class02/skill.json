@@ -63,5 +63,7 @@
       "pip4": "",
       "pip7": ""
     }
-  }
+  },
+  "weaponType": "baotay",
+  "weaponTypeLabel": "Bao Tay"
 }

@@ -1,0 +1,77 @@
+# Danh sách Icon & Item cần Remake
+
+## 1. Icon Kỹ Năng (remake_icon/icon_dice/)
+- kim_tam_gioi.webp — Tam Giới Thiền Quy (gốc: skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/icon_dice.webp)
+- kim_skill_360do_vo_tu_o_ng_tra_m_class_02.webp — Vô Tướng Trảm (gốc: skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/icon_dice.webp)
+- kim_skill_fly_dat_ma_do_giang.png — Đạt Ma Độ Giang (gốc: skill/kim/skill_fly/Đạt_Ma_Độ_Giang/icon_dice.png)
+- moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02.webp — Càn Khôn Nhất Trịch (gốc: skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/icon_dice.webp)
+- moc_cuu_cung.webp — Cửu Cung Phi Tinh (gốc: skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/icon_dice.webp)
+- moc_skill_360do_hi_nh_tie_u_co_t_la_p_class03.webp — Hình Tiêu Cốt Lập (gốc: skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/5bfa7e73.webp)
+- moc_skill_360do_huye_n_a_m_tra_m_class02.webp — Huyền Âm Trảm (gốc: skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/61605646.webp)
+- moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02.webp — Nhiếp Hồn Nguyệt Ảnh (gốc: skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/icon_dice.webp)
+- moc_skill_360do_thie_n_la_i_a_vo_ng_class01.png — Thiên La Địa Võng (gốc: skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/icon_dice.png)
+- moc_skill_fly_a_m_phong_thu_c_co_t_class02.webp — Âm Phong Thực Cốt (gốc: skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/icon_dice.webp)
+- moc_skill_fly_ba_o_vu_le_hoa_class02.webp — Bão Vũ Lê Hoa (gốc: skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/icon_dice.webp)
+- moc_skill_fly_thie_n_lie_n_tu_sa_t_class03.webp — Thiên Liên Tứ Sát (gốc: skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/icon_dice.webp)
+- moc_skill_fly_tie_u_ly_phi_ao_class01.webp — Tiểu Lý Phi Đao (gốc: skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/icon_dice.webp)
+- moc_skill_trap_ha_n_ba_ng_thi_ch_class02.webp — Hàn Băng Thích (gốc: skill/moc/skill_trap/Hàn_Băng_Thích_Class02/icon_dice.webp)
+- moc_skill_trap_loa_n_hoa_n_kich_class03.webp — Loạn Hoàn Kich (gốc: skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/icon_dice.webp)
+- moc_skill_trap_xuye_n_ta_m_thi_ch_class01.png — Xuyên Tâm Thích (gốc: skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/icon_dice.png)
+- moc_skill_trap_i_a_die_m_ho_a_class02.webp — Địa Diệm Hỏa (gốc: skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/icon_dice.webp)
+- moc_skill_trap_o_c_thi_ch_co_t_class01.png — Độc Thích Cốt (gốc: skill/moc/skill_trap/Độc_Thích_Cốt_class01/icon_dice3.png)
+- thuy_skill_360do_ba_ng_tung_vo_a_nh_class02.png — Băng Tung Vô Ảnh (gốc: skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/icon_dice.png)
+- thuy_skill_360do_ba_ng_tu_o_c_oa_t_ky_class03.png — Băng Tước Đoạt Kỳ (gốc: skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/icon_dice.png)
+- thuy_skill_360do_kie_m_hoa_va_n_tinh_class03.png — Kiếm Hoa Văn Tinh (gốc: skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/icon_dice.png)
+- thuy_luc_mach.png — Lục Mạch Thần Kiếm (gốc: skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/icon_dice.png)
+- thuy_skill_360do_nha_t_du_o_ng_chi_class01.webp — Nhất Dương Chỉ (gốc: skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/icon_dice.webp)
+- thuy_skill_fly_ba_ng_vu_la_c_tinh_class03.webp — Băng Vũ Lạc Tinh (gốc: skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/icon_dice.webp)
+- thuy_skill_fly_phong_su_o_ng_toa_i_a_nh_class01.png — Phong Sương Toái ảnh (gốc: skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/icon_dice.png)
+- hoa_skill_360do_bo_ng_huy_nh_lu_o_c_i_a_class_03.webp — Bổng Huýnh Lược Địa (gốc: skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/icon_dice.webp)
+- hoa_skill_360do_phi_long_ta_i_thie_n_class_02.png — Phi Long Tại thiên (gốc: skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/icon_dice.png)
+- hoa_skill_360do_thie_n_ha_vo_ca_u_class_02.webp — Thiên Hạ Vô Cẩu (gốc: skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/icon_dice.webp)
+- hoa_skill_fly_ta_t_ho_a_lie_u_nguye_n_class_03.webp — Tật Hỏa Liêu Nguyên (gốc: skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/icon_dice.webp)
+- hoa_skill_fly_thie_n_ngoa_i_lu_u_tinh_class_02.webp — Thiên Ngoại Lưu Tinh (gốc: skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/a95a330b.webp)
+- hoa_skill_fly_tho_i_so_n_ie_n_ha_i_class01.png — Thôi Sơn Điền Hải (gốc: skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/icon_dice.png)
+- tho_skill_360do_cu_u_thie_n_du_o_ng_phong_class03.webp — Cửu Thiên Dương Phong (gốc: skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/icon_dice.webp)
+- tho_skill_360do_no_lo_i_chi_class01.png — Nộ Lôi Chỉ (gốc: skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/icon_dice.png)
+- tho_skill_360do_va_n_kie_m_quy_to_ng_class03.webp — Vạn Kiếm Quy tông (gốc: skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/icon_dice.webp)
+- tho_skill_fly_lo_i_o_ng_cu_u_thie_n_class02.webp — Lôi Động Cửu Thiên (gốc: skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/icon_dice.webp)
+- tho_skill_fly_thie_n_lo_i_cha_n_nha_c_class03.webp — Thiên Lôi Chấn Nhạc (gốc: skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/icon_dice.webp)
+- tho_skill_fly_thie_n_i_a_vo_cu_c_class02.webp — Thiên Địa Vô Cực (gốc: skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/icon_dice.webp)
+- buff_am_hanh_no_hoa.webp — Ám Hành Nộ Hỏa (gốc: skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/icon_dice.webp)
+- buff_bi_to_thanh_phong.png — Bí Tổ Thanh Phong (gốc: skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/icon_dice.png)
+- buff_can_khon_dai_na_di.webp — Càn Khôn Đại Na Di (gốc: skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/icon_dice.webp)
+- buff_hoa_son_dan.webp — Hoa Sơn Dẫn (gốc: skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/icon_dice.webp)
+- buff_su_tu_hong.webp — Sư Tử Hống (gốc: skill/skill_buff/buff_team/Sư_Tử_Hống_buff/icon_dice.webp)
+- buff_thanh_am.png — Thanh Âm Phạn Xướng (gốc: skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/icon_dice.png)
+- buff_thanh_phong_phu.webp — Thanh Phong Phù (gốc: skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/icon_dice.webp)
+- buff_thien_ma.png — Thiên Ma Giải Thế (gốc: skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/icon_dice.png)
+- buff_tinh_tam.png — Tĩnh Tâm Quyết (gốc: skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/icon_dice.png)
+- buff_tuy_diep.png — Túy Điệp Cuồng Vũ (gốc: skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/icon_dice.png)
+- debuff_ki_ban.png — Kì Bán Phù (gốc: skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/icon_dice.png)
+- debuff_loan_tam_co.png — Loạn Tâm Cổ (gốc: skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/icon_dice.png)
+- debuff_phong_thanh_phu.png — Phong Thành Phù (gốc: skill/skill_buff/cast_collision/Phong_Thanh_Phu_buff/icon_dice.png)
+- debuff_sau_vo_hinh.png — Sâu Vô Hình (gốc: skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/icon_dice.png)
+- debuff_thau_thien.png — Thâu Thiên Hoán Nhật (gốc: skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/icon_dice.png)
+- debuff_van_doc.png — Vạn Độc Thực Tâm (gốc: skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/icon_dice.png)
+
+## 2. Item Trang Bị (remake_icon/item/)
+- item_daychuyen__iteam_daychuyen_01.webp
+- item_daychuyen__iteam_daychuyen_02.webp
+- item_ngocboi__iteam_ngocboi_01.webp
+- item_ngocboi__iteam_ngocboi_02.webp
+- item_ngocboi__iteam_ngocboi_03.webp
+- vukhi__item_vukhi_baotay.webp
+- vukhi__item_vukhi_baotay_cap2.webp
+- vukhi__item_vukhi_baotay_cap3.webp
+- vukhi__item_vukhi_baotay_cap3_01.webp
+- vukhi__item_vukhi_baotay_cap_2.webp
+- vukhi__item_vukhi_dao_01.webp
+- vukhi__item_vukhi_dao_02.webp
+- vukhi__item_vukhi_dao_cap3.webp
+- vukhi__item_vukhi_kiem_cap1.webp
+- vukhi__item_vukhi_kiem_cap2.webp
+- vukhi__item_vukhi_kiem_cap3.webp
+- vukhi__item_vukhi_no.webp
+- vukhi__item_vukhi_phitieu.webp
+- vukhi__item_vukhi_thuong_cap2.webp

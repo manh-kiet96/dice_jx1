@@ -76,5 +76,7 @@
       "pip4": "",
       "pip7": ""
     }
-  }
+  },
+  "weaponType": "dao",
+  "weaponTypeLabel": "Đao"
 }
