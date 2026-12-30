@@ -28,7 +28,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: 68px;
+      padding-bottom: 16px;
     }
     .topbar {
       width: 100%;
@@ -273,19 +273,20 @@
     .skill-row:hover { border-color: var(--border-gold); }
     .skill-row img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+    /* Top Navigation (phía trên dưới Topbar) */
+    .top-nav {
+      width: 100%;
+      max-width: 980px;
       background: linear-gradient(180deg, #241b15, #140f0c);
-      border-top: 1.5px solid var(--border-bronze);
+      border-bottom: 1.5px solid var(--border-bronze);
       display: flex;
       justify-content: center;
       gap: 4px;
       padding: 5px 6px;
-      z-index: 40;
+      position: sticky;
+      top: 44px;
+      z-index: 29;
+      overflow-x: auto;
     }
     .nav-btn {
       flex: 1;
@@ -436,9 +437,21 @@
 
   <div class="toast-bar" id="toastBar"></div>
 
+  <!-- Top Navigation (nằm phía trên) -->
+  <nav class="top-nav">
+    <button class="nav-btn active" data-view="viewMap"><img src="./assets/icons/tab_ban_do.svg" /><span>Ải PvE</span></button>
+    <button class="nav-btn" data-view="viewArena" id="navArenaBtn"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Trận Đấu</span></button>
+    <button class="nav-btn" data-view="viewHero"><img src="./assets/icons/tab_nhan_vat.svg" /><span>Bí Kíp</span></button>
+    <button class="nav-btn" data-view="viewBag"><img src="./assets/icons/tab_tui_do.svg" /><span>Trang Bị</span></button>
+    <button class="nav-btn" data-view="viewMarket"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Chợ Trời</span></button>
+    <button class="nav-btn" data-view="viewPk"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Ghost PK</span></button>
+    <button class="nav-btn" data-view="viewGuide"><img src="./assets/icons/tab_cam_nang.svg" /><span>Skill Tree</span></button>
+    <button class="nav-btn" id="navTrainBtn"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Phòng Tập</span></button>
+  </nav>
+
   <main class="main-wrap">
     <!-- 1. ARENA (CHIẾN ĐẤU / GHOST PK / PHÒNG TẬP) -->
-    <section class="view active" id="viewArena">
+    <section class="view" id="viewArena">
       <div class="arena-layout">
         <div class="arena-shell">
           <div class="arena-hud">
@@ -512,7 +525,7 @@
     </section>
 
     <!-- 2. BẢN ĐỒ ẢI CÀY CUỐC -->
-    <section class="view" id="viewMap">
+    <section class="view active" id="viewMap">
       <div class="map-card">
         <img src="./assets/map/world_6_domains.jpg" alt="Bản Đồ Giang Hồ" />
         <div id="mapPins"></div>
@@ -595,19 +608,7 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="viewMap"><img src="./assets/icons/tab_ban_do.svg" /><span>Ải PvE</span></button>
-    <button class="nav-btn" data-view="viewArena" id="navArenaBtn"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Trận Đấu</span></button>
-    <button class="nav-btn" data-view="viewHero"><img src="./assets/icons/tab_nhan_vat.svg" /><span>Bí Kíp</span></button>
-    <button class="nav-btn" data-view="viewBag"><img src="./assets/icons/tab_tui_do.svg" /><span>Trang Bị</span></button>
-    <button class="nav-btn" data-view="viewMarket"><img src="./assets/icons/btn_tap_hoa.svg" /><span>Chợ Trời</span></button>
-    <button class="nav-btn" data-view="viewPk"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Ghost PK</span></button>
-    <button class="nav-btn" data-view="viewGuide"><img src="./assets/icons/tab_cam_nang.svg" /><span>Cẩm Nang</span></button>
-    <button class="nav-btn" id="navTrainBtn"><img src="./assets/icons/tab_cau_hinh.svg" /><span>Phòng Tập</span></button>
-  </nav>
-
-  <!-- Modal Tạo Nhân Vật -->
+  <!-- Modal Tạo Nhân Vật & Giới Thiệu -->
   <div class="modal-backdrop" id="createHeroModal">
     <div class="modal-box">
       <img src="./assets/map/title_cover.jpg" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
@@ -1078,6 +1079,7 @@
     }
 
     async function startBattleStage(st) {
+      if (!game) { toast('Đang tải tài nguyên võ công, đợi 1 giây...'); return; }
       activeGhost = null;
       document.getElementById('ghostBar').classList.remove('show');
       document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id} · ${st.name.toUpperCase()}`;
@@ -1116,6 +1118,7 @@
     }
 
     async function startGhostPk(rival) {
+      if (!game) { toast('Đang tải tài nguyên võ công, đợi 1 giây...'); return; }
       activeGhost = rival;
       ghostKills = 0;
       ghostTimer = 0;
@@ -1151,6 +1154,7 @@
     }
 
     async function enterTrainingRoom() {
+      if (!game) { toast('Đang tải tài nguyên võ công, đợi 1 giây...'); return; }
       activeGhost = null;
       document.getElementById('ghostBar').classList.remove('show');
       document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN (TEST)';
@@ -1168,34 +1172,13 @@
       document.getElementById('resultModal').classList.add('show');
     }
 
-    async function boot() {
-      const assets = await loadAllAssets(TALISMANS.slice(0, 5));
-      game = new JX1DiceGame(canvas, assets, (ui) => {
-        document.getElementById('spVal').textContent = game.trainingMode ? '∞' : ui.sp;
-        document.getElementById('summonCostVal').textContent = ui.summonCost;
-        document.getElementById('waveVal').textContent = ui.wave;
-        document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
-        document.getElementById('livesVal').textContent = ui.lives;
-        document.getElementById('myKillsVal').textContent = ui.totalKills;
-        document.getElementById('ghostKillsVal').textContent = ghostKills;
-
-        const sel = ui.selectedSlot;
-        if (sel) {
-          const t = TALISMAN_MAP[sel.talismanId];
-          const mlv = ui.skillMasteryLevels[sel.talismanId] || 1;
-          document.getElementById('selectedInfo').textContent = `${t.name} (Ô #${sel.index + 1})`;
-          document.getElementById('masteryVal').textContent = `Lv.${mlv}`;
-          document.getElementById('masterySlider').value = mlv;
-          document.getElementById('delSlotBtn').style.display = 'inline-block';
-        } else {
-          document.getElementById('selectedInfo').textContent = 'Chọn kỹ năng trên bàn để chỉnh Lv/Sao';
-          document.getElementById('delSlotBtn').style.display = 'none';
-        }
-      });
-
-      // UI bindings
+    function bindUIEvents() {
+      // UI bindings chạy NGAY lập tức, không chờ loadAllAssets
       document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-        btn.onclick = () => switchView(btn.dataset.view, false);
+        btn.onclick = () => {
+          if (btn.dataset.view === 'viewArena' && !game) { toast('Hãy chọn 1 Ải trên Bản Đồ để vào trận!'); return; }
+          switchView(btn.dataset.view, false);
+        };
       });
       document.getElementById('navTrainBtn').onclick = () => enterTrainingRoom();
       document.getElementById('muteBtn').onclick = () => {
@@ -1206,25 +1189,27 @@
 
       document.getElementById('summonBtn').onclick = () => {
         sound.playSfx('click', 0.35);
-        game.summonDice();
+        if (game) game.summonDice();
       };
       document.getElementById('speedBtn').onclick = () => {
+        if (!game) return;
         game.speedMult = game.speedMult === 1 ? 2 : 1;
         document.getElementById('speedBtn').textContent = `x${game.speedMult}`;
       };
       document.getElementById('leaveBattleBtn').onclick = () => {
-        game.paused = true;
+        if (game) game.paused = true;
         switchView('viewMap', false);
       };
 
       // Training panel controls
-      document.getElementById('spawnMobBtn').onclick = () => game.spawnEnemyNow();
-      document.getElementById('spawnBossBtn').onclick = () => game.spawnBossNow();
-      document.getElementById('clearBoardBtn').onclick = () => game.clearBoard();
+      document.getElementById('spawnMobBtn').onclick = () => game && game.spawnEnemyNow();
+      document.getElementById('spawnBossBtn').onclick = () => game && game.spawnBossNow();
+      document.getElementById('clearBoardBtn').onclick = () => game && game.clearBoard();
       document.getElementById('delSlotBtn').onclick = () => {
-        if (game.selectedSlotIndex != null) game.clearSlot(game.selectedSlotIndex);
+        if (game && game.selectedSlotIndex != null) game.clearSlot(game.selectedSlotIndex);
       };
       const setSelLv = (lv) => {
+        if (!game) return;
         const sel = game.selectedSlotIndex != null ? game.slots[game.selectedSlotIndex] : null;
         if (sel?.talismanId) game.setSkillMastery(sel.talismanId, lv);
       };
@@ -1234,7 +1219,7 @@
       document.getElementById('masterySlider').oninput = (e) => setSelLv(Number(e.target.value));
       document.querySelectorAll('#pipBtns button').forEach(b => {
         b.onclick = () => {
-          if (game.selectedSlotIndex != null) game.setSlotPip(game.selectedSlotIndex, Number(b.dataset.pip));
+          if (game && game.selectedSlotIndex != null) game.setSlotPip(game.selectedSlotIndex, Number(b.dataset.pip));
         };
       });
 
@@ -1280,13 +1265,40 @@
         renderAllViews();
         switchView('viewMap', false);
       };
+    }
 
+    async function boot() {
+      bindUIEvents();
       if (!rpg.data) {
         document.getElementById('createHeroModal').classList.add('show');
       } else {
         renderAllViews();
         switchView('viewMap', false);
       }
+
+      const assets = await loadAllAssets(TALISMANS.slice(0, 5));
+      game = new JX1DiceGame(canvas, assets, (ui) => {
+        document.getElementById('spVal').textContent = game.trainingMode ? '∞' : ui.sp;
+        document.getElementById('summonCostVal').textContent = ui.summonCost;
+        document.getElementById('waveVal').textContent = ui.wave;
+        document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
+        document.getElementById('livesVal').textContent = ui.lives;
+        document.getElementById('myKillsVal').textContent = ui.totalKills;
+        document.getElementById('ghostKillsVal').textContent = ghostKills;
+
+        const sel = ui.selectedSlot;
+        if (sel) {
+          const t = TALISMAN_MAP[sel.talismanId];
+          const mlv = ui.skillMasteryLevels[sel.talismanId] || 1;
+          document.getElementById('selectedInfo').textContent = `${t.name} (Ô #${sel.index + 1})`;
+          document.getElementById('masteryVal').textContent = `Lv.${mlv}`;
+          document.getElementById('masterySlider').value = mlv;
+          document.getElementById('delSlotBtn').style.display = 'inline-block';
+        } else {
+          document.getElementById('selectedInfo').textContent = 'Chọn kỹ năng trên bàn để chỉnh Lv/Sao';
+          document.getElementById('delSlotBtn').style.display = 'none';
+        }
+      });
 
       // Main loop
       let last = performance.now();
