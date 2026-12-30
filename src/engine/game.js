@@ -782,7 +782,8 @@ export class JX1DiceGame {
       const t = TALISMAN_MAP[slot.talismanId];
       const lv = this.deckLevels[slot.talismanId] || 1;
       const sEquip = this._getSkillEquip(slot.talismanId);
-      const cdMult = 1 / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (sEquip.spdPct || 0));
+      const cdrFactor = Math.max(0.35, 1 - (sEquip.cdrPct || 0));
+      const cdMult = cdrFactor / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (sEquip.spdPct || 0));
       slot.cooldownTimer -= dt;
 
       const canCastNow = !this.trainingMode || this.trainingCastMode !== 'manual' || this._manualCastQueue > 0;
