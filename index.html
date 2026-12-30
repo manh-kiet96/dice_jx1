@@ -19,7 +19,11 @@
       --accent-jade: #22c55e;
       --accent-gold: #fbbf24;
     }
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -753,22 +757,46 @@
       el._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
+    function renderActiveView(viewId = currentView) {
+      if (!rpg.data) return;
+      renderTopBar();
+      if (viewId === 'viewMap') renderMapView();
+      else if (viewId === 'viewHero') renderHeroView();
+      else if (viewId === 'viewBag') renderBagView();
+      else if (viewId === 'viewMarket') renderMarketView();
+      else if (viewId === 'viewPk') renderPkView();
+      else if (viewId === 'viewGuide') renderGuideView();
+      else if (viewId === 'viewArena') renderDeckBar('deckBar');
+    }
+
     function switchView(viewId, trainMode = false) {
-      sound.playSfx('click', 0.35);
-      sound.startBgm();
-      currentView = viewId;
-      isTrainingView = trainMode;
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById(viewId).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      if (trainMode) {
-        document.getElementById('navTrainBtn').classList.add('active');
-      } else {
-        const match = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
-        if (match) match.classList.add('active');
+      try {
+        sound.playSfx('click', 0.35);
+        sound.startBgm();
+        currentView = viewId;
+        isTrainingView = trainMode;
+        if (game) {
+          if (viewId !== 'viewArena') {
+            game.paused = true;
+          } else if (!game.stageCompleted && !game.gameOver) {
+            game.paused = false;
+          }
+        }
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const targetView = document.getElementById(viewId);
+        if (targetView) targetView.classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        if (trainMode) {
+          document.getElementById('navTrainBtn').classList.add('active');
+        } else {
+          const match = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
+          if (match) match.classList.add('active');
+        }
+        document.getElementById('trainPanel').classList.toggle('show', trainMode);
+        renderActiveView(viewId);
+      } catch (err) {
+        console.error('switchView error:', err);
       }
-      document.getElementById('trainPanel').classList.toggle('show', trainMode);
-      renderAllViews();
     }
 
     function showDetailModal(title, html, actions = []) {
@@ -1285,101 +1313,118 @@
     }
 
     function renderAllViews() {
-      if (!rpg.data) return;
-      renderTopBar();
-      renderMapView();
-      renderHeroView();
-      renderBagView();
-      renderMarketView();
-      renderPkView();
-      renderGuideView();
-      renderDeckBar('deckBar');
+      renderActiveView(currentView);
     }
 
+    let isStartingMode = false;
     async function startBattleStage(st) {
-      activeGhost = null;
-      document.getElementById('ghostBar').classList.remove('show');
-      document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id} · ${st.name.toUpperCase()}`;
-      switchView('viewArena', false);
-      await game.setMode({
-        trainingMode: false,
-        stageConfig: st,
-        activeDeck: rpg.data.deck,
-        skillLevels: rpg.data.skillLevels,
-        skillEquipMap: rpg.getAllSkillEquipMap(),
-        onElementCast: (el) => sound.playElement(el),
-        onStageComplete: (stage) => {
-          const rw = rpg.grantStageRewards(stage.id);
-          sound.playSfx('reward', 0.6);
-          const rar = RARITIES.find(x => x.id === rw.equipItem.rarity) || RARITIES[0];
-          const shardHtml = rw.deckShards?.length
-            ? `<div style="margin-top:6px;font-size:11px;">🧩 <strong>Mảnh Kỹ Năng:</strong> ${rw.deckShards.map(s => `${s.name} +${s.gain}`).join(' · ')}</div>`
-            : '';
-          const bookHtml = rw.bookDrop
-            ? `<div style="margin-top:6px;padding:6px;border:1px solid var(--border-gold);border-radius:8px;background:#1a130f;">
-                 ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (C${rw.bookDrop.classNum})` : `📜 <strong>Trùng Bí Kíp:</strong> +2 Mảnh ${rw.bookDrop.name}`}
-               </div>`
-            : `<div class="muted" style="margin-top:4px;">Bí Kíp (1% / 0.5%) chưa rớt lượt này</div>`;
-          showResult('🏆 Vượt Ải Thành Công!', `
-            <div>🪙 <strong>+${rw.silver} Bạc</strong></div>
-            <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
-            ${shardHtml}
-            ${bookHtml}
-            ${renderDamageSummaryHtml()}
-          `);
-        },
-        onGameOver: () => {
-          sound.playSfx('fail', 0.5);
-          showResult('💀 Thất Bại', `Hãy luyện cấp kỹ năng hoặc gắn thêm trang bị rồi tái chiến!${renderDamageSummaryHtml()}`);
-        }
-      });
+      if (isStartingMode || !game) return;
+      isStartingMode = true;
+      try {
+        activeGhost = null;
+        document.getElementById('ghostBar').classList.remove('show');
+        document.getElementById('arenaModeLabel').textContent = `ẢI ${st.id} · ${st.name.toUpperCase()}`;
+        switchView('viewArena', false);
+        game.paused = true;
+        await game.setMode({
+          trainingMode: false,
+          stageConfig: st,
+          activeDeck: rpg.data.deck,
+          skillLevels: rpg.data.skillLevels,
+          skillEquipMap: rpg.getAllSkillEquipMap(),
+          onElementCast: (el) => sound.playElement(el),
+          onStageComplete: (stage) => {
+            const rw = rpg.grantStageRewards(stage.id);
+            sound.playSfx('reward', 0.6);
+            const rar = RARITIES.find(x => x.id === rw.equipItem.rarity) || RARITIES[0];
+            const shardHtml = rw.deckShards?.length
+              ? `<div style="margin-top:6px;font-size:11px;">🧩 <strong>Mảnh Kỹ Năng:</strong> ${rw.deckShards.map(s => `${s.name} +${s.gain}`).join(' · ')}</div>`
+              : '';
+            const bookHtml = rw.bookDrop
+              ? `<div style="margin-top:6px;padding:6px;border:1px solid var(--border-gold);border-radius:8px;background:#1a130f;">
+                   ${rw.bookDrop.isNew ? `📜 <strong>Bí Kíp Mới:</strong> ${rw.bookDrop.name} (C${rw.bookDrop.classNum})` : `📜 <strong>Trùng Bí Kíp:</strong> +2 Mảnh ${rw.bookDrop.name}`}
+                 </div>`
+              : `<div class="muted" style="margin-top:4px;">Bí Kíp (1% / 0.5%) chưa rớt lượt này</div>`;
+            showResult('🏆 Vượt Ải Thành Công!', `
+              <div>🪙 <strong>+${rw.silver} Bạc</strong></div>
+              <div style="margin-top:6px;color:${rar.color};">🗡️ <strong>Trang bị:</strong> ${rw.equipItem.name} (${rar.name})</div>
+              ${shardHtml}
+              ${bookHtml}
+              ${renderDamageSummaryHtml()}
+            `);
+          },
+          onGameOver: () => {
+            sound.playSfx('fail', 0.5);
+            showResult('💀 Thất Bại', `Hãy luyện cấp kỹ năng hoặc gắn thêm trang bị rồi tái chiến!${renderDamageSummaryHtml()}`);
+          }
+        });
+        if (currentView === 'viewArena') game.paused = false;
+      } finally {
+        isStartingMode = false;
+      }
     }
 
     async function startGhostPk(rival) {
-      activeGhost = rival;
-      ghostKills = 0;
-      ghostTimer = 0;
-      document.getElementById('ghostBar').classList.add('show');
-      document.getElementById('ghostNameLabel').textContent = `👻 ${rival.name}`;
-      document.getElementById('arenaModeLabel').textContent = `GHOST PK · ${rival.rank.toUpperCase()}`;
-      switchView('viewArena', false);
-      await game.setMode({
-        trainingMode: false,
-        stageConfig: { id: 99, name: 'Ghost PK', waves: 3, hpMult: rival.stageHpMult },
-        activeDeck: rpg.data.deck,
-        skillLevels: rpg.data.skillLevels,
-        skillEquipMap: rpg.getAllSkillEquipMap(),
-        onElementCast: (el) => sound.playElement(el),
-        onStageComplete: () => {
-          const won = game.totalKills >= ghostKills;
-          if (won) {
-            rpg.data.silver += rival.rewardSilver;
-            rpg.data.reputation += rival.rewardRep;
-            rpg.save();
-            sound.playSfx('reward', 0.6);
-            showResult('🏆 Thắng Ghost PK!', `+${rival.rewardSilver} Bạc<br/>+${rival.rewardRep} Danh Vọng<br/>Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} Đối thủ`);
-          } else {
+      if (isStartingMode || !game) return;
+      isStartingMode = true;
+      try {
+        activeGhost = rival;
+        ghostKills = 0;
+        ghostTimer = 0;
+        document.getElementById('ghostBar').classList.add('show');
+        document.getElementById('ghostNameLabel').textContent = `👻 ${rival.name}`;
+        document.getElementById('arenaModeLabel').textContent = `GHOST PK · ${rival.rank.toUpperCase()}`;
+        switchView('viewArena', false);
+        game.paused = true;
+        await game.setMode({
+          trainingMode: false,
+          stageConfig: { id: 99, name: 'Ghost PK', waves: 3, hpMult: rival.stageHpMult },
+          activeDeck: rpg.data.deck,
+          skillLevels: rpg.data.skillLevels,
+          skillEquipMap: rpg.getAllSkillEquipMap(),
+          onElementCast: (el) => sound.playElement(el),
+          onStageComplete: () => {
+            const won = game.totalKills >= ghostKills;
+            if (won) {
+              rpg.data.silver += rival.rewardSilver;
+              rpg.data.reputation += rival.rewardRep;
+              rpg.save();
+              sound.playSfx('reward', 0.6);
+              showResult('🏆 Thắng Ghost PK!', `+${rival.rewardSilver} Bạc<br/>+${rival.rewardRep} Danh Vọng<br/>Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} Đối thủ${renderDamageSummaryHtml()}`);
+            } else {
+              sound.playSfx('fail', 0.5);
+              showResult('Thua Sát Nút', `Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} ${rival.name}${renderDamageSummaryHtml()}`);
+            }
+          },
+          onGameOver: () => {
             sound.playSfx('fail', 0.5);
-            showResult('Thua Sát Nút', `Hạ gục: Bạn ${game.totalKills} vs ${ghostKills} ${rival.name}`);
+            showResult('Thất Bại Ghost PK', `${rival.name} đã trụ vững lâu hơn bạn!${renderDamageSummaryHtml()}`);
           }
-        },
-        onGameOver: () => {
-          sound.playSfx('fail', 0.5);
-          showResult('Thất Bại Ghost PK', `${rival.name} đã trụ vững lâu hơn bạn!`);
-        }
-      });
+        });
+        if (currentView === 'viewArena') game.paused = false;
+      } finally {
+        isStartingMode = false;
+      }
     }
 
     async function enterTrainingRoom() {
-      activeGhost = null;
-      document.getElementById('ghostBar').classList.remove('show');
-      document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN';
-      switchView('viewArena', true);
-      renderTrainCatalog();
-      await game.setMode({
-        trainingMode: true,
-        onElementCast: (el) => sound.playElement(el)
-      });
+      if (isStartingMode || !game) return;
+      isStartingMode = true;
+      try {
+        activeGhost = null;
+        document.getElementById('ghostBar').classList.remove('show');
+        document.getElementById('arenaModeLabel').textContent = 'PHÒNG TẬP LUYỆN';
+        switchView('viewArena', true);
+        renderTrainCatalog();
+        game.paused = true;
+        await game.setMode({
+          trainingMode: true,
+          onElementCast: (el) => sound.playElement(el)
+        });
+        if (currentView === 'viewArena') game.paused = false;
+      } finally {
+        isStartingMode = false;
+      }
     }
 
     function renderDamageSummaryHtml() {
@@ -1402,6 +1447,11 @@
     }
 
     function bindUIEvents() {
+      // Khóa zoom khi nhấp liên tục / chụm ngón trên điện thoại
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
       document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
         btn.onclick = () => {
           if (btn.dataset.view === 'viewArena' && !game.stageConfig && !isTrainingView) {
