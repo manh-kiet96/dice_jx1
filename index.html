@@ -719,6 +719,36 @@
     .equip-mini-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .stage-card { font-size: clamp(10.5px, 2.7vw, 12px); }
     .stage-title-line { font-weight: 800; font-size: clamp(11px, 2.9vw, 12.5px); line-height: 1.25; }
+    .drag-ghost {
+      left: 0;
+      top: 0;
+      will-change: transform;
+    }
+    .jx1-bag-slot, .sparkle-inner, #heroSkillGrid .dice-card, #trainUnlockedGrid .dice-card {
+      touch-action: none;
+    }
+    .sell-drop-zone {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px dashed #fbbf24;
+      background: rgba(251, 191, 36, 0.08);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .bag-eq-badge {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid #fbbf24;
+      object-fit: cover;
+      background: #0b111b;
+    }
     .arena-dps-overlay {
       position: absolute;
       top: 8px;
@@ -918,8 +948,9 @@
       <!-- 4. HÀNH TRANG (CHIA TRANG BỊ & NGUYÊN LIỆU) -->
       <section class="view" id="viewBag">
         <div class="jx1-bag-frame" style="margin-bottom:10px;">
-          <div class="jx1-bag-title">🎒 TRANG BỊ (<span id="bagCount">0</span>) — Nhấn hoặc giữ để xem / gắn / bán</div>
+          <div class="jx1-bag-title">🎒 TRANG BỊ (<span id="bagCount">0</span>) — Nhấn xem / Kéo thả xuống dưới để Rao bán</div>
           <div class="jx1-bag-grid" id="bagGrid"></div>
+          <div class="sell-drop-zone" id="bagSellDropZone" data-drop-sell="1">🪙 Kéo trang bị thả vào đây để Rao bán lấy lượng</div>
         </div>
         <div class="jx1-bag-frame">
           <div class="jx1-bag-title">🧩 NGUYÊN LIỆU (MẢNH KỸ NĂNG &amp; BÍ KÍP)</div>
@@ -1313,6 +1344,19 @@
           </div>
         `}
         <div style="margin-top:6px;">${eqLines}</div>
+        ${(eq.dmgPct || eq.spdPct || eq.cdrPct || eq.critPct || eq.critDmgPct || eq.armorPenPct || eq.buffPowerPct || eq.statusDurBonus) ? `
+          <div style="margin-top:6px;padding:6px;background:rgba(16,28,44,0.85);border:1px solid #2b4466;border-radius:6px;font-size:11.5px;">
+            <div style="color:#fde68a;font-weight:800;margin-bottom:2px;">📊 Tổng chỉ số cộng từ Trang bị:</div>
+            ${eq.dmgPct ? `<div class="jx1-tip-blue">• Sát thương: +${Math.round(eq.dmgPct * 100)}%</div>` : ''}
+            ${eq.spdPct ? `<div class="jx1-tip-blue">• Tốc độ xuất chiêu: +${Math.round(eq.spdPct * 100)}%</div>` : ''}
+            ${eq.cdrPct ? `<div class="jx1-tip-blue">• Giảm hồi chiêu: -${Math.round(eq.cdrPct * 100)}%</div>` : ''}
+            ${eq.critPct ? `<div class="jx1-tip-blue">• Tỷ lệ chí mạng: +${Math.round(eq.critPct * 100)}%</div>` : ''}
+            ${eq.critDmgPct ? `<div class="jx1-tip-blue">• Sát thương chí mạng: +${Math.round(eq.critDmgPct * 100)}%</div>` : ''}
+            ${eq.armorPenPct ? `<div class="jx1-tip-blue">• Xuyên giáp: +${Math.round(eq.armorPenPct * 100)}%</div>` : ''}
+            ${eq.buffPowerPct ? `<div class="jx1-tip-blue">• Hiệu lực Hỗ trợ: +${Math.round(eq.buffPowerPct * 100)}%</div>` : ''}
+            ${eq.statusDurBonus ? `<div class="jx1-tip-blue">• Tăng thời gian hiệu ứng: +${eq.statusDurBonus.toFixed(2)}s</div>` : ''}
+          </div>
+        ` : ''}
         ${unlocked && lv < 20 ? `<div class="jx1-tip-gold" style="margin-top:6px;">Nâng Cấp ${lv + 1}: ${cost.shards} Mảnh + ${cost.silver.toLocaleString('vi-VN')} lượng</div>` : ''}
         ${!unlocked ? `<div class="jx1-tip-muted" style="margin-top:6px;">Chưa lĩnh ngộ — Hãy săn Bí Kíp khi đi ải hoặc mua tại Cửa Hàng!</div>` : ''}
       `;
@@ -1367,6 +1411,19 @@
           onClick: () => showSkillModal(t, true)
         }
       ];
+      if (unlocked) {
+        const inDeck = rpg.data.deck.includes(t.id);
+        actions.push({
+          label: inDeck ? '✅ Đang trong Đội Hình' : '⚔️ Đưa vào Đội Hình',
+          cls: inDeck ? '' : 'primary',
+          onClick: () => {
+            const res = rpg.toggleDeckSkill(t.id);
+            toast(res.msg);
+            renderAllViews();
+            document.getElementById('detailModal').classList.remove('show');
+          }
+        });
+      }
       if (unlocked && lv < 20) {
         actions.push({
           label: canUpgrade ? `⬆️ Tăng cấp lên Cấp ${lv + 1}` : `🔒 Chưa đủ điều kiện tăng cấp`,
@@ -1601,32 +1658,51 @@
         let dragging = false;
         let ghost = null;
         let lastHover = null;
+        let rafPending = false;
+        let lastX = startX;
+        let lastY = startY;
+
+        const updateGhost = () => {
+          rafPending = false;
+          if (!ghost) return;
+          ghost.style.transform = `translate3d(${lastX}px, ${lastY}px, 0) translate(-50%, -50%) scale(1.06)`;
+          const target = document.elementFromPoint(lastX, lastY)?.closest(`[data-drop-${dragType}]`);
+          if (lastHover && lastHover !== target) lastHover.classList.remove('drop-hover');
+          if (target) target.classList.add('drop-hover');
+          lastHover = target;
+        };
 
         const onMove = (ev) => {
-          const dx = ev.clientX - startX;
-          const dy = ev.clientY - startY;
-          if (!dragging && Math.hypot(dx, dy) > 8) {
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+          const dx = lastX - startX;
+          const dy = lastY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 6) {
             dragging = true;
+            el.setPointerCapture?.(e.pointerId);
             ghost = document.createElement('div');
             ghost.className = 'drag-ghost';
             ghost.innerHTML = ghostHtml;
             document.body.appendChild(ghost);
           }
-          if (dragging && ghost) {
-            ghost.style.left = `${ev.clientX}px`;
-            ghost.style.top = `${ev.clientY}px`;
-            const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(`[data-drop-${dragType}]`);
-            if (lastHover && lastHover !== target) lastHover.classList.remove('drop-hover');
-            if (target) target.classList.add('drop-hover');
-            lastHover = target;
+          if (dragging && !rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateGhost);
           }
         };
 
-        const onUp = (ev) => {
+        const cleanup = () => {
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onCancel);
           if (lastHover) lastHover.classList.remove('drop-hover');
           if (ghost) ghost.remove();
+        };
+
+        const onCancel = () => cleanup();
+
+        const onUp = (ev) => {
+          cleanup();
           if (!dragging) {
             if (onTap) onTap();
             return;
@@ -1639,8 +1715,9 @@
           }
         };
 
-        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
       });
     }
 
@@ -1816,15 +1893,18 @@
         rpg.data.bag.forEach(it => {
           const theme = rarityTheme(it.rarity);
           const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
-          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿'));
+          const eqT = it.equippedTo ? TALISMAN_MAP[it.equippedTo] : null;
+          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'ring' ? '💍' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿')));
           const c = document.createElement('div');
           c.className = 'jx1-bag-slot';
+          c.style.position = 'relative';
           c.style.borderColor = theme.border;
           c.style.background = '#101621';
           c.innerHTML = `
             ${it.icon ? `<img src="./${it.icon}" style="width:26px;height:26px;object-fit:contain;" />` : `<span style="font-size:17px;">${fallbackEmoji}</span>`}
-            <div style="font-size:8px;color:${theme.color};font-weight:800;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
-            <div style="font-size:7.5px;color:#cbd5e1;">${s?.label || ''}</div>
+            <div style="font-size:8px;color:${theme.color};font-weight:700;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
+            <div style="font-size:7.5px;color:#cbd5e1;">${eqT ? `Gắn: ${eqT.shortName}` : (s?.label || '')}</div>
+            ${eqT ? `<img class="bag-eq-badge" src="${eqT.icon}" title="Đang gắn cho ${eqT.name}" />` : ''}
           `;
           makePointerDraggable(c, {
             dragType: 'equip',
@@ -1855,40 +1935,53 @@
       makeFilterTabs('heroSkillTabs', heroFilter, (k) => { heroFilter = k; renderHeroView(); });
       const grid = document.getElementById('heroSkillGrid');
       grid.innerHTML = '';
-      filterSkills(heroFilter).forEach(t => {
-        const unlocked = !!rpg.data.unlockedSkills[t.id];
-        const lv = rpg.data.skillLevels[t.id] || 1;
-        const shards = rpg.data.skillShards[t.id] || 0;
-        const card = document.createElement('div');
-        card.className = `dice-card ${rpg.data.deck.includes(t.id) ? 'selected' : ''}`;
-        card.style.opacity = unlocked ? '1' : '0.45';
-        card.style.position = 'relative';
-        card.innerHTML = `
-          <span class="shard-badge-tr" style="color:${shardColor(t.classNum)};">🧩 ${shards}</span>
-          <div class="skill-icon-wrap" style="margin-top:6px;">
-            <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
-            ${unlocked ? `<span class="skill-lv-corner">Cấp ${lv}</span>` : ''}
-          </div>
-          <div class="nm" style="color:${classColor(t.classNum)};font-size:10px;line-height:1.2;margin-top:4px;">${t.name}</div>
-          <div class="sub" style="font-size:9px;">${unlocked ? classLabel(t.classNum) : `Khóa (${classLabel(t.classNum)})`}</div>
-        `;
-        if (unlocked) {
-          makePointerDraggable(card, {
-            dragType: 'skill',
-            payload: { talismanId: t.id },
-            ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
-            onTap: () => showSkillQuickMenu(t),
-            onDrop: (dropEl, p) => {
-              const slotIdx = Number(dropEl.dataset.dropSkill);
-              const res = rpg.setDeckSlot(slotIdx, p.talismanId);
-              toast(res.msg);
-              if (res.ok) { sound.playSfx('click', 0.3); renderAllViews(); }
-            }
-          });
-        } else {
-          card.onclick = () => showSkillModal(t, false);
-        }
-        grid.appendChild(card);
+      grid.style.display = 'block';
+      const allFiltered = filterSkills(heroFilter);
+      [1, 2, 3].forEach(cls => {
+        const list = allFiltered.filter(t => (t.classNum || 1) === cls);
+        if (!list.length) return;
+        const sec = document.createElement('div');
+        sec.style.marginBottom = '10px';
+        sec.innerHTML = `<div style="font-weight:800;font-size:11.5px;color:${classColor(cls)};margin:4px 0 6px;">${cls === 1 ? '🌿 Bậc 1 (Cơ bản)' : (cls === 2 ? '📘 Bậc 2 (Bí Kíp Bậc 2)' : '🔥 Bậc 3 (Bí Kíp Bậc 3)')}</div>`;
+        const subGrid = document.createElement('div');
+        subGrid.className = 'dice-grid';
+        list.forEach(t => {
+          const unlocked = !!rpg.data.unlockedSkills[t.id];
+          const lv = rpg.data.skillLevels[t.id] || 1;
+          const shards = rpg.data.skillShards[t.id] || 0;
+          const card = document.createElement('div');
+          card.className = `dice-card ${rpg.data.deck.includes(t.id) ? 'selected' : ''}`;
+          card.style.opacity = unlocked ? '1' : '0.45';
+          card.style.position = 'relative';
+          card.innerHTML = `
+            <span class="shard-badge-tr" style="color:${shardColor(t.classNum)};">🧩 ${shards}</span>
+            <div class="skill-icon-wrap" style="margin-top:6px;">
+              <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+              ${unlocked ? `<span class="skill-lv-corner">Cấp ${lv}</span>` : ''}
+            </div>
+            <div class="nm" style="color:${classColor(t.classNum)};font-size:10px;line-height:1.2;margin-top:4px;">${t.name}</div>
+            <div class="sub" style="font-size:9px;">${unlocked ? classLabel(t.classNum) : `Khóa (${classLabel(t.classNum)})`}</div>
+          `;
+          if (unlocked) {
+            makePointerDraggable(card, {
+              dragType: 'skill',
+              payload: { talismanId: t.id },
+              ghostHtml: `<img src="${t.icon}" style="width:20px;height:20px;"><span>${t.shortName}</span>`,
+              onTap: () => showSkillQuickMenu(t),
+              onDrop: (dropEl, p) => {
+                const slotIdx = Number(dropEl.dataset.dropSkill);
+                const res = rpg.setDeckSlot(slotIdx, p.talismanId);
+                toast(res.msg);
+                if (res.ok) { sound.playSfx('click', 0.3); renderAllViews(); }
+              }
+            });
+          } else {
+            card.onclick = () => showSkillModal(t, false);
+          }
+          subGrid.appendChild(card);
+        });
+        sec.appendChild(subGrid);
+        grid.appendChild(sec);
       });
     }
 
@@ -1902,19 +1995,35 @@
         rpg.data.bag.forEach(it => {
           const theme = rarityTheme(it.rarity);
           const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
+          const eqT = it.equippedTo ? TALISMAN_MAP[it.equippedTo] : null;
           const wtShort = it.weaponType ? ` · ${WEAPON_TYPE_LABELS[it.weaponType] || ''}` : '';
-          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿'));
+          const fallbackEmoji = it.slotKey === 'weapon' ? '⚔️' : (it.slotKey === 'ring' ? '💍' : (it.slotKey === 'bracelet' ? '⭕' : (it.slotKey === 'pendant' ? '🟢' : '📿')));
           const c = document.createElement('div');
           c.className = 'jx1-bag-slot';
+          c.style.position = 'relative';
           c.style.borderColor = theme.border;
           c.style.background = '#101621';
           c.innerHTML = `
             ${it.icon ? `<img src="./${it.icon}" style="width:30px;height:30px;object-fit:contain;" />` : `<span style="font-size:20px;">${fallbackEmoji}</span>`}
-            <div style="font-size:8.5px;color:${theme.color};font-weight:800;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
-            <div style="font-size:7.5px;color:#e2e8f0;">${s?.label || ''}${wtShort}</div>
+            <div style="font-size:8.5px;color:${theme.color};font-weight:700;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</div>
+            <div style="font-size:7.5px;color:#e2e8f0;">${eqT ? `Đang gắn` : `${s?.label || ''}${wtShort}`}</div>
+            ${eqT ? `<img class="bag-eq-badge" src="${eqT.icon}" title="Đang gắn cho ${eqT.name}" />` : ''}
           `;
-          c.onclick = () => showItemDetail(it, null);
-          bindPressHold(c, () => showItemDetail(it, null));
+          makePointerDraggable(c, {
+            dragType: 'sell',
+            payload: it,
+            ghostHtml: `<span style="color:${theme.color};">${it.name}</span>`,
+            onTap: () => showItemDetail(it, it.equippedTo || null),
+            onDrop: (_dropEl, item) => {
+              const res = rpg.sellEquipFromBag(item.uid);
+              toast(res.msg);
+              if (res.ok) {
+                sound.playSfx('reward', 0.4);
+                renderAllViews();
+              }
+            }
+          });
+          bindPressHold(c, () => showItemDetail(it, it.equippedTo || null));
           bagGrid.appendChild(c);
         });
       }
@@ -1936,10 +2045,11 @@
           row.style.display = 'flex';
           row.style.alignItems = 'center';
           row.style.justifyContent = 'space-between';
-          row.style.fontSize = '11px';
+          row.style.gap = '4px';
+          row.style.fontSize = '10px';
           row.innerHTML = `
-            <span style="color:${clr};font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;">🧩 ${t.shortName}</span>
-            <strong style="color:#fde68a;">x${count}</strong>
+            <span style="color:${clr};font-weight:400;line-height:1.25;word-break:break-word;">🧩 ${t.name}</span>
+            <span style="color:#fde68a;font-weight:600;flex-shrink:0;">x${count}</span>
           `;
           row.onclick = () => showSkillModal(t, true);
           matGrid.appendChild(row);

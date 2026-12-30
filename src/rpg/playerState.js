@@ -395,7 +395,7 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, 
       const hiddenPicks = [...HIDDEN_CAST_LINE_POOL].sort(() => Math.random() - 0.5).slice(0, hiddenCount);
       hiddenPicks.forEach((h, hIdx) => {
         const val = h.unit === 's' ? +(h.base * m * (0.85 + Math.random() * 0.3)).toFixed(2) : Math.round(h.base * m * (0.85 + Math.random() * 0.3));
-        const reqParts = hIdx === 0 ? 3 : (hIdx === 1 ? (rarityId >= 3 ? 4 : 5) : 5);
+        const reqParts = hIdx === 0 ? 2 : (hIdx === 1 ? (rarityId >= 3 ? 3 : 4) : 4);
         lines.push({ key: h.key, label: h.label, value: val, unit: h.unit, hidden: true, reqParts });
       });
     }
@@ -478,11 +478,11 @@ function generatePersonalShopItems() {
       uid: `shop_bk_${t.id}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
       type: 'book',
       talismanId: t.id,
-      priceSilver: 6500 + Math.floor(Math.random() * 6) * 500,
+      priceSilver: (6500 + Math.floor(Math.random() * 6) * 500) * 5,
       sold: false
     });
   }
-  // Còn lại là trang bị Bậc 1 (Lục)
+  // Còn lại là trang bị Bậc 1 (Lục) — tăng giá x3
   const slots = ['weapon', 'ring', 'bracelet', 'pendant', 'necklace'];
   for (const s of slots) {
     const eq = createEquipment(s, 1);
@@ -490,7 +490,7 @@ function generatePersonalShopItems() {
       uid: `shop_eq_${eq.uid}`,
       type: 'equip',
       item: eq,
-      priceSilver: 320 + Math.floor(Math.random() * 5) * 40,
+      priceSilver: (320 + Math.floor(Math.random() * 5) * 40) * 3,
       sold: false
     });
   }
@@ -519,7 +519,9 @@ export function createNewProfile(heroName) {
 
   const deck = getDefaultDeck();
   const starterEl = TALISMAN_MAP[deck[0]]?.element || 'kim';
-  skillEquipments[deck[0]].weapon = createEquipment('weapon', 1, getSkillWeaponType(deck[0]), false, 'cast', starterEl);
+  const starterWeapon = createEquipment('weapon', 1, getSkillWeaponType(deck[0]), false, 'cast', starterEl);
+  starterWeapon.equippedTo = deck[0];
+  skillEquipments[deck[0]].weapon = starterWeapon;
   const now = Date.now();
 
   return {
@@ -537,6 +539,7 @@ export function createNewProfile(heroName) {
     skillShards: shards,
     skillEquipments,
     bag: [
+      starterWeapon,
       createEquipment('ring', 2, null, false, 'cast', starterEl),
       createEquipment('pendant', 1, null, false, 'cast', starterEl),
       createEquipment('bracelet', 1, null, false, 'buff')
@@ -585,10 +588,14 @@ export class RPGStateManager {
     if (typeof d.tutorialSeen !== 'boolean') d.tutorialSeen = false;
     for (const t of TALISMANS) {
       if (!d.skillEquipments[t.id]) {
-        d.skillEquipments[t.id] = { weapon: null, pendant: null, necklace: null };
-      } else if (d.skillEquipments[t.id].ring) {
-        d.skillEquipments[t.id].necklace = d.skillEquipments[t.id].ring;
-        delete d.skillEquipments[t.id].ring;
+        d.skillEquipments[t.id] = { weapon: null, ring: null, bracelet: null, pendant: null, necklace: null };
+      } else {
+        for (const [sk, item] of Object.entries(d.skillEquipments[t.id])) {
+          if (item) {
+            item.equippedTo = t.id;
+            if (!d.bag.some(x => x.uid === item.uid)) d.bag.push(item);
+          }
+        }
       }
     }
     this.syncStamina(now);
@@ -693,14 +700,13 @@ export class RPGStateManager {
     }
     const skillEl = t.element;
     const parts = [
-      { key: 'skill', label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true },
       { key: 'weapon', label: 'Vũ Khí', active: eq.weapon?.element === skillEl },
       { key: 'ring', label: 'Nhẫn', active: eq.ring?.element === skillEl },
       { key: 'pendant', label: 'Ngọc Bội', active: eq.pendant?.element === skillEl },
       { key: 'necklace', label: 'Dây Chuyền', active: eq.necklace?.element === skillEl }
     ];
     const activeCount = parts.filter(p => p.active).length;
-    return { isCast: true, skillEl, activeCount, totalParts: 5, parts };
+    return { isCast: true, skillEl, activeCount, totalParts: 4, parts };
   }
 
   getSkillEquipTotals(talismanId) {
@@ -764,10 +770,14 @@ export class RPGStateManager {
     if (!this.data.skillEquipments[talismanId]) {
       this.data.skillEquipments[talismanId] = { weapon: null, ring: null, bracelet: null, pendant: null, necklace: null };
     }
+    // Nếu món này đang gắn ở kỹ năng khác thì gỡ khỏi kỹ năng cũ trước
+    if (item.equippedTo && this.data.skillEquipments[item.equippedTo]) {
+      this.data.skillEquipments[item.equippedTo][slotKey] = null;
+    }
     const prev = this.data.skillEquipments[talismanId][slotKey];
+    if (prev) prev.equippedTo = null;
+    item.equippedTo = talismanId;
     this.data.skillEquipments[talismanId][slotKey] = item;
-    this.data.bag.splice(idx, 1);
-    if (prev) this.data.bag.push(prev);
     this.save();
     return { ok: true, msg: `Đã trang bị ${item.name} cho ${t?.name || 'Kỹ năng'}!` };
   }
@@ -775,7 +785,11 @@ export class RPGStateManager {
   unequipFromSkill(talismanId, slotKey) {
     const eq = this.data?.skillEquipments?.[talismanId];
     if (!eq || !eq[slotKey]) return false;
-    this.data.bag.push(eq[slotKey]);
+    const item = eq[slotKey];
+    item.equippedTo = null;
+    if (!this.data.bag.some(x => x.uid === item.uid)) {
+      this.data.bag.push(item);
+    }
     eq[slotKey] = null;
     this.save();
     return true;
@@ -1012,7 +1026,12 @@ export class RPGStateManager {
   sellEquipFromBag(uid) {
     const idx = this.data.bag.findIndex(x => x.uid === uid);
     if (idx < 0) return { ok: false, msg: 'Không tìm thấy trang bị!' };
-    const item = this.data.bag.splice(idx, 1)[0];
+    const item = this.data.bag[idx];
+    if (item.equippedTo) {
+      const t = TALISMAN_MAP[item.equippedTo];
+      return { ok: false, msg: `Đang trang bị cho ${t?.shortName || 'Kỹ năng'} — hãy tháo ra trước khi bán!` };
+    }
+    this.data.bag.splice(idx, 1);
     const gain = Math.max(50, Math.round((item.price || 150) * 0.7));
     this.data.silver += gain;
     this.save();
