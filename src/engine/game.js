@@ -376,7 +376,7 @@ export class JX1DiceGame {
     this.enemies = [{
       id: 'training_dummy',
       x: CANVAS_W / 2,
-      y: 120,
+      y: 62,
       dist: 0,
       hp: 999999999,
       maxHp: 999999999,
@@ -407,10 +407,11 @@ export class JX1DiceGame {
     }];
   }
 
-  async setTrainingFormation({ castId, buffIds = [], skillEquipMap = null, castMode = 'auto' } = {}) {
+  async setTrainingFormation({ castId, buffIds = [], skillLevels = null, skillEquipMap = null, castMode = 'auto' } = {}) {
     this.trainingMode = true;
     this.trainingCastMode = castMode;
     this._manualCastQueue = 0;
+    if (skillLevels) Object.assign(this.skillMasteryLevels, skillLevels);
     if (skillEquipMap) this.skillEquipMap = { ...skillEquipMap };
     const toLoad = [castId, ...buffIds].filter(Boolean);
     await Promise.all(toLoad.map(id => loadTalismanEntry(this.assets, TALISMAN_MAP[id])));
@@ -426,7 +427,7 @@ export class JX1DiceGame {
     }
 
     if (castId && TALISMAN_MAP[castId]) {
-      this.skillMasteryLevels[castId] = 20;
+      if (!this.skillMasteryLevels[castId]) this.skillMasteryLevels[castId] = 1;
       const castSlot = this.slots[TRAINING_CAST_SLOT];
       castSlot.talismanId = castId;
       castSlot.pip = 1;
@@ -436,7 +437,7 @@ export class JX1DiceGame {
     TRAINING_BUFF_SLOTS.forEach((slotIdx, i) => {
       const bId = buffIds[i];
       if (bId && TALISMAN_MAP[bId]) {
-        this.skillMasteryLevels[bId] = 20;
+        if (!this.skillMasteryLevels[bId]) this.skillMasteryLevels[bId] = 1;
         const bSlot = this.slots[slotIdx];
         bSlot.talismanId = bId;
         bSlot.pip = 1;
@@ -2340,7 +2341,7 @@ export class JX1DiceGame {
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 11px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('CỘT TẬP LUYỆN', e.x, e.y - 48);
+        ctx.fillText('CỘT TẬP LUYỆN', e.x, e.y + 48);
         ctx.restore();
         continue;
       }

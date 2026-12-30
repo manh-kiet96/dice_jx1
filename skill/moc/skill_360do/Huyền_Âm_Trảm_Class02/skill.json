@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_skill_04",
-  "name": "Lục Diệp Phi Đao",
-  "shortName": "Mộc 04",
+  "id": "moc_skill_360do_huye_n_a_m_tra_m_class02",
+  "name": "Huyền Âm Trảm",
+  "shortName": "Huyền Âm Trả",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "projectile_360",
@@ -78,5 +78,22 @@
     }
   },
   "weaponType": "dao",
-  "weaponTypeLabel": "Đao"
+  "weaponTypeLabel": "Đao",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 35,
+    "poisonDurationSec": 7
+  }
 }

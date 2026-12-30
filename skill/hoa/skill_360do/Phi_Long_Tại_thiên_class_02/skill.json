@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "hoa_03",
-  "name": "Liệt Hỏa Phượng Hoàng",
-  "shortName": "Hỏa 03",
+  "id": "hoa_skill_360do_phi_long_ta_i_thie_n_class_02",
+  "name": "Phi Long Tại thiên",
+  "shortName": "Phi Long Tại",
   "element": "hoa",
   "damageType": "hoa_sat",
   "skill_type": "projectile_360",
@@ -78,5 +78,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

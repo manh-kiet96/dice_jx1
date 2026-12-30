@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_skill_07",
-  "name": "Hồi Toàn Độc Luân",
-  "shortName": "Mộc 07",
+  "id": "moc_cuu_cung",
+  "name": "Cửu Cung Phi Tinh",
+  "shortName": "Cửu Cung Phi",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "boomerang_orbit",
@@ -79,5 +79,22 @@
     }
   },
   "weaponType": "phitieu",
-  "weaponTypeLabel": "Phi Tiêu / Phi Đao"
+  "weaponTypeLabel": "Phi Tiêu / Phi Đao",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

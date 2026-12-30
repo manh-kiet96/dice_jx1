@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_doc_tran",
-  "name": "Mộc Độc Phù Trận",
-  "shortName": "Mộc Trap 01",
+  "id": "moc_skill_trap_loa_n_hoa_n_kich_class03",
+  "name": "Loạn Hoàn Kich",
+  "shortName": "Loạn Hoàn Ki",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "trap",
@@ -79,5 +79,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 3.5,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

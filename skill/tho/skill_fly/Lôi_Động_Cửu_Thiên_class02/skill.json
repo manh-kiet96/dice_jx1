@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "tho_fly_4",
-  "name": "Tam Lôi Oanh Đỉnh",
-  "shortName": "Thổ Fly 04",
+  "id": "tho_skill_fly_lo_i_o_ng_cu_u_thie_n_class02",
+  "name": "Lôi Động Cửu Thiên",
+  "shortName": "Lôi Động Cửu",
   "element": "tho",
   "damageType": "loi_sat",
   "skill_type": "fly_triple_bolt",
@@ -75,5 +75,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 4,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 3,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

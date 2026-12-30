@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_doc_tran",
-  "name": "Mộc Độc Phù Trận",
-  "shortName": "Độc Trận",
+  "id": "moc_skill_trap_i_a_die_m_ho_a_class02",
+  "name": "Địa Diệm Hỏa",
+  "shortName": "Địa Diệm Hỏa",
   "element": "moc",
   "skill_type": "trap",
   "tags": [
@@ -65,5 +65,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 3.5,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

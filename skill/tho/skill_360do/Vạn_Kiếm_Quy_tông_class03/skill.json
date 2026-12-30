@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "tho_02",
-  "name": "Hoàng Thạch Kiếm",
-  "shortName": "Thổ 02",
+  "id": "tho_skill_360do_va_n_kie_m_quy_to_ng_class03",
+  "name": "Vạn Kiếm Quy tông",
+  "shortName": "Vạn Kiếm Quy",
   "element": "tho",
   "damageType": "loi_sat",
   "skill_type": "projectile_360",
@@ -79,5 +79,22 @@
     }
   },
   "weaponType": "kiem",
-  "weaponTypeLabel": "Kiếm"
+  "weaponTypeLabel": "Kiếm",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

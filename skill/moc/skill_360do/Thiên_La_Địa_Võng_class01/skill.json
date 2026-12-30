@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_skill_05",
-  "name": "Thanh Long Xuyên Tâm",
-  "shortName": "Mộc 05",
+  "id": "moc_skill_360do_thie_n_la_i_a_vo_ng_class01",
+  "name": "Thiên La Địa Võng",
+  "shortName": "Thiên La Địa",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "projectile_360",
@@ -78,5 +78,22 @@
     }
   },
   "weaponType": "no",
-  "weaponTypeLabel": "Nỏ"
+  "weaponTypeLabel": "Nỏ",
+  "classNum": 1,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 25,
+    "poisonDurationSec": 3.5
+  }
 }

@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "tho_fly_01",
-  "name": "Thổ Fly 01",
-  "shortName": "Thổ Fly",
+  "id": "tho_skill_fly_thie_n_lo_i_cha_n_nha_c_class03",
+  "name": "Thiên Lôi Chấn Nhạc",
+  "shortName": "Thiên Lôi Ch",
   "element": "tho",
   "skill_type": "fly_instant",
   "tags": [
@@ -40,7 +40,9 @@
     "latchDurationSec": 0,
     "dotTickMs": 250,
     "slowPct": 0,
-    "slowDurationSec": 0
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
   },
   "scaling": {
     "perPipDamagePct": 0.15,
@@ -53,5 +55,14 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 4,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  }
 }

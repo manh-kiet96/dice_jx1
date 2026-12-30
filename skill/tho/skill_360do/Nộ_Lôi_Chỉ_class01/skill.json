@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "tho_skill_01",
-  "name": "Thổ Chiêu 01",
-  "shortName": "Thổ 01",
+  "id": "tho_skill_360do_no_lo_i_chi_class01",
+  "name": "Nộ Lôi Chỉ",
+  "shortName": "Nộ Lôi Chỉ",
   "element": "tho",
   "skill_type": "projectile_360",
   "tags": [
@@ -47,6 +47,8 @@
     "critDamageMult": 1.5
   },
   "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
     "slowPct": 0,
     "slowDurationSec": 0,
     "poisonDps": 0,
@@ -63,5 +65,14 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 1,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  }
 }

@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_fly_1",
-  "name": "Độc Cổ Bám Hồn",
-  "shortName": "Độc Cổ",
+  "id": "moc_skill_fly_tie_u_ly_phi_ao_class01",
+  "name": "Tiểu Lý Phi Đao",
+  "shortName": "Tiểu Lý Phi ",
   "element": "moc",
   "skill_type": "fly_moc",
   "tags": [
@@ -49,7 +49,9 @@
     "latchDurationSec": 3,
     "dotTickMs": 250,
     "slowPct": 0,
-    "slowDurationSec": 0
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
   },
   "scaling": {
     "perPipDamagePct": 0.15,
@@ -62,5 +64,14 @@
     }
   },
   "weaponType": "phitieu",
-  "weaponTypeLabel": "Phi Tiêu / Phi Đao"
+  "weaponTypeLabel": "Phi Tiêu / Phi Đao",
+  "classNum": 1,
+  "behavior": {
+    "latchOnTarget": true,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 3,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  }
 }

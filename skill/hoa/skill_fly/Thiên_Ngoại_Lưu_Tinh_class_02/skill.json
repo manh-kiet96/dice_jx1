@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "hoa_fly_1",
-  "name": "Lưu Tinh Hỏa Vũ",
-  "shortName": "Hỏa Fly 01",
+  "id": "hoa_skill_fly_thie_n_ngoa_i_lu_u_tinh_class_02",
+  "name": "Thiên Ngoại Lưu Tinh",
+  "shortName": "Thiên Ngoại ",
   "element": "hoa",
   "damageType": "hoa_sat",
   "skill_type": "fly_meteor_ground",
@@ -79,5 +79,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 3,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 3,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

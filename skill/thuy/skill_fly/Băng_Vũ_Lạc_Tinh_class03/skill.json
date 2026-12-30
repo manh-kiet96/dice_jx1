@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "thuy_bang_tung",
-  "name": "Băng Tung Vô Ảnh",
-  "shortName": "Thủy Fly",
+  "id": "thuy_skill_fly_ba_ng_vu_la_c_tinh_class03",
+  "name": "Băng Vũ Lạc Tinh",
+  "shortName": "Băng Vũ Lạc ",
   "element": "thuy",
   "damageType": "bang_sat",
   "skill_type": "fly_ground_zone",
@@ -76,5 +76,22 @@
     }
   },
   "weaponType": "baotay",
-  "weaponTypeLabel": "Bao Tay"
+  "weaponTypeLabel": "Bao Tay",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 4,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 3,
+    "dotTickMs": 250,
+    "slowPct": 0.3,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

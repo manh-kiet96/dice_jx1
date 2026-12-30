@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_skill_03",
-  "name": "Thiên La Địa Võng",
-  "shortName": "Mộc 03",
+  "id": "moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02",
+  "name": "Càn Khôn Nhất Trịch",
+  "shortName": "Càn Khôn Nhấ",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "fan_straight_3",
@@ -79,5 +79,22 @@
     }
   },
   "weaponType": "phitieu",
-  "weaponTypeLabel": "Phi Tiêu / Phi Đao"
+  "weaponTypeLabel": "Phi Tiêu / Phi Đao",
+  "classNum": 2,
+  "behavior": {
+    "latchOnTarget": false,
+    "dropOnDeathToGround": false,
+    "groundDurationSec": 0,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 0,
+    "dotTickMs": 0,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 35,
+    "poisonDurationSec": 2.5
+  }
 }

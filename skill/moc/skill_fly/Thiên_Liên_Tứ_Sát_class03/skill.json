@@ -6,9 +6,9 @@
     "scaling": "perPipDamagePct: % tăng ST mỗi sao | perPipAttackSpeedPct: % tăng tốc mỗi sao | perLevelDamagePct: % tăng ST mỗi cấp | perLevelAttackSpeedPct: % tăng tốc mỗi cấp",
     "assets": "fps: Tốc độ khung hình | size: Kích thước hiển thị (px) | anchorX/anchorY: Tâm ảnh (0.5 = giữa, 0.8 = lệch xuống)"
   },
-  "id": "moc_fly_3",
-  "name": "Bạo Vũ Lê Hoa",
-  "shortName": "Mộc Fly 03",
+  "id": "moc_skill_fly_thie_n_lie_n_tu_sa_t_class03",
+  "name": "Thiên Liên Tứ Sát",
+  "shortName": "Thiên Liên T",
   "element": "moc",
   "damageType": "doc_sat",
   "skill_type": "fly_moc",
@@ -80,5 +80,22 @@
     }
   },
   "weaponType": "no",
-  "weaponTypeLabel": "Nỏ"
+  "weaponTypeLabel": "Nỏ",
+  "classNum": 3,
+  "behavior": {
+    "latchOnTarget": true,
+    "dropOnDeathToGround": true,
+    "groundDurationSec": 3,
+    "pierce": false,
+    "homing": true,
+    "subCastCount": 0
+  },
+  "statusEffects": {
+    "latchDurationSec": 3,
+    "dotTickMs": 250,
+    "slowPct": 0,
+    "slowDurationSec": 0,
+    "poisonDps": 0,
+    "poisonDurationSec": 0
+  }
 }

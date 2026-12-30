@@ -98,16 +98,30 @@ const RAW_MAPS_BY_TIER = {
   ]
 };
 
+const TIER_MAP_ZONES = {
+  '1x': [ [36,84], [52,82], [68,85], [24,79], [78,79], [46,76] ],
+  '2x': [ [26,69], [42,67], [58,69], [72,66], [35,62], [64,61], [82,63] ],
+  '3x': [ [18,58], [32,56], [48,57], [65,55], [78,56], [90,57] ],
+  '4x': [ [28,51], [44,49], [74,49], [86,48], [60,50], [88,52], [38,46] ],
+  '5x': [ [70,42], [82,40], [56,43], [42,41], [88,43], [76,36] ],
+  '6x': [ [48,34], [55,32], [62,35], [40,36], [52,38], [64,31] ],
+  '7x': [ [14,48], [16,40], [18,32], [26,38], [22,45], [12,54], [28,44], [20,26] ],
+  '8x': [ [32,22], [12,24], [22,20], [84,26], [76,28], [68,24], [14,32], [26,28] ],
+  '9x': [ [48,14], [18,17], [34,15], [54,20], [72,16] ]
+};
+
 export const STAGES = (() => {
   const list = [];
   let id = 1;
   for (let tIdx = 0; tIdx < MAP_TIERS.length; tIdx++) {
     const tierInfo = MAP_TIERS[tIdx];
     const names = RAW_MAPS_BY_TIER[tierInfo.id] || [];
+    const zones = TIER_MAP_ZONES[tierInfo.id] || [[50, 50]];
     for (let i = 0; i < names.length; i++) {
       const progress = id - 1;
       const hpMult = +(Math.pow(1.135, progress)).toFixed(2);
       const rewardSilver = Math.round(140 + progress * 48 + Math.pow(progress, 1.38) * 14);
+      const pt = zones[i % zones.length];
       list.push({
         id,
         tier: tierInfo.id,
@@ -119,9 +133,9 @@ export const STAGES = (() => {
         waves: 15,
         hpMult,
         rewardSilver,
-        dropsInfo: 'Bạc, Mảnh kỹ năng theo đội hình, Trang bị (Lục / Lam / Tím), Bí Kíp võ công',
-        x: 12 + ((id * 17) % 76),
-        y: 16 + ((tIdx * 9 + i * 11) % 68)
+        dropsInfo: 'Bạc, Mảnh kỹ năng theo đội hình, Trang bị, Bí Kíp võ công',
+        x: pt[0],
+        y: pt[1]
       });
       id++;
     }
@@ -219,62 +233,94 @@ const EQUIP_NAME_POOL = {
 };
 
 const WEAPON_IMAGES_BY_TYPE = {
-  no: ['img/item/trang_bi/vukhi/item_vukhi_no.webp'],
-  phitieu: ['img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'],
-  dao: [
-    'img/item/trang_bi/vukhi/item_vukhi_dao_01.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_dao_02.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_dao_cap3.webp'
+  no: [
+    'img/item_new/vukhi__item_vukhi_no_cap01_01.png',
+    'img/item_new/vukhi__item_vukhi_no_cap02_01.png',
+    'img/item_new/vukhi__item_vukhi_no_cap03_01 .png',
+    'img/item/trang_bi/vukhi/item_vukhi_no.webp'
   ],
-  bong: ['img/item/trang_bi/vukhi/item_vukhi_thuong_cap2.webp'],
+  phitieu: [
+    'img/item_new/item_vukhi_phitieuphidao_cap01.webp',
+    'img/item_new/vukhi__item_vukhi_phitieu_cap02.png',
+    'img/item/trang_bi/vukhi/item_vukhi_phitieu.webp'
+  ],
+  dao: [
+    'img/item_new/vukhi__item_vukhi_dao_cap3.png',
+    'img/item/trang_bi/vukhi/item_vukhi_dao_01.webp',
+    'img/item/trang_bi/vukhi/item_vukhi_dao_02.webp'
+  ],
+  bong: [
+    'img/item_new/item_vukhi_bong_cap01.webp',
+    'img/item_new/item_vukhi_bong_cap02.webp',
+    'img/item_new/vukhi__item_vukhi_thuong_cap2.png'
+  ],
   kiem: [
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap1.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap2.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_kiem_cap3.webp'
+    'img/item_new/vukhi__item_vukhi_kiem_cap01.png',
+    'img/item_new/vukhi__item_vukhi_kiem_cap1.png',
+    'img/item_new/vukhi__item_vukhi_kiem_cap3.png',
+    'img/item_new/vukhi__item_vukhi_kiem_cap3_01.png'
   ],
   baotay: [
-    'img/item/trang_bi/vukhi/item_vukhi_baotay.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap2.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap_2.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3.webp',
-    'img/item/trang_bi/vukhi/item_vukhi_baotay_cap3_01.webp'
+    'img/item_new/vukhi__item_vukhi_baotay_cap1.png',
+    'img/item_new/vukhi__item_vukhi_baotay_cap1_01.png',
+    'img/item_new/vukhi__item_vukhi_baotay_cap2.png',
+    'img/item_new/vu_khi_baotay_02_02.png.png',
+    'img/item_new/vukhi__item_vukhi_baotay_cap3_02.png'
   ]
 };
 
+const HOANG_KIM_BOSS_WEAPONS = [
+  { weaponType: 'baotay', name: 'Hoàng Kim Triền Thủ', icon: 'img/item_new/vukhi_baotay_bac3_chi_boss_hoang_kim_moi_rot.png' },
+  { weaponType: 'kiem', name: 'Hoàng Kim Thần Kiếm', icon: 'img/item_new/vukhi__item_vukhi_kiem_bac3_rot_khi_danh_boss_hoang_kim.png' }
+];
+
 const EQUIP_IMAGES = {
+  bracelet: [
+    'img/item_new/vongtay_danhcho_buff.png'
+  ],
   pendant: [
-    'img/item/trang_bi/item_ngocboi/iteam_ngocboi_01.webp',
-    'img/item/trang_bi/item_ngocboi/iteam_ngocboi_02.webp',
-    'img/item/trang_bi/item_ngocboi/iteam_ngocboi_03.webp'
+    'img/item_new/item_ngocboi__item_ngocboi_cap01_01.png',
+    'img/item_new/item_ngocboi__item_ngocboi_cap01_02.png',
+    'img/item_new/item_ngocboi__item_ngocboi_cap02_01.png',
+    'img/item_new/item_ngocboi__item_ngocboi_cap02_03.png'
   ],
   necklace: [
-    'img/item/trang_bi/item_daychuyen/iteam_daychuyen_01.webp',
-    'img/item/trang_bi/item_daychuyen/iteam_daychuyen_02.webp'
+    'img/item_new/item_daychuyen__item_daychuyen_cap01_01.png',
+    'img/item_new/item_daychuyen__item_daychuyen_cap02_02.png'
   ]
 };
 
 const WEAPON_SUBTYPES = ['no', 'phitieu', 'dao', 'bong', 'kiem', 'baotay'];
 
-export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null) {
+export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, fromHoangKimBoss = false) {
   const normalizedSlot = slotKey === 'ring' ? 'necklace' : slotKey;
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
   let weaponType = null;
   let poolKey = normalizedSlot;
   let imgs = EQUIP_IMAGES[normalizedSlot] || [];
+  let forcedName = null;
+  let forcedIcon = null;
 
   if (normalizedSlot === 'weapon') {
-    weaponType = forcedWeaponType || WEAPON_SUBTYPES[Math.floor(Math.random() * WEAPON_SUBTYPES.length)];
-    poolKey = weaponType;
-    imgs = WEAPON_IMAGES_BY_TYPE[weaponType] || WEAPON_IMAGES_BY_TYPE.baotay;
+    if (fromHoangKimBoss && rarityId >= 3 && Math.random() < 0.5) {
+      const hk = HOANG_KIM_BOSS_WEAPONS[Math.floor(Math.random() * HOANG_KIM_BOSS_WEAPONS.length)];
+      weaponType = hk.weaponType;
+      forcedName = hk.name;
+      forcedIcon = hk.icon;
+    } else {
+      weaponType = forcedWeaponType || WEAPON_SUBTYPES[Math.floor(Math.random() * WEAPON_SUBTYPES.length)];
+      poolKey = weaponType;
+      imgs = WEAPON_IMAGES_BY_TYPE[weaponType] || WEAPON_IMAGES_BY_TYPE.baotay;
+    }
   } else if (normalizedSlot === 'bracelet') {
     weaponType = 'vongtay';
     poolKey = 'bracelet';
-    imgs = [];
+    imgs = EQUIP_IMAGES.bracelet;
   }
 
   const names = EQUIP_NAME_POOL[poolKey] || ['Trang Bị Võ Lâm'];
-  const name = names[Math.floor(Math.random() * names.length)];
-  const icon = imgs.length ? imgs[Math.floor(Math.random() * imgs.length)] : null;
+  const name = forcedName || names[Math.floor(Math.random() * names.length)];
+  const icon = forcedIcon || (imgs.length ? imgs[Math.floor(Math.random() * imgs.length)] : null);
   const m = r.mult;
   const stats = {
     dmgPct: normalizedSlot === 'weapon' ? +(0.10 * m).toFixed(2) : (normalizedSlot === 'necklace' ? +(0.05 * m).toFixed(2) : +(0.03 * m).toFixed(2)),
@@ -297,54 +343,40 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null) 
 
 export const BOSS_CHALLENGES = [
   {
-    tier: 1,
-    name: 'Boss Thường (Bậc 1)',
-    bossName: 'Sơn Tặc Đầu Mục',
-    icon: 'img/ngu_hanh/boss.webp',
-    badgeColor: '#4ade80',
-    scheduleText: 'Mở cả ngày (00:00 – 23:59)',
-    windows: [[0, 24]],
-    hpMult: 4.5,
-    rewardSilver: 650,
-    dropsList: [
-      '650 Bạc',
-      '1 Trang bị Bậc 1 (Lục) hoặc Bậc 2 (Xanh dương)',
-      '2 Mảnh kỹ năng cho mỗi kỹ năng trong đội hình'
-    ]
+    id: 1, tier: 1, name: 'Boss Thường 1', bossName: 'Sơn Tặc Đầu Mục',
+    icon: 'img/ngu_hanh/boss.webp', badgeColor: '#4ade80',
+    scheduleText: 'Cả ngày (00:00 – 23:59)', windows: [[0, 24]],
+    hpMult: 4.5, rewardSilver: 650, dropsSummary: 'Bạc, Trang bị, Bí Kíp, Mảnh kỹ năng'
   },
   {
-    tier: 2,
-    name: 'Boss Tinh Anh (Bậc 2)',
-    bossName: 'Độc Cô Tinh Anh',
-    icon: 'img/ngu_hanh/boss_tinh_anh.png',
-    badgeColor: '#60a5fa',
-    scheduleText: '12:00 – 14:00 & 19:00 – 21:00',
-    windows: [[12, 14], [19, 21]],
-    hpMult: 15,
-    rewardSilver: 1800,
-    dropsList: [
-      '1.800 Bạc',
-      '1 Trang bị Bậc 2 (Xanh dương) hoặc Bậc 3 (Tím)',
-      '3 Mảnh kỹ năng cho mỗi kỹ năng trong đội hình',
-      'Cơ hội nhận Bí Kíp Bậc 2'
-    ]
+    id: 2, tier: 1, name: 'Boss Thường 2', bossName: 'Hắc Phong Trại Chủ',
+    icon: 'img/ngu_hanh/boss.webp', badgeColor: '#4ade80',
+    scheduleText: 'Cả ngày (00:00 – 23:59)', windows: [[0, 24]],
+    hpMult: 6.2, rewardSilver: 850, dropsSummary: 'Bạc, Trang bị, Bí Kíp, Mảnh kỹ năng'
   },
   {
-    tier: 3,
-    name: 'Boss Hoàng Kim (Bậc 3)',
-    bossName: 'Võ Lâm Minh Chủ — Hoàng Kim',
-    icon: 'img/ngu_hanh/boss_hoang_kim.png',
-    badgeColor: '#fbbf24',
-    scheduleText: '20:00 – 22:00 hằng ngày',
-    windows: [[20, 22]],
-    hpMult: 42,
-    rewardSilver: 4500,
-    dropsList: [
-      '4.500 Bạc',
-      '1 Trang bị Bậc 3 (Tím) hoặc Hoàng Kim',
-      '5 Mảnh kỹ năng cho mỗi kỹ năng trong đội hình',
-      'Cơ hội nhận Bí Kíp Bậc 3'
-    ]
+    id: 3, tier: 1, name: 'Boss Thường 3', bossName: 'Bạch Hổ Đường Chủ',
+    icon: 'img/ngu_hanh/boss.webp', badgeColor: '#4ade80',
+    scheduleText: 'Cả ngày (00:00 – 23:59)', windows: [[0, 24]],
+    hpMult: 8.5, rewardSilver: 1100, dropsSummary: 'Bạc, Trang bị, Bí Kíp, Mảnh kỹ năng'
+  },
+  {
+    id: 4, tier: 2, name: 'Boss Tinh Anh 1', bossName: 'Độc Cô Tinh Anh',
+    icon: 'img/ngu_hanh/boss_tinh_anh.png', badgeColor: '#60a5fa',
+    scheduleText: '12:00 – 14:00 & 19:00 – 21:00', windows: [[12, 14], [19, 21]],
+    hpMult: 15, rewardSilver: 1800, dropsSummary: 'Bạc, Trang bị, Bí Kíp, Mảnh kỹ năng'
+  },
+  {
+    id: 5, tier: 2, name: 'Boss Tinh Anh 2', bossName: 'Diệu Dương Sứ Giả',
+    icon: 'img/ngu_hanh/boss_tinh_anh.png', badgeColor: '#60a5fa',
+    scheduleText: '13:00 – 15:00 & 21:00 – 23:00', windows: [[13, 15], [21, 23]],
+    hpMult: 22, rewardSilver: 2400, dropsSummary: 'Bạc, Trang bị, Bí Kíp, Mảnh kỹ năng'
+  },
+  {
+    id: 6, tier: 3, name: 'Boss Hoàng Kim', bossName: 'Võ Lâm Minh Chủ — Hoàng Kim',
+    icon: 'img/ngu_hanh/boss_hoang_kim.png', badgeColor: '#fbbf24',
+    scheduleText: '20:00 – 22:00 hằng ngày', windows: [[20, 22]],
+    hpMult: 42, rewardSilver: 4500, dropsSummary: 'Bạc, Trang bị Hoàng Kim, Bí Kíp, Mảnh kỹ năng'
   }
 ];
 
@@ -787,13 +819,13 @@ export class RPGStateManager {
     };
   }
 
-  getBossWindowStatus(tier, now = Date.now()) {
-    const cfg = BOSS_CHALLENGES.find(b => b.tier === tier) || BOSS_CHALLENGES[0];
+  getBossWindowStatus(bossId, now = Date.now()) {
+    const cfg = BOSS_CHALLENGES.find(b => b.id === bossId) || BOSS_CHALLENGES[0];
     const today = todayStr(now);
     if (!this.data.bossDaily || this.data.bossDaily.date !== today) {
-      this.data.bossDaily = { date: today, used: { 1: false, 2: false, 3: false } };
+      this.data.bossDaily = { date: today, used: {} };
     }
-    const usedToday = !!this.data.bossDaily.used[tier];
+    const usedToday = !!this.data.bossDaily.used[cfg.id];
     const d = new Date(now);
     const curHour = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
     let isOpen = false;
@@ -823,26 +855,26 @@ export class RPGStateManager {
     };
   }
 
-  markBossAttemptUsed(tier) {
+  markBossAttemptUsed(bossId) {
     const today = todayStr();
     if (!this.data.bossDaily || this.data.bossDaily.date !== today) {
-      this.data.bossDaily = { date: today, used: { 1: false, 2: false, 3: false } };
+      this.data.bossDaily = { date: today, used: {} };
     }
-    this.data.bossDaily.used[tier] = true;
+    this.data.bossDaily.used[bossId] = true;
     this.save();
   }
 
-  grantBossRewards(tier) {
-    const cfg = BOSS_CHALLENGES.find(b => b.tier === tier) || BOSS_CHALLENGES[0];
-    this.markBossAttemptUsed(tier);
+  grantBossRewards(bossId) {
+    const cfg = BOSS_CHALLENGES.find(b => b.id === bossId) || BOSS_CHALLENGES[0];
+    this.markBossAttemptUsed(cfg.id);
     this.data.silver += cfg.rewardSilver;
 
     const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
-    const rarity = tier === 3 ? (Math.random() < 0.35 ? 4 : 3) : (tier === 2 ? (Math.random() < 0.3 ? 3 : 2) : (Math.random() < 0.25 ? 2 : 1));
-    const equipItem = createEquipment(slot, rarity);
+    const rarity = cfg.tier === 3 ? (Math.random() < 0.35 ? 4 : 3) : (cfg.tier === 2 ? (Math.random() < 0.3 ? 3 : 2) : (Math.random() < 0.25 ? 2 : 1));
+    const equipItem = createEquipment(slot, rarity, null, cfg.tier === 3);
     this.data.bag.push(equipItem);
 
-    const shardGain = tier === 3 ? 5 : (tier === 2 ? 3 : 2);
+    const shardGain = cfg.tier === 3 ? 5 : (cfg.tier === 2 ? 3 : 2);
     const deckShards = [];
     for (const tid of this.data.deck) {
       this.data.skillShards[tid] = (this.data.skillShards[tid] || 0) + shardGain;
@@ -851,8 +883,8 @@ export class RPGStateManager {
     }
 
     let bookDrop = null;
-    if (tier >= 2 && Math.random() < (tier === 3 ? 0.15 : 0.10)) {
-      const pool = TALISMANS.filter(t => t.classNum === tier);
+    if (cfg.tier >= 2 && Math.random() < (cfg.tier === 3 ? 0.15 : 0.10)) {
+      const pool = TALISMANS.filter(t => t.classNum === cfg.tier);
       if (pool.length) {
         const book = pool[Math.floor(Math.random() * pool.length)];
         const wasUnlocked = !!this.data.unlockedSkills[book.id];
@@ -868,5 +900,36 @@ export class RPGStateManager {
       deckShards,
       bookDrop
     };
+  }
+
+  sellEquipFromBag(uid) {
+    const idx = this.data.bag.findIndex(x => x.uid === uid);
+    if (idx < 0) return { ok: false, msg: 'Không tìm thấy trang bị!' };
+    const item = this.data.bag.splice(idx, 1)[0];
+    const gain = Math.max(50, Math.round((item.price || 150) * 0.7));
+    this.data.silver += gain;
+    this.save();
+    return { ok: true, msg: `Đã bán ${item.name} nhận +${gain.toLocaleString('vi-VN')} lượng!` };
+  }
+
+  exportSaveVNQT() {
+    this.save();
+    return JSON.stringify({ format: 'vnqt_v1', exportedAt: Date.now(), profile: this.data }, null, 2);
+  }
+
+  importSaveVNQT(rawText) {
+    try {
+      const parsed = JSON.parse(rawText);
+      const profile = parsed?.profile || parsed;
+      if (!profile || !profile.created || !profile.deck) {
+        return { ok: false, msg: 'File .vnqt không hợp lệ!' };
+      }
+      this.data = profile;
+      this._ensureDefaults();
+      this.save();
+      return { ok: true, msg: `Đã nhập dữ liệu nhân vật ${this.data.name}!` };
+    } catch {
+      return { ok: false, msg: 'Không thể đọc file .vnqt!' };
+    }
   }
 }
