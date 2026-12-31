@@ -1139,8 +1139,8 @@
       <!-- 4. HÀNH TRANG (2 TAB: TRANG BỊ & NGUYÊN LIỆU) -->
       <section class="view" id="viewBag">
         <div class="filter-tabs" style="margin-bottom:8px;">
-          <button class="filter-tab active" id="bagSubEquipBtn" style="flex:1;">🎒 Trang Bị (<span id="bagCount">0</span>)</button>
-          <button class="filter-tab" id="bagSubMatBtn" style="flex:1;">🧩 Nguyên Liệu</button>
+          <button class="filter-tab active" id="bagSubEquipBtn" style="flex:1;">Trang Bị (<span id="bagCount">0</span>)</button>
+          <button class="filter-tab" id="bagSubMatBtn" style="flex:1;display:flex;align-items:center;justify-content:center;gap:4px;"><img src="./img/icon/item_drop.png" style="width:14px;height:14px;object-fit:contain;" /><span>Nguyên Liệu</span></button>
         </div>
         <div id="bagEquipPanel" class="jx1-bag-frame" style="margin-bottom:10px;">
           <div class="jx1-bag-title">NHẤN XEM / LẮP ĐỒ HOẶC KÉO THẢ XUỐNG DƯỚI ĐỂ RAO BÁN</div>
@@ -1575,22 +1575,45 @@
         : '';
 
       const skillTypeLabels = {
-        projectile_360: 'Bắn 360° định vị mục tiêu',
-        fan_straight_3: 'Quạt nhiều tia xuyên quái',
-        fly_latch: 'Giáng thẳng & bám rút máu mục tiêu',
-        fly_rain: 'Mưa chiêu rơi từ trên cao',
-        fly_ground: 'Giáng xuống & cháy trên mặt đường',
-        trap_ground: 'Đặt bẫy trên đường đi',
-        buff_dice: 'Hào quang Hỗ Trợ 4 ô xung quanh',
-        debuff_enemy: 'Nguyền rủa / Giảm giáp tối đa 3 quái'
+        projectile_360: 'Định Vị Truy Tung',
+        fan_straight_3: 'Tản Xạ Xuyên Thấu',
+        fly_360: 'Kình Lực Hoành Tảo',
+        boomerang_orbit: 'Hồi Toàn Luân Chuyển',
+        fly_cascade: 'Liên Hoàn Bộc Phát',
+        fly_moc: 'Ký Sinh Thực Cốt',
+        trap: 'Địa Lôi Bẫy Trận',
+        fly_ground_zone: 'Hàn Băng Kết Giới (Mặt Đường)',
+        fly_meteor_ground: 'Thiên Hỏa Giáng Lâm (Đốt Đường)',
+        fly_triple_bolt: 'Cửu Tiêu Lôi Đình (Tam Liên Kích)',
+        fly_instant: 'Cương Khí Giáng Đỉnh',
+        buff_dice: 'Hào Quang Hộ Thể (Đồng Đội)',
+        debuff_enemy: 'Chú Thuật Phá Giáp (Quái)'
       };
-      const rangeVal = t.castRange ? (t.castRange >= 900 ? 'Toàn bản đồ' : `${t.castRange} px`) : 'Theo mục tiêu';
+      const projWordMap = { kim: 'đường đao', tho: 'đường kiếm', moc: 'ám khí', thuy: 'đường kiếm', hoa: 'luồng hỏa' };
+      const projWord = projWordMap[t.element] || 'luồng khí';
+      const wuxiaDescMap = {
+        projectile_360: 'Vận nội lực ngưng tụ thành binh khí truy tung, chuẩn xác xuyên phá thủ lĩnh từ xa.',
+        fan_straight_3: 'Phóng xuất liên hoàn đa hướng, kình phong sắc bén xuyên thấu hàng ngũ quân địch.',
+        fly_360: 'Tung chiêu thức cận chiến quét ngang bát phương, chấn nhiếp quần hùng.',
+        boomerang_orbit: 'Ám khí xoay chuyển hồi toàn, liên tục cắt xẻ kinh mạch địch thủ.',
+        fly_cascade: 'Liên hoàn bộc phát tầng tầng lớp lớp, khiến đối phương không kịp trở tay.',
+        fly_moc: 'Độc chướng ký sinh vào huyết mạch, rút dần sinh lực theo từng nhịp thở.',
+        trap: 'Bố trí cơ quan cạm bẫy trên đường hành quân, địch giẫm phải lập tức bộc phát.',
+        fly_ground_zone: 'Hàn khí ngưng kết mặt đất, làm chậm bước tiến và bào mòn nội lực kẻ địch.',
+        fly_meteor_ground: 'Dẫn thiên hỏa giáng xuống thiêu rụi một vùng, lưu lại hỏa diễm đốt cháy mặt đường.',
+        fly_triple_bolt: 'Triệu hồi cửu tiêu thần lôi giáng xuống tam liên kích, uy chấn bát phương.',
+        fly_instant: 'Cương khí tụ đỉnh giáng thẳng xuống đầu địch thủ, phá tan hộ thể chân khí.',
+        buff_dice: 'Tỏa ra hộ thể thần quang, gia tăng uy lực và tốc độ xuất chiêu cho đồng môn kề cạnh.',
+        debuff_enemy: 'Thi triển cổ thuật suy yếu, phá giải hộ giáp và làm lộ sơ hở của địch thủ.'
+      };
+      const wuxiaDesc = (t.desc && t.desc !== 'Kỹ năng đặc trưng võ lâm.') ? t.desc : (wuxiaDescMap[t.skill_type] || 'Tuyệt học trấn phái danh chấn giang hồ.');
+      const rangeVal = t.castRange ? (t.castRange >= 900 ? 'Toàn bản đồ' : `${t.castRange}`) : 'Theo mục tiêu';
       const extraSpecs = [];
-      extraSpecs.push(`Cơ chế: ${skillTypeLabels[t.skill_type] || t.skill_type || 'Tấn công'}`);
+      extraSpecs.push(`Cơ chế: ${skillTypeLabels[t.skill_type] || 'Chiêu Thức Võ Công'}`);
       extraSpecs.push(`Tầm đánh: ${rangeVal}`);
-      if (t.speed) extraSpecs.push(`Tốc độ bay: ${t.speed} px/s`);
+      if (t.speed) extraSpecs.push(`Tốc độ bay: ${t.speed}/s`);
       if (t.lv1Count || t.lv10Count || t.lv20Count) {
-        extraSpecs.push(`Số tia: Cấp 1 (${t.lv1Count || 1}) · Cấp 10 (${t.lv10Count || t.lv1Count || 1}) · Cấp 20 (${t.lv20Count || t.lv10Count || 1})`);
+        extraSpecs.push(`Số ${projWord}: Cấp 1 (${t.lv1Count || 1}) · Cấp 10 (${t.lv10Count || t.lv1Count || 1}) · Cấp 20 (${t.lv20Count || t.lv10Count || 1})`);
       }
       if (t.isPiercing) extraSpecs.push(`Xuyên quái: Có`);
       if (t.critChance) extraSpecs.push(`Chí mạng gốc: ${Math.round(t.critChance * 100)}% (x${t.critMult || 1.6})`);
@@ -1627,29 +1650,33 @@
 
       const unlockNotes = [];
       if (t.collisionUnlockLv) unlockNotes.push(`Cấp ${t.collisionUnlockLv}: Mở nổ va chạm`);
-      if (t.subUnlockLv) unlockNotes.push(`Cấp ${t.subUnlockLv}: Mở tia phụ bung 4 hướng`);
+      if (t.subUnlockLv) unlockNotes.push(`Cấp ${t.subUnlockLv}: Mở ${projWord} phụ bung 4 hướng`);
       if (t.cast3UnlockLv) unlockNotes.push(`Cấp ${t.cast3UnlockLv}: Mở tầng chiêu 3`);
-      if (t.lv10Count && t.lv10Count > (t.lv1Count || 1)) unlockNotes.push(`Cấp 10: Bắn ${t.lv10Count} tia`);
-      if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push(`Cấp 20: Bắn ${t.lv20Count} tia`);
-      if (t.ring360OnLv20) unlockNotes.push(`Cấp 20: Tối đa 20 luân & 70% ST`);
+      if (t.lv10Count && t.lv10Count > (t.lv1Count || 1)) unlockNotes.push(`Cấp 10: Xuất ${t.lv10Count} ${projWord}`);
+      if (t.id === 'tho_skill_360do_va_n_kie_m_quy_to_ng_class03') {
+        unlockNotes.push(`Cấp 20: 9 đường kiếm (mỗi kiếm còn 70% ST)`);
+      } else {
+        if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push(`Cấp 20: Xuất ${t.lv20Count} ${projWord}`);
+        if (t.ring360OnLv20) unlockNotes.push(`Cấp 20: Tối đa 20 luân & 70% ST`);
+      }
       if (t.unlockLv20Fan) unlockNotes.push(`Cấp 20: Xòe quạt tối đa`);
 
       const ngHtml = actInfo
-        ? `<div style="margin-top:4px;font-size:10.5px;color:#fde68a;">Ngũ Hành (${actInfo.activeCount}/${actInfo.totalParts}): ${actInfo.parts.map(p => `<span style="color:${p.active ? '#fbbf24' : '#64748b'};">${p.label}</span>`).join(' · ')}</div>`
+        ? `<div style="margin-top:4px;font-size:10.5px;color:#fde68a;">Ngũ Hành (${actInfo.activeCount}/${actInfo.totalParts}): ${actInfo.parts.map(p => `<span style="color:${p.active ? '#fbbf24' : '#64748b'};">${p.label}</span>`).join(' · ')}${actInfo.activeCount >= 5 ? ' <span style="color:#4ade80;font-weight:800;">(Ngũ Hành Tương Sinh: +15% ST, -5% Hồi chiêu)</span>' : ''}</div>`
         : '';
 
       const html = `
         <div class="jx1-tip-muted" style="font-size:11px;">Hệ: ${elName} · <span style="color:${classColor(t.classNum)};font-weight:800;">${classLabel(t.classNum)}</span> · ${wtLabel}</div>
         ${b3Note}
-        <div class="jx1-tip-white" style="margin:4px 0;font-size:11.5px;">${t.desc || 'Kỹ năng đặc trưng võ lâm.'}</div>
+        <div class="jx1-tip-white" style="margin:4px 0;font-size:11.5px;font-style:italic;color:#e2e8f0;">“${wuxiaDesc}”</div>
         <div style="font-size:11px;color:#fde68a;">Cấp: <strong>${lv}/20</strong> · Mảnh: <strong style="color:${shardColor(t.classNum)};">${shards}</strong></div>
         ${t.role === 'cast' ? `
           <div style="margin:5px 0;padding:6px 8px;background:rgba(15,23,42,0.75);border:1px solid #243248;border-radius:7px;font-size:11px;text-align:left;">
             <div class="jx1-tip-blue">ST Cấp 1: <strong>${baseDmg.toLocaleString('vi-VN')}</strong> · Cộng cấp ${lv}: <strong>+${lvBonusDmg.toLocaleString('vi-VN')}</strong> · Trang bị: <strong>+${eqBonusDmg.toLocaleString('vi-VN')}</strong></div>
             <div class="jx1-tip-gold">Tổng ST hiện tại: <strong>${totalDmg.toLocaleString('vi-VN')}</strong> (Cấp 20 gốc: ${d20.toLocaleString('vi-VN')}) · Tốc độ: <strong>${effInterval}s/lần</strong></div>
             <div class="jx1-tip-muted" style="font-size:10.5px;margin-top:3px;line-height:1.45;">${extraSpecs.join('<br/>')}</div>
-            ${dotNotes.length ? `<div style="color:#86efac;font-size:10.5px;margin-top:3px;line-height:1.4;">☠️ ${dotNotes.join('<br/>• ')}</div>` : ''}
-            ${unlockNotes.length ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:3px;line-height:1.4;">🔓 Mở khóa: ${unlockNotes.join(' · ')}</div>` : ''}
+            ${dotNotes.length ? `<div style="color:#86efac;font-size:10.5px;margin-top:3px;line-height:1.4;">• ${dotNotes.join('<br/>• ')}</div>` : ''}
+            ${unlockNotes.length ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:3px;line-height:1.4;">Mở khóa: ${unlockNotes.join(' · ')}</div>` : ''}
           </div>
         ` : `
           <div style="margin:5px 0;padding:6px 8px;background:rgba(15,23,42,0.75);border:1px solid #243248;border-radius:7px;font-size:11px;text-align:left;">
@@ -2535,7 +2562,9 @@
           const count = rpg.data.skillShards[t.id] || 0;
           const clr = shardColor(t.classNum);
           const row = document.createElement('div');
-          row.style.padding = '6px 8px';
+          row.style.position = 'relative';
+          row.style.padding = '6px 8px 6px 38px';
+          row.style.minHeight = '42px';
           row.style.borderRadius = '8px';
           row.style.background = '#0d141d';
           row.style.border = `1px solid ${clr}`;
@@ -2546,10 +2575,8 @@
           row.style.fontSize = '10px';
           row.title = t.name;
           row.innerHTML = `
-            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-              <img src="${t.icon}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="this.style.visibility='hidden'" />
-              <span style="color:${clr};font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.shortName}</span>
-            </div>
+            <img src="${t.icon}" style="position:absolute;top:5px;left:6px;width:26px;height:26px;border-radius:6px;object-fit:cover;" onerror="this.style.visibility='hidden'" />
+            <span style="color:${clr};font-weight:400;line-height:1.2;word-break:break-word;">${t.name}</span>
             <span style="color:#fde68a;font-weight:700;flex-shrink:0;">x${count}</span>
           `;
           row.onclick = () => showSkillModal(t, true);

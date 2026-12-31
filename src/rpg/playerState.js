@@ -3,7 +3,7 @@ import { TALISMANS, TALISMAN_MAP } from '../data/talismans.js';
 const SAVE_KEY = 'jx1_dice_rpg_save_v4';
 const STAMINA_MAX = 150;
 const STAMINA_COST = 10;
-const STAMINA_REGEN_PER_MIN = 10; // Tăng gấp đôi tốc độ hồi thể lực (10 thể lực / phút)
+const STAMINA_REGEN_PER_MIN = 1; // 5 phút hồi 5 thể lực (1 thể lực / phút)
 const SHOP_RESET_MS = 20 * 60 * 1000;
 
 export const MAP_TIERS = [
@@ -241,9 +241,9 @@ const EQUIP_NAME_POOL = {
 
 const WEAPON_IMAGES_BY_TYPE = {
   no: [
-    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap01_01.png',
+    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap01.png',
     'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap02.png',
-    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap03.png'
+    'img/item/trang_bi/vukhi/no/vukhi_item_no_cap03.png'
   ],
   phitieu: [
     'img/item/trang_bi/vukhi/phi_tieu_phi_dao/item_vukhi_phitieuphidao_cap01.webp',
@@ -261,7 +261,7 @@ const WEAPON_IMAGES_BY_TYPE = {
   ],
   kiem: [
     'img/item/trang_bi/vukhi/kiem/item_vukhi_kiem_cap1.webp',
-    'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap3.png'
+    'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap2.png'
   ],
   baotay: [
     'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1.png',
@@ -274,7 +274,8 @@ const WEAPON_IMAGES_BY_TYPE = {
 
 const HOANG_KIM_BOSS_WEAPONS = [
   { weaponType: 'baotay', name: 'Hoàng Kim Triền Thủ', icon: 'img/item/trang_bi/vukhi/Bao_tay/vukhi_baotay_bac3_chi_boss_hoang_kim_moi_rot.png' },
-  { weaponType: 'kiem', name: 'Hoàng Kim Thần Kiếm', icon: 'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_bac3_rot_khi_danh_boss_hoang_kim.png' }
+  { weaponType: 'kiem', name: 'Hoàng Kim Thần Kiếm', icon: 'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_bac3_rot_khi_danh_boss_hoang_kim.png' },
+  { weaponType: 'no', name: 'Hoàng Kim Bá Vương Nỏ', icon: 'img/item/trang_bi/vukhi/no/vukhi_item_no_cap3_chi_rot_khi_danh_boss_hoang_kim.png' }
 ];
 
 const EQUIP_IMAGES = {
@@ -283,11 +284,24 @@ const EQUIP_IMAGES = {
     'img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png'
   ],
   ring: [
-    'img/item/trang_bi/nhan/item_nhan01.webp',
-    'img/item/trang_bi/nhan/item_nhan02.webp',
-    'img/item/trang_bi/nhan/item_nhan03.webp',
-    'img/item/trang_bi/nhan/item_nhan04.webp',
-    'img/item/trang_bi/nhan/item_nhan05.webp'
+    'img/item/trang_bi/nhan/item_nhan_bac01_01.webp',
+    'img/item/trang_bi/nhan/item_nhan_bac01_02.webp',
+    'img/item/trang_bi/nhan/item_nhan_bac01_03.webp',
+    'img/item/trang_bi/nhan/item_nhan_bac01_04.webp',
+    'img/item/trang_bi/nhan/item_nhan_bac01_05.webp',
+    'img/item/trang_bi/nhan/item_nhan_bac02_01.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_02.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_03.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_04.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_05.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_06.png',
+    'img/item/trang_bi/nhan/item_nhan_bac02_07.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_01.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_02.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_03.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_04.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_05.png',
+    'img/item/trang_bi/nhan/item_nhan_bac03_06.png'
   ],
   pendant: [
     'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_01.png',
@@ -306,21 +320,33 @@ const WEAPON_SUBTYPES = ['no', 'phitieu', 'dao', 'bong', 'kiem', 'baotay'];
 const HIDDEN_CAST_LINE_POOL = [
   { key: 'critPct', label: 'Tỷ lệ chí mạng', unit: '%', base: 5 },
   { key: 'critDmgPct', label: 'Sát thương chí mạng', unit: '%', base: 18 },
-  { key: 'poisonDurSec', label: 'Thời gian thọ thương [Độc sát]', unit: 's', base: 0.6 },
-  { key: 'slowDurSec', label: 'Thời gian làm chậm [Băng sát]', unit: 's', base: 0.5 },
-  { key: 'lightningDurSec', label: 'Thời gian thọ thương [Lôi sát]', unit: 's', base: 0.45 },
-  { key: 'armorPenPct', label: 'Xuyên giáp mục tiêu', unit: '%', base: 8 }
+  { key: 'poisonDurSec', label: 'Thời gian trúng độc [Độc sát - Hệ Mộc]', unit: 's', base: 0.6 },
+  { key: 'slowDurSec', label: 'Thời gian làm chậm [Băng sát - Hệ Thủy]', unit: 's', base: 0.5 },
+  { key: 'burnDmgPct', label: 'Sát thương thiêu đốt [Hỏa sát - Hệ Hỏa]', unit: '%', base: 8 },
+  { key: 'lightningDurSec', label: 'Thời gian thọ thương [Lôi sát - Hệ Thổ]', unit: 's', base: 0.45 },
+  { key: 'stunChancePct', label: 'Tỷ lệ gây choáng [Hệ Thổ / Kim]', unit: '%', base: 4 },
+  { key: 'armorPenPct', label: 'Bỏ qua phòng thủ mục tiêu', unit: '%', base: 8 },
+  { key: 'bossDmgPct', label: 'Sát thương lên Thủ Lĩnh (Boss)', unit: '%', base: 10 },
+  { key: 'skillLevelBonus', label: 'Kỹ năng vốn có (Kỹ năng Công)', unit: ' cấp', base: 1, noScale: true, minRarity: 3 }
 ];
 
 const BUFF_STAT_POOL = [
   { key: 'buffPowerPct', label: 'Hiệu lực Hỗ trợ', unit: '%', base: 9 },
   { key: 'spdPct', label: 'Tốc độ xuất chiêu Hỗ trợ', unit: '%', base: 7 },
-  { key: 'cdrPct', label: 'Giảm thời gian hồi chiêu', unit: '%', base: 5 },
+  { key: 'cdrPct', label: 'Giảm thời gian hồi chiêu Hỗ trợ', unit: '%', base: 5 },
   { key: 'buffDurSec', label: 'Thời gian duy trì Hỗ trợ', unit: 's', base: 0.8 },
-  { key: 'debuffAmpPct', label: 'Tăng hiệu quả giảm giáp quái', unit: '%', base: 6 }
+  { key: 'debuffAmpPct', label: 'Tăng hiệu quả giảm giáp quái', unit: '%', base: 6 },
+  { key: 'teamAtkSpdPct', label: 'Tăng tốc đánh đồng đội xung quanh', unit: '%', base: 5 }
 ];
 
+const VALID_EQUIP_ICON_SET = new Set([
+  ...Object.values(WEAPON_IMAGES_BY_TYPE).flat(),
+  ...HOANG_KIM_BOSS_WEAPONS.map(x => x.icon),
+  ...Object.values(EQUIP_IMAGES).flat()
+]);
+
 export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole = 'cast') {
+  if (line.noScale || line.key === 'skillLevelBonus') return rarityId >= 4 ? 2 : 1;
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
   const m = r.mult;
   if (forRole === 'buff') {
@@ -329,8 +355,10 @@ export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole 
     return p.unit === 's' ? +(p.base * m * 1.15).toFixed(2) : Math.round(p.base * m * 1.15);
   }
   if (line.key === 'dmgPct') return Math.round((slotKey === 'weapon' ? 11 : 6) * m * 1.15);
+  if (line.key === 'dmgFlat') return Math.round((slotKey === 'weapon' ? 25 : 12) * m * 1.15);
   if (line.key === 'spdPct') return Math.round((slotKey === 'pendant' ? 9 : 4) * m * 1.15);
   if (line.key === 'cdrPct') return Math.round(3.5 * m * 1.15);
+  if (line.key === 'rangePct') return Math.round(6 * m * 1.15);
   const h = HIDDEN_CAST_LINE_POOL.find(x => x.key === line.key);
   if (!h) return line.value;
   return h.unit === 's' ? +(h.base * m * 1.15).toFixed(2) : Math.round(h.base * m * 1.15);
@@ -338,7 +366,7 @@ export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole 
 
 export function normalizeEquipIcon(item) {
   if (!item || !item.slotKey) return item;
-  if (item.icon && !item.icon.includes('img/item_new') && !item.icon.includes('cap03_01 .png')) {
+  if (item.icon && VALID_EQUIP_ICON_SET.has(item.icon)) {
     return item;
   }
   if (item.slotKey === 'weapon') {
@@ -420,11 +448,17 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, 
 
     const hiddenCount = rarityId >= 3 ? 3 : (rarityId === 2 ? 2 : 0);
     if (hiddenCount > 0) {
-      const hiddenPicks = [...HIDDEN_CAST_LINE_POOL].sort(() => Math.random() - 0.5).slice(0, hiddenCount);
+      const eligibleHidden = HIDDEN_CAST_LINE_POOL.filter(h => !h.minRarity || rarityId >= h.minRarity);
+      const hiddenPicks = [...eligibleHidden].sort(() => Math.random() - 0.5).slice(0, hiddenCount);
       hiddenPicks.forEach((h, hIdx) => {
-        const val = h.unit === 's' ? +(h.base * m * (0.85 + Math.random() * 0.3)).toFixed(2) : Math.round(h.base * m * (0.85 + Math.random() * 0.3));
+        let val;
+        if (h.noScale) {
+          val = rarityId >= 4 ? (Math.random() < 0.35 ? 2 : 1) : 1;
+        } else {
+          val = h.unit === 's' ? +(h.base * m * (0.85 + Math.random() * 0.3)).toFixed(2) : Math.round(h.base * m * (0.85 + Math.random() * 0.3));
+        }
         const reqParts = hIdx === 0 ? 3 : (hIdx === 1 ? (rarityId >= 3 ? 4 : 5) : 5);
-        lines.push({ key: h.key, label: h.label, value: val, unit: h.unit, hidden: true, reqParts });
+        lines.push({ key: h.key, label: h.label, value: val, unit: h.unit, hidden: true, reqParts, noScale: !!h.noScale });
       });
     }
   }
@@ -774,7 +808,7 @@ export class RPGStateManager {
   }
 
   getSkillEquipTotals(talismanId) {
-    const out = { dmgPct: 0, spdPct: 0, critPct: 0, critDmgPct: 0, armorPenPct: 0, buffPowerPct: 0, cdrPct: 0, statusDurBonus: 0 };
+    const out = { dmgPct: 0, dmgFlat: 0, spdPct: 0, critPct: 0, critDmgPct: 0, armorPenPct: 0, buffPowerPct: 0, cdrPct: 0, rangePct: 0, bossDmgPct: 0, stunChancePct: 0, burnDmgPct: 0, skillLevelBonus: 0, statusDurBonus: 0 };
     const eq = this.data?.skillEquipments?.[talismanId];
     if (!eq) return out;
     const act = this.getSkillElementalActivation(talismanId);
@@ -784,8 +818,15 @@ export class RPGStateManager {
         for (const ln of item.lines) {
           const unlocked = !ln.hidden || (act.isCast && act.activeCount >= (ln.reqParts || 5));
           if (!unlocked) continue;
-          if (ln.unit === '%') out[ln.key] = (out[ln.key] || 0) + ln.value / 100;
-          else out.statusDurBonus += ln.value;
+          if (ln.key === 'skillLevelBonus') {
+            out.skillLevelBonus = Math.min(4, out.skillLevelBonus + (ln.value || 1));
+          } else if (ln.unit === '%') {
+            out[ln.key] = (out[ln.key] || 0) + ln.value / 100;
+          } else if (ln.unit === 's') {
+            out.statusDurBonus += ln.value;
+          } else {
+            out[ln.key] = (out[ln.key] || 0) + ln.value;
+          }
         }
       } else if (item.stats) {
         out.dmgPct += item.stats.dmgPct || 0;
@@ -794,6 +835,11 @@ export class RPGStateManager {
         out.armorPenPct += item.stats.armorPenPct || 0;
         out.buffPowerPct += item.stats.buffPowerPct || 0;
       }
+    }
+    // Ngũ Hành Tương Sinh: Đủ 5/5 hệ khác nhau thưởng thêm +15% Sát thương & +5% Giảm hồi chiêu
+    if (act.isCast && act.activeCount >= 5) {
+      out.dmgPct += 0.15;
+      out.cdrPct += 0.05;
     }
     return out;
   }

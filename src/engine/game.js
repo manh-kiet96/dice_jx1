@@ -1188,11 +1188,13 @@ export class JX1DiceGame {
 
     const d1 = t.damageLv1 ?? t.damage ?? 0;
     const d20 = t.damageLv20 ?? (d1 * 3.5);
-    const baseAtMastery = d1 + (d20 - d1) * Math.pow((mLv - 1) / 19, 1.15);
+    const effMLv = Math.min(24, mLv + (sEquip.skillLevelBonus || 0));
+    const baseAtMastery = d1 + (d20 - d1) * Math.pow((effMLv - 1) / 19, 1.15) + (sEquip.dmgFlat || 0);
     const dmg = Math.round(baseAtMastery * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (sEquip.dmgPct || 0)));
-    // Tìm quái dẫn đầu (dist lớn nhất) trong castRange
+    const effRange = (t.castRange || 260) * (1 + (sEquip.rangePct || 0));
+    // Tìm quái dẫn đầu (dist lớn nhất) trong effRange
     const inRange = this.enemies
-      .filter(e => Math.hypot(e.x - slot.x, e.y - slot.y) <= t.castRange)
+      .filter(e => Math.hypot(e.x - slot.x, e.y - slot.y) <= effRange)
       .sort((a, b) => b.dist - a.dist);
 
     if (inRange.length === 0) return false;
@@ -2014,14 +2016,20 @@ export class JX1DiceGame {
   }
 
   _damageEnemy(e, amount, color, isDot = false, attackElement = null, sourceSkillId = null) {
+    const sEquip = sourceSkillId ? this._getSkillEquip(sourceSkillId) : null;
     // Khắc hệ Ngũ Hành chuẩn VLTK1: khắc +30%, bị khắc -15%
     const isCounter = attackElement && ELEMENT_COUNTER[attackElement] === e.element;
     const isCountered = attackElement && ELEMENT_COUNTER[e.element] === attackElement;
     const counterMult = isCounter ? 1.30 : (isCountered ? 0.85 : 1.0);
     // Kháng hiệu lực (trần 75% chuẩn VLTK1) sau Phá Giáp & Xuyên Kháng
-    const effArmor = Math.max(0, Math.min(0.75, (e.armor || 0) - (e.armorBreakPct || 0) - (this.equipStats?.armorPenPct || 0)));
+    const effArmor = Math.max(0, Math.min(0.75, (e.armor || 0) - (e.armorBreakPct || 0) - (sEquip?.armorPenPct || this.equipStats?.armorPenPct || 0)));
     const vulnMult = 1 + (e.dmgTakenAmp || 0);
-    const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor) * vulnMult));
+    const bossMult = e.isBoss ? (1 + (sEquip?.bossDmgPct || 0)) : 1;
+    const dmg = Math.max(1, Math.round(amount * counterMult * (1 - effArmor) * vulnMult * bossMult));
+    if (!isDot && sEquip?.stunChancePct && Math.random() < sEquip.stunChancePct) {
+      e.slowTimer = Math.max(e.slowTimer || 0, 0.8);
+      e.slowPct = Math.max(e.slowPct || 0, 0.85);
+    }
     e.hp -= dmg;
     if (sourceSkillId) {
       this.damageBySkill[sourceSkillId] = (this.damageBySkill[sourceSkillId] || 0) + dmg;
