@@ -1270,29 +1270,35 @@
 
   <!-- Modal Hộp Thư & Thông Báo Sự Kiện -->
   <div class="modal-backdrop" id="mailModal">
-    <div class="modal-box" style="text-align:left;max-height:84vh;overflow-y:auto;">
-      <h3 style="margin:0 0 4px;color:#fbbf24;">✉️ Hộp Thư &amp; Thông Báo</h3>
-      <p class="muted" style="margin:0 0 8px;font-size:11px;">Nhận thưởng sự kiện, Boss Thế Giới &amp; thông báo hệ thống.</p>
-      <div id="mailListBody"></div>
-      <button class="btn-rd" id="mailCloseBtn" style="width:100%;padding:8px;margin-top:8px;">Đóng</button>
+    <div class="modal-box" style="text-align:left;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <h3 style="margin:0 0 4px;color:#fbbf24;">✉️ Hộp Thư &amp; Thông Báo</h3>
+        <p class="muted" style="margin:0 0 8px;font-size:11px;">Nhận thưởng sự kiện, Boss Thế Giới &amp; thông báo hệ thống.</p>
+      </div>
+      <div id="mailListBody" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;"></div>
+      <button class="btn-rd" id="mailCloseBtn" style="width:100%;padding:8px;margin-top:8px;flex-shrink:0;">Đóng</button>
     </div>
   </div>
 
   <!-- Modal Khiêu Chiến Boss (6 Boss: 3 Thường · 2 Tinh Anh · 1 Hoàng Kim + World Boss) -->
   <div class="modal-backdrop" id="bossModal">
-    <div class="modal-box" style="text-align:left;max-height:84vh;overflow-y:auto;">
-      <h3 style="margin:0 0 6px;color:#fbbf24;">👹 Khiêu Chiến Boss Giang Hồ</h3>
-      <p class="muted" style="margin:0 0 10px;font-size:11px;line-height:1.45;">3 Boss Thường · 2 Boss Tinh Anh · 1 Boss Hoàng Kim (1 lượt/ngày mỗi Boss).</p>
-      <div id="worldBossTeaserCard" style="display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:10px;border-radius:10px;border:1.5px solid #f59e0b;background:linear-gradient(90deg, rgba(69,26,3,0.78), rgba(15,23,42,0.92));cursor:pointer;">
-        <img src="./img/icon/world_boss.jpg" alt="Boss Thế Giới" style="width:46px;height:46px;border-radius:9px;object-fit:cover;border:1.5px solid #fbbf24;flex-shrink:0;" />
-        <div style="flex:1;min-width:0;line-height:1.4;">
-          <div style="font-size:12px;font-weight:900;color:#fbbf24;">Boss Thế Giới (12:00 &amp; 20:00)</div>
-          <div style="font-size:10.5px;color:#cbd5e1;">Đánh liên server · Thưởng Kết Liễu &amp; Top Sát Thương gửi qua Hộp Thư</div>
-        </div>
-        <span style="font-size:9.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(251,191,36,0.18);border:1px solid #f59e0b;color:#fde68a;flex-shrink:0;">Chưa ra mắt</span>
+    <div class="modal-box" style="text-align:left;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <h3 style="margin:0 0 6px;color:#fbbf24;">👹 Khiêu Chiến Boss Giang Hồ</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:11px;line-height:1.45;">3 Boss Thường · 2 Boss Tinh Anh · 1 Boss Hoàng Kim (1 lượt/ngày mỗi Boss).</p>
       </div>
-      <div id="bossListBody" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button class="btn-rd" id="bossCloseBtn" style="width:100%;padding:8px;margin-top:10px;">Đóng</button>
+      <div style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;">
+        <div id="worldBossTeaserCard" style="display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:10px;border-radius:10px;border:1.5px solid #f59e0b;background:linear-gradient(90deg, rgba(69,26,3,0.78), rgba(15,23,42,0.92));cursor:pointer;">
+          <img src="./img/icon/world_boss.jpg" alt="Boss Thế Giới" style="width:46px;height:46px;border-radius:9px;object-fit:cover;border:1.5px solid #fbbf24;flex-shrink:0;" />
+          <div style="flex:1;min-width:0;line-height:1.4;">
+            <div style="font-size:12px;font-weight:900;color:#fbbf24;">Boss Thế Giới (12:00 &amp; 20:00)</div>
+            <div style="font-size:10.5px;color:#cbd5e1;">Đánh liên server · Thưởng Kết Liễu &amp; Top Sát Thương gửi qua Hộp Thư</div>
+          </div>
+          <span style="font-size:9.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(251,191,36,0.18);border:1px solid #f59e0b;color:#fde68a;flex-shrink:0;">Chưa ra mắt</span>
+        </div>
+        <div id="bossListBody" style="display:flex;flex-direction:column;gap:8px;padding-bottom:4px;"></div>
+      </div>
+      <button class="btn-rd" id="bossCloseBtn" style="width:100%;padding:8px;margin-top:10px;flex-shrink:0;">Đóng</button>
     </div>
   </div>
 
@@ -1320,12 +1326,14 @@
 
   <!-- Modal Xem Chi Tiết / Hành Động -->
   <div class="modal-backdrop" id="detailModal">
-    <div class="modal-box jx1-tooltip-box" style="position:relative;">
-      <button type="button" class="modal-info-btn" id="detailHelpBtn" style="display:none;" title="Hướng dẫn chỉ số &amp; Max">i</button>
-      <h3 id="detailTitle" style="margin:0 0 6px;font-size:15px;">Thông tin</h3>
-      <div id="detailBody" style="margin-bottom:12px;line-height:1.55;"></div>
-      <div id="detailActions" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
-      <button class="btn-rd" id="detailCloseBtn" style="width:100%;padding:7px;background:#10291e;border-color:#35694b;">Đóng</button>
+    <div class="modal-box jx1-tooltip-box" style="position:relative;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;">
+      <button type="button" class="modal-info-btn" id="detailHelpBtn" style="display:none;z-index:2;" title="Hướng dẫn chỉ số &amp; Max">i</button>
+      <h3 id="detailTitle" style="margin:0 0 6px;font-size:15px;flex-shrink:0;padding-right:28px;">Thông tin</h3>
+      <div id="detailBody" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px;line-height:1.55;padding-right:2px;"></div>
+      <div style="flex-shrink:0;">
+        <div id="detailActions" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+        <button class="btn-rd" id="detailCloseBtn" style="width:100%;padding:8px;background:#10291e;border-color:#35694b;">Đóng</button>
+      </div>
     </div>
   </div>
 

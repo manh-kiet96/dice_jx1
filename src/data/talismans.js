@@ -441,7 +441,7 @@ export const TALISMANS = [
     "lv10Count": 1,
     "lv20Count": 3,
     "poisonDps": 200,
-    "poisonDuration": 3.5,
+    "poisonDuration": 10,
     "isPiercing": false,
     "hitCount": 3
   },

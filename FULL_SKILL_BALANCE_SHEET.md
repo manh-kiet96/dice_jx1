@@ -2,7 +2,7 @@
 
 > - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng/cast**.
 > - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương nhịp đầu; mỗi nhịp sau tự động tăng **`+15%`** cộng dồn và gây ST AoE cho quái đi vào phạm vi.
-> - `poisonDps` & `poisonDuration`: Độc sát **cộng dồn tuyến tính tối đa 10 tầng** (`1 cast = 1x`, `10 casts = 10x`, rút mỗi `0.5s`, tăng `+25%`/cấp kỹ năng).
+> - `poisonDps` & `poisonDuration`: Độc sát rút **từ từ mỗi `0.5s`** (tăng mượt `+8%`/cấp, Lv.20 = `×2.52`), **cộng dồn tuyến tính tối đa 10 tầng** (`1 cast = 1x`, `10 casts = 10x`).
 > - `orbitHitDmgPct`: Sát thương các luân sau của Cửu Cung Phi Tinh (`0.75` = bằng 75% luân đầu).
 > - `debuffPoisonAmp`: Hệ số khuếch đại độc của **Sâu Vô Hình** (`0.5` = +50% độc ở Lv.1, tăng theo cấp).
 
@@ -200,7 +200,7 @@
   "lv10Count": 1,
   "lv20Count": 3,
   "poisonDps": 200,
-  "poisonDuration": 3.5,
+  "poisonDuration": 10,
   "isPiercing": false,
   "hitCount": 3
 }

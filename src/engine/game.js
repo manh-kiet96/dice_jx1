@@ -339,7 +339,7 @@ export class JX1DiceGame {
     this.bossTimer = 30;
     this._bossChallengeSpawned = true;
     const stageMult = this.stageConfig?.hpMult || 1.0;
-    const bossHp = 4200 * stageMult;
+    const bossHp = 16800 * stageMult;
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const bossArmor = Math.min(0.55, 0.15 + (this.bossChallengeTier - 1) * 0.12);
     this.enemies = [{
@@ -569,7 +569,7 @@ export class JX1DiceGame {
   _spawnEnemy(isBoss = false) {
     const stageMult = this.stageConfig?.hpMult || 1.0;
     const scale = (1 + (this.wave - 1) * 0.42) * stageMult;
-    const baseHp = isBoss ? 4200 * scale : (380 + this.enemiesSpawnedInWave * 45) * scale;
+    const baseHp = isBoss ? 16800 * scale : (1250 + this.enemiesSpawnedInWave * 145) * scale;
     const speed = isBoss ? 34 : 54 + Math.min(22, this.wave * 2);
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
@@ -1424,7 +1424,7 @@ export class JX1DiceGame {
           e.debuffs.push(info);
         }
         if (t.poisonDps) {
-          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.25) * (1 + (sEquip.buffPowerPct || 0)), dur);
+          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.08) * (1 + (sEquip.buffPowerPct || 0)), dur, t.id);
         }
         if (t.debuffSpSteal) {
           const spGain = Math.round(t.debuffSpSteal * lvMult);
@@ -1860,7 +1860,7 @@ export class JX1DiceGame {
       // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
       this._dealMultiHit(target, dmg, t.color, t, t.hitCount || 1, 0.08);
       if (t.poisonDps) {
-        this._applyPoison(target, t.poisonDps * (1 + (lv - 1) * 0.25), t.poisonDuration || 6, t.id);
+        this._applyPoison(target, t.poisonDps * (1 + (lv - 1) * 0.08), t.poisonDuration || 10, t.id);
       }
       if (asset?.mainCast) {
         const off1 = Math.round((t.mainCastSize || 60) * (t.mainCastOffsetY || 0));
@@ -2151,7 +2151,7 @@ export class JX1DiceGame {
       hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration || 1.5);
     }
     if (t.poisonDps) {
-      this._applyPoison(hitEnemy, t.poisonDps * (1 + (p.lv - 1) * 0.25), t.poisonDuration || 3.0, t.id);
+      this._applyPoison(hitEnemy, t.poisonDps * (1 + (p.lv - 1) * 0.08), t.poisonDuration || 10.0, t.id);
     }
 
     const canCollision = !t.collisionUnlockLv || (p.lv >= t.collisionUnlockLv);
