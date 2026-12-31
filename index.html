@@ -753,6 +753,41 @@
       background-size: 260% 260%;
       animation: sparkleSpin 3.6s linear infinite;
     }
+    @keyframes nguHanhGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.7), 0 0 16px rgba(74, 222, 128, 0.35); }
+      50% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.85), 0 0 22px rgba(251, 113, 133, 0.55); }
+    }
+    .sparkle-card.nguhanh-active {
+      background: linear-gradient(120deg, #fde047, #4ade80, #38bdf8, #fb7185, #f59e0b, #fde047);
+      background-size: 320% 320%;
+      animation: sparkleSpin 2.2s linear infinite, nguHanhGlow 1.8s ease-in-out infinite;
+    }
+    .nguhanh-badge {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      background: linear-gradient(135deg, #f59e0b, #4ade80);
+      color: #0b111b;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid #fef08a;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+      z-index: 3;
+    }
+    .nguhanh-full-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #fbbf24;
+      background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(74,222,128,0.12), rgba(56,189,248,0.14));
+      animation: nguHanhGlow 2s ease-in-out infinite;
+    }
+    .equip-mini-slot.nguhanh-active {
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+      border-color: #fde047 !important;
+    }
     .sparkle-inner {
       background: #121926;
       border-radius: 10px;
@@ -1717,8 +1752,25 @@
       }
       if (t.unlockLv20Fan) unlockNotes.push(`Cấp 20: Xòe quạt tối đa`);
 
+      const ELEMENT_GLOW_COLORS = {
+        kim: '#fde047',
+        moc: '#4ade80',
+        thuy: '#38bdf8',
+        hoa: '#fb7185',
+        tho: '#f59e0b'
+      };
+      const renderNgPart = (p) => {
+        const col = p.active ? (ELEMENT_GLOW_COLORS[p.element] || '#fbbf24') : '#64748b';
+        const glow = p.active ? `text-shadow:0 0 8px ${col};font-weight:800;` : 'font-weight:400;';
+        return `<span style="color:${col};${glow}">${p.label}</span>`;
+      };
+      const isFullNg = actInfo && actInfo.activeCount >= 5;
       const ngHtml = actInfo
-        ? `<div style="margin-top:4px;font-size:10.5px;color:#fde68a;">Ngũ Hành (${actInfo.activeCount}/${actInfo.totalParts}): ${actInfo.parts.map(p => `<span style="color:${p.active ? '#fbbf24' : '#64748b'};">${p.label}</span>`).join(' · ')}${actInfo.activeCount >= 5 ? ' <span style="color:#4ade80;font-weight:800;">(Ngũ Hành Tương Sinh: +15% ST, -5% Hồi chiêu)</span>' : ''}</div>`
+        ? `<div class="${isFullNg ? 'nguhanh-full-box' : ''}" style="${isFullNg ? '' : 'margin-top:4px;'}font-size:10.5px;color:${isFullNg ? '#fef08a' : '#fde68a'};">
+            <strong style="${isFullNg ? 'color:#4ade80;text-shadow:0 0 8px rgba(74,222,128,0.7);' : ''}">Ngũ Hành (${actInfo.activeCount}/${actInfo.totalParts}):</strong>
+            ${actInfo.parts.map(renderNgPart).join(' · ')}
+            ${isFullNg ? ' <span style="color:#4ade80;font-weight:800;text-shadow:0 0 8px rgba(74,222,128,0.8);">(Ngũ Hành Tương Sinh: +15% ST, -5% Hồi chiêu)</span>' : ''}
+          </div>`
         : '';
 
       const html = `
@@ -1881,11 +1933,21 @@
       if (it.forRole === 'buff' || it.slotKey === 'bracelet') {
         nguHanhHtml = `<div style="margin-top:6px;font-size:11px;color:#93c5fd;">✦ Trang bị dành riêng cho Kỹ năng Hỗ Trợ (không cần Ngũ Hành)</div>`;
       } else if (actInfo && actInfo.isCast) {
-        const partsHtml = actInfo.parts.map(p =>
-          `<span style="color:${p.active ? '#fbbf24' : '#475569'};font-weight:${p.active ? '800' : '400'};text-shadow:${p.active ? '0 0 6px rgba(251,191,36,0.5)' : 'none'};">${p.label}</span>`
-        ).join(' · ');
-        nguHanhHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #334155;font-size:11px;">
-          <div style="color:#fde68a;font-weight:800;">Kích hoạt Ngũ Hành: ${actInfo.activeCount}/${actInfo.totalParts}</div>
+        const ELEMENT_GLOW_COLORS = {
+          kim: '#fde047',
+          moc: '#4ade80',
+          thuy: '#38bdf8',
+          hoa: '#fb7185',
+          tho: '#f59e0b'
+        };
+        const isFullNg = actInfo.activeCount >= 5;
+        const partsHtml = actInfo.parts.map(p => {
+          const col = p.active ? (ELEMENT_GLOW_COLORS[p.element] || '#fbbf24') : '#475569';
+          const shadow = p.active ? `0 0 8px ${col}` : 'none';
+          return `<span style="color:${col};font-weight:${p.active ? '800' : '400'};text-shadow:${shadow};">${p.label}</span>`;
+        }).join(' · ');
+        nguHanhHtml = `<div class="${isFullNg ? 'nguhanh-full-box' : ''}" style="${isFullNg ? 'font-size:11px;' : 'margin-top:8px;padding-top:6px;border-top:1px dashed #334155;font-size:11px;'}">
+          <div style="color:${isFullNg ? '#4ade80' : '#fde68a'};font-weight:800;${isFullNg ? 'text-shadow:0 0 8px rgba(74,222,128,0.8);' : ''}">Kích hoạt Ngũ Hành: ${actInfo.activeCount}/${actInfo.totalParts}${isFullNg ? ' · ĐỦ 5/5 TƯƠNG SINH!' : ''}</div>
           <div style="margin-top:3px;line-height:1.5;">${partsHtml}</div>
         </div>`;
       } else if (elName) {
@@ -2347,8 +2409,16 @@
       const unit = document.createElement('div');
       unit.className = 'deck-unit';
 
+      const actInfo = t?.role === 'cast' ? rpg.getSkillElementalActivation(id) : null;
+      const isFullNg = !!(actInfo && actInfo.activeCount >= 5);
       const wrap = document.createElement('div');
-      wrap.className = 'sparkle-card';
+      wrap.className = `sparkle-card${isFullNg ? ' nguhanh-active' : ''}`;
+      if (isFullNg) {
+        const badge = document.createElement('span');
+        badge.className = 'nguhanh-badge';
+        badge.textContent = '5/5';
+        wrap.appendChild(badge);
+      }
       const inner = document.createElement('div');
       inner.className = 'sparkle-inner';
       inner.dataset.dropSkill = String(idx);
@@ -2388,7 +2458,7 @@
         const item = eqObj[s.key];
         const theme = item ? rarityTheme(item.rarity) : null;
         const slotDiv = document.createElement('div');
-        slotDiv.className = 'equip-mini-slot';
+        slotDiv.className = `equip-mini-slot${isFullNg ? ' nguhanh-active' : ''}`;
         slotDiv.dataset.dropEquip = `${id}::${s.key}`;
         slotDiv.title = `${s.label}${item ? `: ${item.name}` : ' (Trống)'}`;
         if (theme) {

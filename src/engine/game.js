@@ -361,6 +361,7 @@ export class JX1DiceGame {
       slowTimer: 0,
       slowPct: 0,
       poisonTimer: 0,
+      poisonPool: 0,
       poisonDps: 0,
       poisonTick: 0,
       poisonStacks: 0,
@@ -486,6 +487,7 @@ export class JX1DiceGame {
       slowTimer: 0,
       slowPct: 0,
       poisonTimer: 0,
+      poisonPool: 0,
       poisonDps: 0,
       poisonTick: 0,
       poisonStacks: 0,
@@ -592,6 +594,7 @@ export class JX1DiceGame {
       slowTimer: 0,
       slowPct: 0,
       poisonTimer: 0,
+      poisonPool: 0,
       poisonDps: 0,
       poisonTick: 0,
       poisonStacks: 0,
@@ -791,7 +794,6 @@ export class JX1DiceGame {
       if (e.isDummy) {
         e.hp = e.maxHp;
         e.dummyAnimElapsed = (e.dummyAnimElapsed || 0) + dt;
-        continue;
       }
       if (e.hitFlash > 0) e.hitFlash -= dt;
 
@@ -845,7 +847,7 @@ export class JX1DiceGame {
           e.poisonTick = 0.5;
           // Cơ chế Cộng Dồn Tổng Độc (Poison Pool): rút dần mỗi 0.5s theo tổng độc còn lại / thời gian còn lại
           const remainTime = Math.max(0.5, e.poisonTimer + 0.5);
-          const tickFraction = Math.min(1, 0.5 / remainTime);
+          const tickFraction = e.poisonTimer <= 0 ? 1 : Math.min(1, 0.5 / remainTime);
           const rawDrain = e.poisonPool * tickFraction;
           e.poisonPool = Math.max(0, e.poisonPool - rawDrain);
           e.poisonDps = e.poisonTimer > 0 ? (e.poisonPool / e.poisonTimer) : 0;
@@ -853,11 +855,20 @@ export class JX1DiceGame {
           this._damageEnemy(e, rawDrain * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
         }
         if (e.poisonTimer <= 0 || e.poisonPool <= 0.5) {
+          if (e.poisonPool > 0.5) {
+            const ampMult = 1 + (e.poisonAmp || 0);
+            this._damageEnemy(e, e.poisonPool * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
+          }
           e.poisonTimer = 0;
           e.poisonPool = 0;
           e.poisonStacks = 0;
           e.poisonDps = 0;
         }
+      }
+
+      if (e.isDummy) {
+        e.hp = e.maxHp;
+        continue;
       }
 
       if (e.hp <= 0) {
@@ -2656,10 +2667,26 @@ export class JX1DiceGame {
         } else if (this.assets.trainingDummyIdle) {
           ctx.drawImage(this.assets.trainingDummyIdle, e.x - 32, e.y - 40, 64, 78);
         }
+        if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0 && this.assets.poisonEffect) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.drawImage(this.assets.poisonEffect, e.x - 26, e.y - 26, 52, 52);
+          ctx.restore();
+        }
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 11px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('CỘT TẬP LUYỆN', e.x, e.y + 48);
+        if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0) {
+          ctx.fillStyle = '#78ff82';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(`Độc: ${Math.round(e.poisonPool).toLocaleString('vi-VN')} (${e.poisonTimer.toFixed(1)}s)`, e.x, e.y + 62);
+        }
+        if (e.debuffs && e.debuffs.length > 0) {
+          ctx.fillStyle = '#ffd54f';
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText(`Debuff: ${e.debuffs.map(d => d.name || 'Suy yếu').slice(0, 2).join(', ')}`, e.x, e.y - 46);
+        }
         ctx.restore();
         continue;
       }

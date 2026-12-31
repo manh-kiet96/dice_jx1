@@ -831,7 +831,7 @@ export class RPGStateManager {
     // Đủ 5/5 Ngũ Hành khi Kỹ năng + 4 món trang bị mang 5 hệ KHÁC NHAU (Kim, Mộc, Thủy, Hỏa, Thổ)
     const usedElements = new Set([skillEl]);
     const parts = [
-      { key: 'skill', label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true }
+      { key: 'skill', element: skillEl, label: `Kỹ năng (${ELEMENT_LABELS[skillEl] || skillEl})`, active: true }
     ];
     for (const [k, lbl] of [['weapon', 'Vũ Khí'], ['ring', 'Nhẫn'], ['pendant', 'Ngọc Bội'], ['necklace', 'Dây Chuyền']]) {
       const itemEl = eq[k]?.element || null;
@@ -839,6 +839,7 @@ export class RPGStateManager {
       if (isUniqueOther) usedElements.add(itemEl);
       parts.push({
         key: k,
+        element: itemEl,
         label: itemEl ? `${lbl} (${ELEMENT_LABELS[itemEl] || itemEl})` : lbl,
         active: isUniqueOther
       });
