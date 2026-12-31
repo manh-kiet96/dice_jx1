@@ -291,8 +291,8 @@ export const TALISMANS = [
       "fps": 20
     },
     "collisionUnlockLv": 10,
-    "poisonDps": 150,
-    "poisonDuration": 15,
+    "poisonDps": 45,
+    "poisonDuration": 10,
     "mirrorHalf": "use_right",
     "collisionPersistSec": 2,
     "hitCount": 2
@@ -345,7 +345,7 @@ export const TALISMANS = [
     "collisionUnlockLv": 10,
     "groundBurnOnHit": true,
     "groundBurnDuration": 3,
-    "poisonDps": 90,
+    "poisonDps": 30,
     "poisonDuration": 10,
     "hitCount": 3
   },
@@ -354,7 +354,7 @@ export const TALISMANS = [
     "name": "Nhiếp Hồn Nguyệt Ảnh",
     "shortName": "Nhiếp Hồn Ng",
     "role": "cast",
-    "classNum": 2,
+    "classNum": 3,
     "element": "moc",
     "elementLabel": "Mộc",
     "color": "#6eff7a",
@@ -500,7 +500,7 @@ export const TALISMANS = [
     },
     "cast3UnlockLv": 10,
     "mainCast2OffsetY": -0.2,
-    "poisonDps": 90,
+    "poisonDps": 30,
     "poisonDuration": 10,
     "hitCount": 2
   },
@@ -536,7 +536,6 @@ export const TALISMANS = [
       "fps": 18
     },
     "skill_type": "fly_moc",
-    "dotTickMs": 250,
     "latchDuration": 3,
     "burstDelay": 0.4,
     "burstInterval": 0.45,
@@ -558,7 +557,9 @@ export const TALISMANS = [
     },
     "subUnlockLv": 10,
     "crispContrast": true,
-    "hitCount": 6
+    "hitCount": 6,
+    "dotTickIntervalMs": 250,
+    "dotTickDmg": 500
   },
   {
     "id": "moc_skill_fly_thie_n_lie_n_tu_sa_t_class03",
@@ -588,7 +589,6 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "skill_type": "fly_moc",
-    "dotTickMs": 250,
     "latchDuration": 3,
     "burstDelay": 0.4,
     "burstInterval": 0.45,
@@ -610,7 +610,9 @@ export const TALISMANS = [
     },
     "crispContrast": true,
     "subUnlockLv": 10,
-    "hitCount": 8
+    "hitCount": 8,
+    "dotTickIntervalMs": 250,
+    "dotTickDmg": 700
   },
   {
     "id": "moc_skill_fly_tie_u_ly_phi_ao_class01",
@@ -644,7 +646,6 @@ export const TALISMANS = [
       "fps": 18
     },
     "skill_type": "fly_moc",
-    "dotTickMs": 250,
     "latchDuration": 3,
     "burstDelay": 0,
     "burstInterval": 0,
@@ -656,7 +657,9 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/fly_main_cast.png",
       "fps": 20
     },
-    "hitCount": 6
+    "hitCount": 6,
+    "dotTickIntervalMs": 250,
+    "dotTickDmg": 250
   },
   {
     "id": "moc_skill_trap_ha_n_ba_ng_thi_ch_class02",
@@ -1009,7 +1012,7 @@ export const TALISMANS = [
     "border": "#00bcd4",
     "damage": 300,
     "damageLv1": 300,
-    "damageLv20": 5500,
+    "damageLv20": 2500,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -1041,7 +1044,7 @@ export const TALISMANS = [
     "lv20Count": 9,
     "ring360OnLv20": true,
     "collisionUnlockLv": 10,
-    "hitCount": 3
+    "hitCount": 2
   },
   {
     "id": "thuy_luc_mach",
@@ -1056,7 +1059,7 @@ export const TALISMANS = [
     "border": "#00bcd4",
     "damage": 300,
     "damageLv1": 300,
-    "damageLv20": 5500,
+    "damageLv20": 3500,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -1218,8 +1221,8 @@ export const TALISMANS = [
     "border": "#00bcd4",
     "damage": 300,
     "damageLv1": 300,
-    "damageLv20": 7000,
-    "cooldown": 2.1,
+    "damageLv20": 5500,
+    "cooldown": 1.5,
     "speed": 590,
     "castRange": 450,
     "preCastSize": 38,
@@ -1253,7 +1256,7 @@ export const TALISMANS = [
       "frames": 10,
       "fps": 18
     },
-    "hitCount": 1
+    "hitCount": 4
   },
   {
     "id": "thuy_skill_fly_phong_su_o_ng_toa_i_a_nh_class01",
@@ -1268,8 +1271,8 @@ export const TALISMANS = [
     "border": "#00bcd4",
     "damage": 150,
     "damageLv1": 150,
-    "damageLv20": 1800,
-    "cooldown": 2.1,
+    "damageLv20": 3400,
+    "cooldown": 1.5,
     "speed": 590,
     "castRange": 450,
     "preCastSize": 38,
@@ -1299,7 +1302,7 @@ export const TALISMANS = [
     "groundDuration": 3,
     "dotDamage": 55,
     "slowPct": 0.22,
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "hoa_skill_360do_bo_ng_huy_nh_lu_o_c_i_a_class_03",

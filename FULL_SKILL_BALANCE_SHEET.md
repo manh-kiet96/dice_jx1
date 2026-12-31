@@ -1,10 +1,9 @@
-# BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐÃ CẬP NHẬT)
+# BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐÃ CÂN BẰNG)
 
-> **Giải thích cơ chế Sát Thương, HitCount & Độc Sát:**
-> - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng mục tiêu**.
-> - `poisonDps` & `poisonDuration`: Độc sát cố định/giây (tăng `+25%`/cấp, rút mỗi `0.5s`, cộng dồn tầng `1.25^(tầng-1)`).
-> - `teleportChanceBase`: Xác suất mở Cổng Không Gian `5s` đẩy lùi quái `300` khoảng (Càn Khôn Đại Na Di).
-> - `buffCdrPct`: Giảm thời gian hồi chiêu cho 4 ô cạnh (Tĩnh Tâm Quyết).
+> **Giải thích cơ chế (đã khớp 100% với `game.js`):**
+> - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng/cast** (đã nối đầy đủ cho mọi loại chiêu: `projectile_360`, `fan_straight_3`, `fly_moc`, `fly_cascade`, `trap`, `fly_ground_zone`, `fly_meteor_ground`, `fly_instant`, `fly_triple_bolt`).
+> - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương mỗi nhịp rút `0.25s` của chiêu `fly_moc`.
+> - `poisonDps` & `poisonDuration`: Độc sát **cộng dồn tuyến tính tối đa 10 tầng** (`1 cast = 1x`, `10 casts = 10x`, rút mỗi `0.5s`, tăng `+25%`/cấp kỹ năng).
 
 ---
 
@@ -136,8 +135,8 @@
   "castRange": 999,
   "skill_type": "projectile_360",
   "collisionUnlockLv": 10,
-  "poisonDps": 150,
-  "poisonDuration": 15,
+  "poisonDps": 45,
+  "poisonDuration": 10,
   "collisionPersistSec": 2,
   "hitCount": 2
 }
@@ -158,13 +157,13 @@
   "collisionUnlockLv": 10,
   "groundBurnOnHit": true,
   "groundBurnDuration": 3,
-  "poisonDps": 90,
+  "poisonDps": 30,
   "poisonDuration": 10,
   "hitCount": 3
 }
 ```
 
-### Nhiếp Hồn Nguyệt Ảnh (`Bậc 2` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
+### Nhiếp Hồn Nguyệt Ảnh (`Bậc 3` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
 - **ID**: `moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
 ```json
@@ -221,7 +220,7 @@
   "castRange": 450,
   "skill_type": "fly_cascade",
   "cast3UnlockLv": 10,
-  "poisonDps": 90,
+  "poisonDps": 30,
   "poisonDuration": 10,
   "hitCount": 2
 }
@@ -239,7 +238,6 @@
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_moc",
-  "dotTickMs": 250,
   "latchDuration": 3,
   "burstDelay": 0.4,
   "burstInterval": 0.45,
@@ -247,7 +245,9 @@
   "shardSpeed": 350,
   "shardSize": 28,
   "subUnlockLv": 10,
-  "hitCount": 6
+  "hitCount": 6,
+  "dotTickIntervalMs": 250,
+  "dotTickDmg": 500
 }
 ```
 
@@ -263,7 +263,6 @@
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_moc",
-  "dotTickMs": 250,
   "latchDuration": 3,
   "burstDelay": 0.4,
   "burstInterval": 0.45,
@@ -271,7 +270,9 @@
   "shardSpeed": 350,
   "shardSize": 28,
   "subUnlockLv": 10,
-  "hitCount": 8
+  "hitCount": 8,
+  "dotTickIntervalMs": 250,
+  "dotTickDmg": 700
 }
 ```
 
@@ -287,14 +288,15 @@
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_moc",
-  "dotTickMs": 250,
   "latchDuration": 3,
   "burstDelay": 0,
   "burstInterval": 0,
   "burstCount": 0,
   "shardSpeed": 350,
   "shardSize": 28,
-  "hitCount": 6
+  "hitCount": 6,
+  "dotTickIntervalMs": 250,
+  "dotTickDmg": 250
 }
 ```
 
@@ -452,7 +454,7 @@
 {
   "damage": 300,
   "damageLv1": 300,
-  "damageLv20": 5500,
+  "damageLv20": 2500,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -462,7 +464,7 @@
   "lv20Count": 9,
   "ring360OnLv20": true,
   "collisionUnlockLv": 10,
-  "hitCount": 3
+  "hitCount": 2
 }
 ```
 
@@ -473,7 +475,7 @@
 {
   "damage": 300,
   "damageLv1": 300,
-  "damageLv20": 5500,
+  "damageLv20": 3500,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -512,15 +514,15 @@
 {
   "damage": 300,
   "damageLv1": 300,
-  "damageLv20": 7000,
-  "cooldown": 2.1,
+  "damageLv20": 5500,
+  "cooldown": 1.5,
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_ground_zone",
   "groundDuration": 4,
   "dotDamage": 150,
   "slowPct": 0.3,
-  "hitCount": 1
+  "hitCount": 4
 }
 ```
 
@@ -531,15 +533,15 @@
 {
   "damage": 150,
   "damageLv1": 150,
-  "damageLv20": 1800,
-  "cooldown": 2.1,
+  "damageLv20": 3400,
+  "cooldown": 1.5,
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_ground_zone",
   "groundDuration": 3,
   "dotDamage": 55,
   "slowPct": 0.22,
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 

@@ -843,10 +843,10 @@ export class JX1DiceGame {
         e.poisonTick -= dt;
         if (e.poisonTick <= 0) {
           e.poisonTick = 0.5;
-          // Mộc Độc Sát VLTK1: scale cộng dồn nhân đôi theo thời gian & số tầng độc
-          const stackMult = Math.min(8.0, Math.pow(1.25, Math.max(0, (e.poisonStacks || 1) - 1)));
+          // Mộc Độc Sát VLTK1: cộng dồn tuyến tính tối đa 10 tầng (1 cast = 1x, 10 casts = 10x)
+          const stackMult = Math.min(10, e.poisonStacks || 1);
           const ampMult = 1 + (e.poisonAmp || 0);
-          this._damageEnemy(e, e.poisonDps * 0.5 * stackMult * ampMult, '#78ff82', true, 'moc');
+          this._damageEnemy(e, e.poisonDps * 0.5 * stackMult * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
         }
         if (e.poisonTimer <= 0) {
           e.poisonStacks = 0;
@@ -1012,7 +1012,13 @@ export class JX1DiceGame {
         for (const e of this.enemies) {
           if (Math.hypot(e.x - trap.x, e.y - trap.y) <= trap.radius + e.radius) {
             if (!trap.hitCooldowns.has(e.id)) {
-              this._damageEnemy(e, trap.damage, t.color, false, t.element, t.id);
+              const burstHits = (!trap.hasBurstHit && (t.hitCount || 1) > 1) ? (t.hitCount || 1) : 1;
+              if (burstHits > 1) {
+                trap.hasBurstHit = true;
+                this._dealMultiHit(e, trap.damage, t.color, t, burstHits, 0.06);
+              } else {
+                this._damageEnemy(e, trap.damage, t.color, false, t.element, t.id);
+              }
               trap.hitCooldowns.set(e.id, 0.5);
             }
             e.slowPct = Math.max(e.slowPct, 0.35);
@@ -1593,7 +1599,7 @@ export class JX1DiceGame {
             }
             for (const e of this.enemies) {
               if (Math.hypot(e.x - cx, e.y - cy) <= 36 + e.radius) {
-                this._damageEnemy(e, dmg, t.color, false, t.element, t.id);
+                this._dealMultiHit(e, dmg, t.color, t, t.hitCount || 1, 0.07);
               }
             }
             if (asset.mainCast2) {
@@ -1631,11 +1637,15 @@ export class JX1DiceGame {
       const s4 = variants[3] || null;
       const dotDmg = Math.max(15, Math.round((t.dotDamage || 55) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
       const groundDur = t.groundDuration || 4.0;
-      const offsets = [
-        [0, 0],
-        [-18, 6],
-        [18, -6]
-      ];
+      const boltCount = Math.max(1, t.hitCount || 3);
+      const offsets = [];
+      for (let bi = 0; bi < boltCount; bi++) {
+        if (bi === 0) offsets.push([0, 0]);
+        else {
+          const ang = (bi / boltCount) * Math.PI * 2;
+          offsets.push([Math.round(Math.cos(ang) * 20), Math.round(Math.sin(ang) * 10)]);
+        }
+      }
       offsets.forEach(([ox, oy], idx) => {
         const delay = idx * 0.16;
         const bx = target.x + ox;
@@ -1780,12 +1790,17 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'fly_moc') {
-      // Bám vào quái ~3 giây, rút dame mỗi 250ms; Lv >= subUnlockLv mới bung phi đao phụ 4 hướng
-      const latchDur = t.latchDuration || 3.0;
-      const dotInterval = (t.dotTickMs || 250) / 1000;
+      // Bám vào quái, rút dame cố định mỗi 0.25s (250ms); dùng dotTickDmg theo cấp & hitCount số nhịp rút
+      const dotInterval = (t.dotTickIntervalMs || 250) / 1000;
+      const ticks = Math.max(1, t.hitCount || Math.round((t.latchDuration || 3.0) / dotInterval));
+      const latchDur = t.latchDuration || (ticks * dotInterval);
       const burstDelay = t.burstDelay || 0.4;
       const burstInterval = t.burstInterval || 0.45;
       const canSub = (t.projectile || asset?.projectile) && (!t.subUnlockLv || lv >= t.subUnlockLv);
+
+      const baseTickDmg = t.dotTickDmg
+        ? t.dotTickDmg * (1 + (lv - 1) * 0.12) * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (sEquip.dmgPct || 0))
+        : dmg * 0.25;
 
       this._damageEnemy(target, dmg * 0.6, t.color, false, t.element, t.id);
       this.latchedEffects.push({
@@ -1800,10 +1815,10 @@ export class JX1DiceGame {
         y: target.y,
         aoeRadius: lv >= 20 ? 40 : 28,
         elapsed: 0,
-        life: latchDur,
+        life: Math.max(latchDur, ticks * dotInterval),
         dotInterval,
         dotTimer: dotInterval,
-        dotDamage: Math.max(8, Math.round(dmg * 0.25)),
+        dotDamage: Math.max(8, Math.round(baseTickDmg)),
         burstInterval,
         burstTimer: burstDelay,
         burstsLeft: canSub ? (t.burstCount ?? 3) : 0,
@@ -1821,7 +1836,7 @@ export class JX1DiceGame {
       const gx = target.x;
       const gy = target.y;
       const dotDmg = Math.max(15, Math.round((t.dotDamage || 75) * (1 + (lv - 1) * 0.3) * (1 + (slot.pip - 1) * 0.15) * (1 + (slot.buffDmgBonus || 0))));
-      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
+      this._dealMultiHit(target, dmg, t.color, t, t.hitCount || 1, 0.08);
       if (asset?.mainCast) {
         this.traps.push({
           talismanId: t.id,
@@ -1845,9 +1860,9 @@ export class JX1DiceGame {
 
     if (t.skill_type === 'fly_cascade') {
       // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
-      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
+      this._dealMultiHit(target, dmg, t.color, t, t.hitCount || 1, 0.08);
       if (t.poisonDps) {
-        this._applyPoison(target, t.poisonDps * (1 + (lv - 1) * 0.25), t.poisonDuration || 6);
+        this._applyPoison(target, t.poisonDps * (1 + (lv - 1) * 0.25), t.poisonDuration || 6, t.id);
       }
       if (asset?.mainCast) {
         const off1 = Math.round((t.mainCastSize || 60) * (t.mainCastOffsetY || 0));
@@ -1990,7 +2005,7 @@ export class JX1DiceGame {
       const waveOffset = this.shardWaveOffset;
       this.shardWaveOffset = (this.shardWaveOffset + (t.shardAngleStepDeg || 10)) % 360;
 
-      this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
+      this._dealMultiHit(target, dmg, t.color, t, t.hitCount || 1, 0.07);
       target.slowPct = Math.max(target.slowPct, 0.3);
       target.slowTimer = Math.max(target.slowTimer, 1.2);
 
@@ -2138,7 +2153,7 @@ export class JX1DiceGame {
       hitEnemy.slowTimer = Math.max(hitEnemy.slowTimer, t.slowDuration || 1.5);
     }
     if (t.poisonDps) {
-      this._applyPoison(hitEnemy, t.poisonDps * (1 + (p.lv - 1) * 0.25), t.poisonDuration || 3.0);
+      this._applyPoison(hitEnemy, t.poisonDps * (1 + (p.lv - 1) * 0.25), t.poisonDuration || 3.0, t.id);
     }
 
     const canCollision = !t.collisionUnlockLv || (p.lv >= t.collisionUnlockLv);
@@ -2206,9 +2221,26 @@ export class JX1DiceGame {
     }
   }
 
-  _applyPoison(e, dps, baseDuration) {
+  _dealMultiHit(target, hitDmg, color, t, count = 1, gapSec = 0.08) {
+    this._damageEnemy(target, hitDmg, color, false, t.element, t.id);
+    if (count > 1 && this.delayedActions.length < 140) {
+      for (let h = 1; h < count; h++) {
+        this.delayedActions.push({
+          delay: h * gapSec,
+          fn: () => {
+            if (target.hp > 0) {
+              this._damageEnemy(target, hitDmg, color, false, t.element, t.id);
+            }
+          }
+        });
+      }
+    }
+  }
+
+  _applyPoison(e, dps, baseDuration, skillId = null) {
     e.poisonStacks = Math.min(10, (e.poisonStacks || 0) + 1);
     e.poisonDps = Math.max(e.poisonDps || 0, dps);
+    if (skillId) e.poisonSourceId = skillId;
     const extDur = baseDuration * (1 + (e.statusDurBonus || 0));
     e.poisonTimer = Math.max(e.poisonTimer || 0, extDur);
   }
