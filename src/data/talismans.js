@@ -158,7 +158,7 @@ export const TALISMANS = [
     "border": "#2ec946",
     "damage": 220,
     "damageLv1": 220,
-    "damageLv20": 4000,
+    "damageLv20": 5500,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -193,8 +193,6 @@ export const TALISMANS = [
     "lv10Count": 2,
     "lv20Count": 3,
     "collisionUnlockLv": 10,
-    "poisonDps": 35,
-    "poisonDuration": 2.5,
     "hitCount": 1
   },
   {
@@ -244,7 +242,7 @@ export const TALISMANS = [
     "lv20Count": 10,
     "collisionUnlockLv": 10,
     "ring360OnLv20": true,
-    "orbitHitDmgPct": 0.7,
+    "orbitHitDmgPct": 0.75,
     "poisonDps": 20,
     "poisonDuration": 5,
     "hitCount": 1
@@ -291,7 +289,7 @@ export const TALISMANS = [
       "fps": 20
     },
     "collisionUnlockLv": 10,
-    "poisonDps": 45,
+    "poisonDps": 1500,
     "poisonDuration": 10,
     "mirrorHalf": "use_right",
     "collisionPersistSec": 2,
@@ -345,7 +343,7 @@ export const TALISMANS = [
     "collisionUnlockLv": 10,
     "groundBurnOnHit": true,
     "groundBurnDuration": 3,
-    "poisonDps": 30,
+    "poisonDps": 1100,
     "poisonDuration": 10,
     "hitCount": 3
   },
@@ -442,7 +440,7 @@ export const TALISMANS = [
     "lv1Count": 1,
     "lv10Count": 1,
     "lv20Count": 3,
-    "poisonDps": 25,
+    "poisonDps": 200,
     "poisonDuration": 3.5,
     "isPiercing": false,
     "hitCount": 3
@@ -500,7 +498,7 @@ export const TALISMANS = [
     },
     "cast3UnlockLv": 10,
     "mainCast2OffsetY": -0.2,
-    "poisonDps": 30,
+    "poisonDps": 1200,
     "poisonDuration": 10,
     "hitCount": 2
   },
@@ -2514,8 +2512,9 @@ export const TALISMANS = [
     },
     "debuffStatusDurPct": 0.5,
     "debuffArmorBreakPct": 0.2,
-    "desc": "+50% Thời gian Độc/Hiệu ứng & -20% Kháng (3 quái, 10s)",
-    "hitCount": 0
+    "desc": "+50% Thời gian Độc, +50% ST Độc & -20% Kháng (3 quái, 10s)",
+    "hitCount": 0,
+    "debuffPoisonAmp": 0.5
   },
   {
     "id": "debuff_thau_thien",

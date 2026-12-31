@@ -1,9 +1,10 @@
 # BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐÃ CÂN BẰNG)
 
-> **Giải thích cơ chế (đã khớp 100% với `game.js`):**
-> - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng/cast** (đã nối đầy đủ cho mọi loại chiêu: `projectile_360`, `fan_straight_3`, `fly_moc`, `fly_cascade`, `trap`, `fly_ground_zone`, `fly_meteor_ground`, `fly_instant`, `fly_triple_bolt`).
-> - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương mỗi nhịp rút `0.25s` của chiêu `fly_moc`.
+> - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng/cast**.
+> - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương nhịp đầu; mỗi nhịp sau tự động tăng **`+15%`** cộng dồn và gây ST AoE cho quái đi vào phạm vi.
 > - `poisonDps` & `poisonDuration`: Độc sát **cộng dồn tuyến tính tối đa 10 tầng** (`1 cast = 1x`, `10 casts = 10x`, rút mỗi `0.5s`, tăng `+25%`/cấp kỹ năng).
+> - `orbitHitDmgPct`: Sát thương các luân sau của Cửu Cung Phi Tinh (`0.75` = bằng 75% luân đầu).
+> - `debuffPoisonAmp`: Hệ số khuếch đại độc của **Sâu Vô Hình** (`0.5` = +50% độc ở Lv.1, tăng theo cấp).
 
 ---
 
@@ -81,7 +82,7 @@
 {
   "damage": 220,
   "damageLv1": 220,
-  "damageLv20": 4000,
+  "damageLv20": 5500,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -92,8 +93,6 @@
   "lv10Count": 2,
   "lv20Count": 3,
   "collisionUnlockLv": 10,
-  "poisonDps": 35,
-  "poisonDuration": 2.5,
   "hitCount": 1
 }
 ```
@@ -115,7 +114,7 @@
   "lv20Count": 10,
   "collisionUnlockLv": 10,
   "ring360OnLv20": true,
-  "orbitHitDmgPct": 0.7,
+  "orbitHitDmgPct": 0.75,
   "poisonDps": 20,
   "poisonDuration": 5,
   "hitCount": 1
@@ -135,7 +134,7 @@
   "castRange": 999,
   "skill_type": "projectile_360",
   "collisionUnlockLv": 10,
-  "poisonDps": 45,
+  "poisonDps": 1500,
   "poisonDuration": 10,
   "collisionPersistSec": 2,
   "hitCount": 2
@@ -157,7 +156,7 @@
   "collisionUnlockLv": 10,
   "groundBurnOnHit": true,
   "groundBurnDuration": 3,
-  "poisonDps": 30,
+  "poisonDps": 1100,
   "poisonDuration": 10,
   "hitCount": 3
 }
@@ -200,7 +199,7 @@
   "lv1Count": 1,
   "lv10Count": 1,
   "lv20Count": 3,
-  "poisonDps": 25,
+  "poisonDps": 200,
   "poisonDuration": 3.5,
   "isPiercing": false,
   "hitCount": 3
@@ -220,7 +219,7 @@
   "castRange": 450,
   "skill_type": "fly_cascade",
   "cast3UnlockLv": 10,
-  "poisonDps": 30,
+  "poisonDps": 1200,
   "poisonDuration": 10,
   "hitCount": 2
 }
@@ -1066,8 +1065,9 @@
   "debuffDuration": 10,
   "debuffStatusDurPct": 0.5,
   "debuffArmorBreakPct": 0.2,
-  "desc": "+50% Thời gian Độc/Hiệu ứng & -20% Kháng (3 quái, 10s)",
-  "hitCount": 0
+  "desc": "+50% Thời gian Độc, +50% ST Độc & -20% Kháng (3 quái, 10s)",
+  "hitCount": 0,
+  "debuffPoisonAmp": 0.5
 }
 ```
 

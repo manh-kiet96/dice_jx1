@@ -1188,14 +1188,12 @@ export class JX1DiceGame {
 
       if (le.dotTimer <= 0) {
         le.dotTimer += le.dotInterval;
-        if (target) {
-          this._damageEnemy(target, le.dotDamage, le.color, true, null, le.talismanId);
-        } else {
-          // Quái gốc đã chết -> bất kỳ quái sau nào đi qua vùng hiệu ứng tại chỗ đều dính sát thương
-          for (const e of this.enemies) {
-            if (Math.hypot(e.x - le.x, e.y - le.y) <= le.aoeRadius + e.radius) {
-              this._damageEnemy(e, le.dotDamage, le.color, true, null, le.talismanId);
-            }
+        le.tickIndex = (le.tickIndex || 0) + 1;
+        const rampDmg = Math.round(le.dotDamage * (1 + (le.tickIndex - 1) * 0.15));
+        // Gây sát thương cộng dồn tăng dần cho mục tiêu bám VÀ mọi quái đi vào phạm vi AoE xung quanh
+        for (const e of this.enemies) {
+          if (e.id === le.targetId || Math.hypot(e.x - le.x, e.y - le.y) <= le.aoeRadius + e.radius) {
+            this._damageEnemy(e, rampDmg, le.color, true, 'moc', le.talismanId);
           }
         }
       }
@@ -1526,7 +1524,7 @@ export class JX1DiceGame {
       const totalShots = 1 + activeOrbits;
       const baseAngle = Math.atan2(target.y - slot.y, target.x - slot.x);
       const startDist = Math.hypot(target.x - slot.x, target.y - slot.y);
-      const subMult = lv >= 20 ? 0.7 : 0.5;
+      const subMult = lv >= 20 ? (t.orbitHitDmgPct || 0.75) : 0.5;
       for (let i = 0; i < totalShots; i++) {
         const shotDmg = i === 0 ? dmg : Math.max(10, Math.round(dmg * subMult));
         this.projectiles.push({
