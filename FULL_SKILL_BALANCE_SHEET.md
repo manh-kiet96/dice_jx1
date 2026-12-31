@@ -1,30 +1,26 @@
 # BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐỂ CHỈNH SỬA)
 
-> **Hướng dẫn đọc & chỉnh sửa các thông số:**
-> - `damageLv1` / `damageLv20`: Sát thương gốc ở Cấp 1 và Cấp 20 (tăng theo lũy thừa `1.15`).
-> - `cooldown`: Thời gian xuất chiêu (giây/lần).
-> - `speed`: Tốc độ bay của đạn/kiếm (0 nếu đánh thẳng/bẫy).
-> - `castRange`: Tầm đánh (`999` = Toàn bản đồ, `450` = Sát thương duy trì / AoE, `300` = Đặt bẫy).
-> - `critChance` / `critMult`: Tỷ lệ chí mạng gốc (`0.15` = 15%) và hệ số nhân chí mạng (`1.6` = 160%).
-> - `lv1Count` / `lv10Count` / `lv20Count` / `sequentialDelay` / `spreadDeg`: Số đường đạn theo cấp, độ trễ nối đuôi (s), góc xòe quạt (độ).
-> - `latchDuration` / `dotDamage` / `dotTickMs` / `poisonDps` / `poisonDuration`: Thời gian bám mục tiêu (s), % ST mỗi nhịp rút (`0.25` = 25%), chu kỳ rút (ms), độc sát/giây.
-> - `groundDuration` / `burnDuration` / `groundBurnDuration` / `trapRadius`: Thời gian tồn tại mặt đường (s) và bán kính bẫy.
-> - `slowPct` / `slowPctLv20` / `slowDuration`: Tỷ lệ làm chậm (`0.25` = 25%) và thời gian làm chậm (s).
-> - `collisionUnlockLv` / `subUnlockLv` / `cast3UnlockLv` / `ring360OnLv20` / `unlockLv20Fan`: Cấp độ mở khóa hiệu ứng.
-> - **Buff / Debuff**: `buffDmgPct`, `buffSpeedPct`, `buffCritPct`, `buffArmorPenPct`, `buffSpGain`, `buffStatusDurPct`, `buffStunChance`, `targetCount`, `debuffDuration`, `debuffArmorBreakPct`, `debuffDmgTakenAmp`, `debuffPoisonAmp`, `debuffSlowPct`, `debuffSpSteal`, `debuffStatusDurPct` (mỗi cấp kỹ năng tăng `+5%` hiệu lực; Cấp 10: `+1.5s` & `4` mục tiêu; Cấp 20: `5` mục tiêu).
+> **Chú thích các trường thông số:**
+> - `damageType`: Loại sát thương Ngũ Hành (`Kim Sát`, `Độc Sát`, `Băng Sát`, `Hỏa Sát`, `Lôi Sát`).
+> - `hitBreakdown`: Số lần giật sát thương (`hitCount`) & cơ cấu từng hit mỗi lần tung chiêu.
+> - `damageLv1` / `damageLv20`: Sát thương gốc Cấp 1 -> Cấp 20.
+> - `cooldown`: Thời gian xuất chiêu (s) · `speed`: Tốc độ bay · `castRange`: Tầm đánh (`999` = Toàn bản đồ, `450` = Duy trì/AoE, `300` = Bẫy).
+> - `lv1Count` / `lv10Count` / `lv20Count`: Số đường đao/kiếm/ám khí/luân theo mốc Cấp 1 -> 10 -> 20.
+> - `latchDuration` / `dotDamage` / `dotTickMs` / `poisonDps` / `groundDuration`: Thông số rút sát thương duy trì & AoE mặt đường.
 
 ---
 
-## HỆ KIM (Công) (3 kỹ năng)
+## HỆ KIM (Công — Kim Sát) (3 kỹ năng)
 
-### Tam Giới Thiền Quy (`Bậc 3` · `Kim` · `Bao Tay`)
+### Tam Giới Thiền Quy (`Bậc 3` · `Kim Sát` · `Bao Tay`)
 - **ID**: `kim_tam_gioi`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->3->5 hit xuyên quái (100% ST Kim Sát/đường đao)
 ```json
 {
   "damage": 300,
   "damageLv1": 300,
-  "damageLv20": 5500,
+  "damageLv20": 7000,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -38,14 +34,15 @@
 }
 ```
 
-### Vô Tướng Trảm (`Bậc 2` · `Kim` · `Bao Tay`)
+### Vô Tướng Trảm (`Bậc 2` · `Kim Sát` · `Bao Tay`)
 - **ID**: `kim_skill_360do_vo_tu_o_ng_tra_m_class_02`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit trực tiếp (100% ST Kim Sát)
 ```json
 {
   "damage": 220,
   "damageLv1": 220,
-  "damageLv20": 3600,
+  "damageLv20": 4500,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -58,16 +55,17 @@
 }
 ```
 
-### Đạt Ma Độ Giang (`Bậc 2` · `Kim` · `Bao Tay`)
+### Đạt Ma Độ Giang (`Bậc 2` · `Kim Sát` · `Bao Tay`)
 - **ID**: `kim_skill_fly_dat_ma_do_giang`
 - **Cơ chế**: Kình Lực Hoành Tảo (`fly_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Kim Sát)
 ```json
 {
   "damage": 100,
   "damageLv1": 100,
   "damageLv20": 1500,
   "cooldown": 0.2,
-  "speed": 590,
+  "speed": 500,
   "castRange": 250,
   "critChance": 0.15,
   "critMult": 1.8,
@@ -77,16 +75,17 @@
 
 ---
 
-## HỆ MỘC (Công) (15 kỹ năng)
+## HỆ MỘC (Công — Độc Sát) (15 kỹ năng)
 
-### Càn Khôn Nhất Trịch (`Bậc 2` · `Mộc` · `Phi Tiêu / Phi Đao`)
+### Càn Khôn Nhất Trịch (`Bậc 2` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
 - **ID**: `moc_skill_360do_ca_n_kho_n_nha_t_tri_ch_class02`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit xuyên quái (Độc Sát, C20: 70% ST/kiếm) + Độc Sát cộng dồn: 35/s (5 nhịp trong 2.5s)
 ```json
 {
   "damage": 220,
   "damageLv1": 220,
-  "damageLv20": 3600,
+  "damageLv20": 4000,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -102,9 +101,10 @@
 }
 ```
 
-### Cửu Cung Phi Tinh (`Bậc 3` · `Mộc` · `Phi Tiêu / Phi Đao`)
+### Cửu Cung Phi Tinh (`Bậc 3` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
 - **ID**: `moc_cuu_cung`
 - **Cơ chế**: Hồi Toàn Luân Chuyển (`boomerang_orbit`)
+- **HitCount & Sát thương mỗi lần cast**: 3->10->20 luân hồi toàn (70% ST Độc Sát/lần chạm) + Độc Sát cộng dồn: 45/s (10 nhịp trong 5s)
 ```json
 {
   "damage": 300,
@@ -113,13 +113,22 @@
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
-  "skill_type": "boomerang_orbit"
+  "skill_type": "boomerang_orbit",
+  "lv1Count": 3,
+  "lv10Count": 10,
+  "lv20Count": 20,
+  "collisionUnlockLv": 10,
+  "ring360OnLv20": true,
+  "orbitHitDmgPct": 0.7,
+  "poisonDps": 45,
+  "poisonDuration": 5
 }
 ```
 
-### Hình Tiêu Cốt Lập (`Bậc 3` · `Mộc` · `Bao Tay`)
+### Hình Tiêu Cốt Lập (`Bậc 3` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_360do_hi_nh_tie_u_co_t_la_p_class03`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Độc Sát) + Độc Sát cộng dồn: 45/s (20 nhịp trong 10s)
 ```json
 {
   "damage": 300,
@@ -136,9 +145,10 @@
 }
 ```
 
-### Huyền Âm Trảm (`Bậc 2` · `Mộc` · `Đao`)
+### Huyền Âm Trảm (`Bậc 2` · `Độc Sát` · `Đao`)
 - **ID**: `moc_skill_360do_huye_n_a_m_tra_m_class02`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Độc Sát) + Độc Sát cộng dồn: 35/s (14 nhịp trong 7s) + Đốt mặt đường sau trúng: 2s
 ```json
 {
   "damage": 220,
@@ -156,9 +166,10 @@
 }
 ```
 
-### Nhiếp Hồn Nguyệt Ảnh (`Bậc 2` · `Mộc` · `Phi Tiêu / Phi Đao`)
+### Nhiếp Hồn Nguyệt Ảnh (`Bậc 2` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
 - **ID**: `moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Độc Sát)
 ```json
 {
   "damage": 220,
@@ -177,9 +188,10 @@
 }
 ```
 
-### Thiên La Địa Võng (`Bậc 1` · `Mộc` · `Nỏ`)
+### Thiên La Địa Võng (`Bậc 1` · `Độc Sát` · `Nỏ`)
 - **ID**: `moc_skill_360do_thie_n_la_i_a_vo_ng_class01`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->1->3 hit trực tiếp (100% ST Độc Sát) + Độc Sát cộng dồn: 25/s (7 nhịp trong 3.5s)
 ```json
 {
   "damage": 150,
@@ -198,9 +210,10 @@
 }
 ```
 
-### Âm Phong Thực Cốt (`Bậc 2` · `Mộc` · `Bao Tay`)
+### Âm Phong Thực Cốt (`Bậc 2` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_fly_a_m_phong_thu_c_co_t_class02`
 - **Cơ chế**: Sát Thương Duy Trì (`fly_cascade`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit chạm (60% ST Độc Sát) + 12 nhịp rút (25% ST Độc Sát mỗi 250ms trong 3s) + 4 mảnh phụ
 ```json
 {
   "damage": 220,
@@ -214,9 +227,10 @@
 }
 ```
 
-### Bão Vũ Lê Hoa (`Bậc 2` · `Mộc` · `Nỏ`)
+### Bão Vũ Lê Hoa (`Bậc 2` · `Độc Sát` · `Nỏ`)
 - **ID**: `moc_skill_fly_ba_o_vu_le_hoa_class02`
 - **Cơ chế**: Sát Thương Duy Trì (`fly_moc`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit chạm (60% ST Độc Sát) + 12 nhịp rút (25% ST Độc Sát mỗi 250ms trong 3s) + 4 mảnh phụ
 ```json
 {
   "damage": 220,
@@ -237,9 +251,10 @@
 }
 ```
 
-### Thiên Liên Tứ Sát (`Bậc 3` · `Mộc` · `Nỏ`)
+### Thiên Liên Tứ Sát (`Bậc 3` · `Độc Sát` · `Nỏ`)
 - **ID**: `moc_skill_fly_thie_n_lie_n_tu_sa_t_class03`
 - **Cơ chế**: Sát Thương Duy Trì (`fly_moc`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit chạm (60% ST Độc Sát) + 12 nhịp rút (25% ST Độc Sát mỗi 250ms trong 3s) + 4 mảnh phụ
 ```json
 {
   "damage": 300,
@@ -260,9 +275,10 @@
 }
 ```
 
-### Tiểu Lý Phi Đao (`Bậc 1` · `Mộc` · `Phi Tiêu / Phi Đao`)
+### Tiểu Lý Phi Đao (`Bậc 1` · `Độc Sát` · `Phi Tiêu / Phi Đao`)
 - **ID**: `moc_skill_fly_tie_u_ly_phi_ao_class01`
 - **Cơ chế**: Sát Thương Duy Trì (`fly_moc`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit chạm (60% ST Độc Sát) + 12 nhịp rút (25% ST Độc Sát mỗi 250ms trong 3s) + 4 mảnh phụ
 ```json
 {
   "damage": 150,
@@ -282,9 +298,10 @@
 }
 ```
 
-### Hàn Băng Thích (`Bậc 2` · `Mộc` · `Bao Tay`)
+### Hàn Băng Thích (`Bậc 2` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_trap_ha_n_ba_ng_thi_ch_class02`
 - **Cơ chế**: Đặt Bẫy (`trap`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit kích nổ (100% ST Độc Sát) + 8 nhịp cháy mặt đường trong 3.5s
 ```json
 {
   "damage": 220,
@@ -300,9 +317,10 @@
 }
 ```
 
-### Loạn Hoàn Kich (`Bậc 3` · `Mộc` · `Bao Tay`)
+### Loạn Hoàn Kich (`Bậc 3` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_trap_loa_n_hoa_n_kich_class03`
 - **Cơ chế**: Đặt Bẫy (`trap`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit kích nổ (100% ST Độc Sát) + 8 nhịp cháy mặt đường trong 3.5s
 ```json
 {
   "damage": 300,
@@ -318,9 +336,10 @@
 }
 ```
 
-### Xuyên Tâm Thích (`Bậc 1` · `Mộc` · `Bao Tay`)
+### Xuyên Tâm Thích (`Bậc 1` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_trap_xuye_n_ta_m_thi_ch_class01`
 - **Cơ chế**: Đặt Bẫy (`trap`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit kích nổ (100% ST Độc Sát) + 8 nhịp cháy mặt đường trong 3.5s
 ```json
 {
   "damage": 150,
@@ -336,9 +355,10 @@
 }
 ```
 
-### Địa Diệm Hỏa (`Bậc 2` · `Mộc` · `Bao Tay`)
+### Địa Diệm Hỏa (`Bậc 2` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_trap_i_a_die_m_ho_a_class02`
 - **Cơ chế**: Đặt Bẫy (`trap`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit kích nổ (100% ST Độc Sát) + 8 nhịp cháy mặt đường trong 3.5s
 ```json
 {
   "damage": 220,
@@ -354,9 +374,10 @@
 }
 ```
 
-### Độc Thích Cốt (`Bậc 1` · `Mộc` · `Bao Tay`)
+### Độc Thích Cốt (`Bậc 1` · `Độc Sát` · `Bao Tay`)
 - **ID**: `moc_skill_trap_o_c_thi_ch_co_t_class01`
 - **Cơ chế**: Đặt Bẫy (`trap`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit kích nổ (100% ST Độc Sát) + 8 nhịp cháy mặt đường trong 3.5s
 ```json
 {
   "damage": 150,
@@ -374,11 +395,12 @@
 
 ---
 
-## HỆ THỦY (Công) (7 kỹ năng)
+## HỆ THỦY (Công — Băng Sát) (7 kỹ năng)
 
-### Băng Tung Vô Ảnh (`Bậc 2` · `Thủy` · `Đao`)
+### Băng Tung Vô Ảnh (`Bậc 2` · `Băng Sát` · `Đao`)
 - **ID**: `thuy_skill_360do_ba_ng_tung_vo_a_nh_class02`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit xuyên quái (Băng Sát, C20: 70% ST/kiếm)
 ```json
 {
   "damage": 220,
@@ -397,9 +419,10 @@
 }
 ```
 
-### Băng Tước Đoạt Kỳ (`Bậc 3` · `Thủy` · `Đao`)
+### Băng Tước Đoạt Kỳ (`Bậc 3` · `Băng Sát` · `Đao`)
 - **ID**: `thuy_skill_360do_ba_ng_tu_o_c_oa_t_ky_class03`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->3->3 hit trực tiếp (100% ST Băng Sát)
 ```json
 {
   "damage": 300,
@@ -422,9 +445,10 @@
 }
 ```
 
-### Kiếm Hoa Văn Tinh (`Bậc 3` · `Thủy` · `Kiếm`)
+### Kiếm Hoa Văn Tinh (`Bậc 3` · `Băng Sát` · `Kiếm`)
 - **ID**: `thuy_skill_360do_kie_m_hoa_va_n_tinh_class03`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->3->9 hit trực tiếp (100% ST Băng Sát)
 ```json
 {
   "damage": 300,
@@ -442,9 +466,10 @@
 }
 ```
 
-### Lục Mạch Thần Kiếm (`Bậc 3` · `Thủy` · `Bao Tay`)
+### Lục Mạch Thần Kiếm (`Bậc 3` · `Băng Sát` · `Bao Tay`)
 - **ID**: `thuy_luc_mach`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->3->6 hit trực tiếp (100% ST Băng Sát)
 ```json
 {
   "damage": 300,
@@ -464,9 +489,10 @@
 }
 ```
 
-### Nhất Dương Chỉ (`Bậc 1` · `Thủy` · `Bao Tay`)
+### Nhất Dương Chỉ (`Bậc 1` · `Băng Sát` · `Bao Tay`)
 - **ID**: `thuy_skill_360do_nha_t_du_o_ng_chi_class01`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Băng Sát)
 ```json
 {
   "damage": 150,
@@ -479,9 +505,10 @@
 }
 ```
 
-### Băng Vũ Lạc Tinh (`Bậc 3` · `Thủy` · `Bao Tay`)
+### Băng Vũ Lạc Tinh (`Bậc 3` · `Băng Sát` · `Bao Tay`)
 - **ID**: `thuy_skill_fly_ba_ng_vu_la_c_tinh_class03`
 - **Cơ chế**: Tác Động AoE (`fly_ground_zone`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit giáng xuống (100% ST Băng Sát) + 8 nhịp AoE mặt đường (~25% ST Băng Sát/0.5s trong 4s)
 ```json
 {
   "damage": 300,
@@ -497,9 +524,10 @@
 }
 ```
 
-### Phong Sương Toái ảnh (`Bậc 1` · `Thủy` · `Bao Tay`)
+### Phong Sương Toái ảnh (`Bậc 1` · `Băng Sát` · `Bao Tay`)
 - **ID**: `thuy_skill_fly_phong_su_o_ng_toa_i_a_nh_class01`
 - **Cơ chế**: Tác Động AoE (`fly_ground_zone`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit giáng xuống (100% ST Băng Sát) + 6 nhịp AoE mặt đường (~25% ST Băng Sát/0.5s trong 3s)
 ```json
 {
   "damage": 150,
@@ -517,11 +545,12 @@
 
 ---
 
-## HỆ HỎA (Công) (6 kỹ năng)
+## HỆ HỎA (Công — Hỏa Sát) (6 kỹ năng)
 
-### Bổng Huýnh Lược Địa (`Bậc 3` · `Hỏa` · `Bổng`)
+### Bổng Huýnh Lược Địa (`Bậc 3` · `Hỏa Sát` · `Bổng`)
 - **ID**: `hoa_skill_360do_bo_ng_huy_nh_lu_o_c_i_a_class_03`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit xuyên quái (Hỏa Sát, C20: 70% ST/kiếm)
 ```json
 {
   "damage": 300,
@@ -538,9 +567,10 @@
 }
 ```
 
-### Phi Long Tại thiên (`Bậc 2` · `Hỏa` · `Bao Tay`)
+### Phi Long Tại thiên (`Bậc 2` · `Hỏa Sát` · `Bao Tay`)
 - **ID**: `hoa_skill_360do_phi_long_ta_i_thie_n_class_02`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->18 hit xuyên quái (100% ST Hỏa Sát/luồng)
 ```json
 {
   "damage": 220,
@@ -555,9 +585,10 @@
 }
 ```
 
-### Thiên Hạ Vô Cẩu (`Bậc 2` · `Hỏa` · `Bao Tay`)
+### Thiên Hạ Vô Cẩu (`Bậc 2` · `Hỏa Sát` · `Bao Tay`)
 - **ID**: `hoa_skill_360do_thie_n_ha_vo_ca_u_class_02`
 - **Cơ chế**: Tản Xạ Xuyên Thấu (`fan_straight_3`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit xuyên quái (Hỏa Sát, C20: 70% ST/kiếm)
 ```json
 {
   "damage": 220,
@@ -574,9 +605,10 @@
 }
 ```
 
-### Tật Hỏa Liêu Nguyên (`Bậc 3` · `Hỏa` · `Bao Tay`)
+### Tật Hỏa Liêu Nguyên (`Bậc 3` · `Hỏa Sát` · `Bao Tay`)
 - **ID**: `hoa_skill_fly_ta_t_ho_a_lie_u_nguye_n_class_03`
 - **Cơ chế**: Tác Động AoE (`fly_meteor_ground`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit giáng xuống (100% ST Hỏa Sát) + 6 nhịp AoE mặt đường (~25% ST Hỏa Sát/0.5s trong 3s)
 ```json
 {
   "damage": 300,
@@ -591,9 +623,10 @@
 }
 ```
 
-### Thiên Ngoại Lưu Tinh (`Bậc 2` · `Hỏa` · `Bao Tay`)
+### Thiên Ngoại Lưu Tinh (`Bậc 2` · `Hỏa Sát` · `Bao Tay`)
 - **ID**: `hoa_skill_fly_thie_n_ngoa_i_lu_u_tinh_class_02`
 - **Cơ chế**: Tác Động AoE (`fly_meteor_ground`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit giáng xuống (100% ST Hỏa Sát) + 6 nhịp AoE mặt đường (~25% ST Hỏa Sát/0.5s trong 3s)
 ```json
 {
   "damage": 220,
@@ -608,9 +641,10 @@
 }
 ```
 
-### Thôi Sơn Điền Hải (`Bậc 1` · `Hỏa` · `Bao Tay`)
+### Thôi Sơn Điền Hải (`Bậc 1` · `Hỏa Sát` · `Bao Tay`)
 - **ID**: `hoa_skill_fly_tho_i_so_n_ie_n_ha_i_class01`
 - **Cơ chế**: Sát Thương Duy Trì (`fly_cascade`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit chạm (60% ST Hỏa Sát) + 12 nhịp rút (25% ST Hỏa Sát mỗi 250ms trong 3s) + 4 mảnh phụ
 ```json
 {
   "damage": 150,
@@ -625,11 +659,12 @@
 
 ---
 
-## HỆ THỔ (Công) (6 kỹ năng)
+## HỆ THỔ (Công — Lôi Sát) (6 kỹ năng)
 
-### Cửu Thiên Dương Phong (`Bậc 3` · `Thổ` · `Đao`)
+### Cửu Thiên Dương Phong (`Bậc 3` · `Lôi Sát` · `Đao`)
 - **ID**: `tho_skill_360do_cu_u_thie_n_du_o_ng_phong_class03`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->2->3 hit trực tiếp (100% ST Lôi Sát)
 ```json
 {
   "damage": 300,
@@ -647,9 +682,10 @@
 }
 ```
 
-### Nộ Lôi Chỉ (`Bậc 1` · `Thổ` · `Bao Tay`)
+### Nộ Lôi Chỉ (`Bậc 1` · `Lôi Sát` · `Bao Tay`)
 - **ID**: `tho_skill_360do_no_lo_i_chi_class01`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Lôi Sát)
 ```json
 {
   "damage": 150,
@@ -662,9 +698,10 @@
 }
 ```
 
-### Vạn Kiếm Quy tông (`Bậc 3` · `Thổ` · `Kiếm`)
+### Vạn Kiếm Quy tông (`Bậc 3` · `Lôi Sát` · `Kiếm`)
 - **ID**: `tho_skill_360do_va_n_kie_m_quy_to_ng_class03`
 - **Cơ chế**: Định Vị Truy Tung (`projectile_360`)
+- **HitCount & Sát thương mỗi lần cast**: 1->3->9 hit trực tiếp (100% ST Lôi Sát)
 ```json
 {
   "damage": 300,
@@ -682,9 +719,10 @@
 }
 ```
 
-### Lôi Động Cửu Thiên (`Bậc 2` · `Thổ` · `Bao Tay`)
+### Lôi Động Cửu Thiên (`Bậc 2` · `Lôi Sát` · `Bao Tay`)
 - **ID**: `tho_skill_fly_lo_i_o_ng_cu_u_thie_n_class02`
 - **Cơ chế**: Cửu Tiêu Lôi Đình (`fly_triple_bolt`)
+- **HitCount & Sát thương mỗi lần cast**: 3 hit Lôi Sát liên tiếp (100% ST/tia) + 8 nhịp mặt đường trong 4s
 ```json
 {
   "damage": 220,
@@ -699,9 +737,10 @@
 }
 ```
 
-### Thiên Lôi Chấn Nhạc (`Bậc 3` · `Thổ` · `Bao Tay`)
+### Thiên Lôi Chấn Nhạc (`Bậc 3` · `Lôi Sát` · `Bao Tay`)
 - **ID**: `tho_skill_fly_thie_n_lo_i_cha_n_nha_c_class03`
 - **Cơ chế**: Cửu Tiêu Lôi Đình (`fly_triple_bolt`)
+- **HitCount & Sát thương mỗi lần cast**: 3 hit Lôi Sát liên tiếp (100% ST/tia) + 8 nhịp mặt đường trong 4s
 ```json
 {
   "damage": 300,
@@ -716,9 +755,10 @@
 }
 ```
 
-### Thiên Địa Vô Cực (`Bậc 2` · `Thổ` · `Bao Tay`)
+### Thiên Địa Vô Cực (`Bậc 2` · `Lôi Sát` · `Bao Tay`)
 - **ID**: `tho_skill_fly_thie_n_i_a_vo_cu_c_class02`
 - **Cơ chế**: Cương Khí Giáng Đỉnh (`fly_instant`)
+- **HitCount & Sát thương mỗi lần cast**: 1 hit trực tiếp (100% ST Lôi Sát)
 ```json
 {
   "damage": 220,
@@ -737,9 +777,10 @@
 
 ## KỸ NĂNG HỖ TRỢ & PHÁ GIÁP (16 kỹ năng)
 
-### Ám Hành Nộ Hỏa (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Ám Hành Nộ Hỏa (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_am_hanh_no_hoa`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -756,9 +797,10 @@
 }
 ```
 
-### Bí Tổ Thanh Phong (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Bí Tổ Thanh Phong (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_bi_to_thanh_phong`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -775,9 +817,10 @@
 }
 ```
 
-### Càn Khôn Đại Na Di (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Càn Khôn Đại Na Di (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_can_khon_dai_na_di`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -794,9 +837,10 @@
 }
 ```
 
-### Hoa Sơn Dẫn (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Hoa Sơn Dẫn (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_hoa_son_dan`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -813,9 +857,10 @@
 }
 ```
 
-### Sư Tử Hống (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Sư Tử Hống (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_su_tu_hong`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -832,9 +877,10 @@
 }
 ```
 
-### Thanh Âm Phạn Xướng (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Thanh Âm Phạn Xướng (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_thanh_am`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -851,9 +897,10 @@
 }
 ```
 
-### Thanh Phong Phù (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Thanh Phong Phù (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_thanh_phong_phu`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -869,9 +916,10 @@
 }
 ```
 
-### Thiên Ma Giải Thế (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Thiên Ma Giải Thế (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_thien_ma`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -888,9 +936,10 @@
 }
 ```
 
-### Tĩnh Tâm Quyết (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Tĩnh Tâm Quyết (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_tinh_tam`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -907,9 +956,10 @@
 }
 ```
 
-### Túy Điệp Cuồng Vũ (`Bậc 2` · `Buff Team` · `Vòng Tay`)
+### Túy Điệp Cuồng Vũ (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `buff_tuy_diep`
 - **Cơ chế**: Hào Quang Hộ Thể (`buff_dice`)
+- **HitCount & Sát thương mỗi lần cast**: Buff 4 ô cạnh mỗi 2.2s (không gây ST trực tiếp)
 ```json
 {
   "skill_type": "buff_dice",
@@ -926,9 +976,10 @@
 }
 ```
 
-### Kì Bán Phù (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Kì Bán Phù (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_ki_ban`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",
@@ -945,9 +996,10 @@
 }
 ```
 
-### Loạn Tâm Cổ (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Loạn Tâm Cổ (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_loan_tam_co`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",
@@ -964,9 +1016,10 @@
 }
 ```
 
-### Phong Thành Phù (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Phong Thành Phù (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_phong_thanh_phu`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",
@@ -983,9 +1036,10 @@
 }
 ```
 
-### Sâu Vô Hình (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Sâu Vô Hình (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_sau_vo_hinh`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",
@@ -1002,9 +1056,10 @@
 }
 ```
 
-### Thâu Thiên Hoán Nhật (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Thâu Thiên Hoán Nhật (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_thau_thien`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",
@@ -1021,9 +1076,10 @@
 }
 ```
 
-### Vạn Độc Thực Tâm (`Bậc 2` · `Debuff Quái` · `Vòng Tay`)
+### Vạn Độc Thực Tâm (`Bậc 2` · `Hỗ Trợ / Phá Giáp` · `Vòng Tay`)
 - **ID**: `debuff_van_doc`
 - **Cơ chế**: Chú Thuật Phá Giáp (`debuff_enemy`)
+- **HitCount & Sát thương mỗi lần cast**: Đặt ấn lên 3 quái (Lv10: 4, Lv20: 5) trong 10s
 ```json
 {
   "skill_type": "debuff_enemy",

@@ -12,7 +12,7 @@ export const TALISMANS = [
     "border": "#ffb300",
     "damage": 300,
     "damageLv1": 300,
-    "damageLv20": 5500,
+    "damageLv20": 7000,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -60,7 +60,7 @@ export const TALISMANS = [
     "border": "#ffb300",
     "damage": 220,
     "damageLv1": 220,
-    "damageLv20": 3600,
+    "damageLv20": 4500,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -109,7 +109,7 @@ export const TALISMANS = [
     "damageLv1": 100,
     "damageLv20": 1500,
     "cooldown": 0.2,
-    "speed": 590,
+    "speed": 500,
     "castRange": 250,
     "critChance": 0.15,
     "critMult": 1.8,
@@ -155,7 +155,7 @@ export const TALISMANS = [
     "border": "#2ec946",
     "damage": 220,
     "damageLv1": 220,
-    "damageLv20": 3600,
+    "damageLv20": 4000,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -234,7 +234,15 @@ export const TALISMANS = [
     "collision": {
       "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/collision.gif",
       "fps": 20
-    }
+    },
+    "lv1Count": 3,
+    "lv10Count": 10,
+    "lv20Count": 20,
+    "collisionUnlockLv": 10,
+    "ring360OnLv20": true,
+    "orbitHitDmgPct": 0.7,
+    "poisonDps": 45,
+    "poisonDuration": 5
   },
   {
     "id": "moc_skill_360do_hi_nh_tie_u_co_t_la_p_class03",
