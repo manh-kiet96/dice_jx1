@@ -3743,10 +3743,14 @@
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         if (currentView === 'viewArena' && game) {
-          game.update(dt);
-          if (now - lastRender >= 28) {
-            lastRender = now;
-            game.render();
+          try {
+            game.update(dt);
+            if (now - lastRender >= 28) {
+              lastRender = now;
+              game.render();
+            }
+          } catch (err) {
+            console.error('[GameLoop Error]', err);
           }
         }
         requestAnimationFrame(loop);

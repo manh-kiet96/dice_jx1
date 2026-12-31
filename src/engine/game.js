@@ -1425,6 +1425,7 @@ export class JX1DiceGame {
         const existing = e.debuffs.find(x => x.id === t.id);
         const info = {
           id: t.id,
+          name: t.shortName || t.name || 'Suy yếu',
           sheet: asset?.collision || null,
           timer: dur,
           elapsed: existing ? existing.elapsed : 0,
@@ -2666,10 +2667,11 @@ export class JX1DiceGame {
           ctx.drawImage(this.assets.trainingDummyIdle, e.x - 32, e.y - 40, 64, 78);
         }
         if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0 && this.assets.poisonEffect) {
-          ctx.save();
-          ctx.globalAlpha = 0.55;
-          ctx.drawImage(this.assets.poisonEffect, e.x - 26, e.y - 26, 52, 52);
-          ctx.restore();
+          const ps = this.assets.poisonEffect;
+          if (ps.frames > 0 && ps.fps > 0) {
+            const pFrame = Math.floor((performance.now() / 1000) * ps.fps) % ps.frames;
+            drawSpriteFrame(ctx, ps, pFrame, e.x, e.y, 48, 0.6);
+          }
         }
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 11px system-ui, sans-serif';
