@@ -1802,6 +1802,9 @@ export class JX1DiceGame {
     if (t.skill_type === 'fly_cascade') {
       // Mộc Fly 02: fly_main_cast01 chạy 50% -> chồng fly_main_cast02 -> 50% chồng fly_main_cast03 + collision
       this._damageEnemy(target, dmg, t.color, false, t.element, t.id);
+      if (t.poisonDps) {
+        this._applyPoison(target, t.poisonDps * (1 + (lv - 1) * 0.25), t.poisonDuration || 6);
+      }
       if (asset?.mainCast) {
         const off1 = Math.round((t.mainCastSize || 60) * (t.mainCastOffsetY || 0));
         const off2 = Math.round((t.mainCast2Size || 68) * (t.mainCast2OffsetY ?? t.mainCastOffsetY ?? 0));
@@ -2071,6 +2074,19 @@ export class JX1DiceGame {
     const isCrit = Math.random() < (0.08 + (p.critBonus || 0));
     const finalDmg = isCrit ? p.damage * 1.6 : p.damage;
     this._damageEnemy(hitEnemy, finalDmg, isCrit ? '#ffe066' : t.color, false, t.element, t.id);
+    if ((t.hitCount || 1) > 1 && this.delayedActions.length < 120) {
+      for (let h = 1; h < t.hitCount; h++) {
+        this.delayedActions.push({
+          delay: h * 0.08,
+          fn: () => {
+            if (hitEnemy.hp > 0) {
+              const c2 = Math.random() < (0.08 + (p.critBonus || 0));
+              this._damageEnemy(hitEnemy, c2 ? p.damage * 1.6 : p.damage, c2 ? '#ffe066' : t.color, false, t.element, t.id);
+            }
+          }
+        });
+      }
+    }
 
     if (t.slowPct) {
       const slowVal = (p.lv >= 20 && t.slowPctLv20) ? t.slowPctLv20 : t.slowPct;
