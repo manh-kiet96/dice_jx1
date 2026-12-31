@@ -339,7 +339,7 @@ export class JX1DiceGame {
     this.bossTimer = 30;
     this._bossChallengeSpawned = true;
     const stageMult = this.stageConfig?.hpMult || 1.0;
-    const bossHp = 16800 * stageMult;
+    const bossHp = 38000 * stageMult;
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const bossArmor = Math.min(0.55, 0.15 + (this.bossChallengeTier - 1) * 0.12);
     this.enemies = [{
@@ -569,7 +569,7 @@ export class JX1DiceGame {
   _spawnEnemy(isBoss = false) {
     const stageMult = this.stageConfig?.hpMult || 1.0;
     const scale = (1 + (this.wave - 1) * 0.42) * stageMult;
-    const baseHp = isBoss ? 16800 * scale : (1250 + this.enemiesSpawnedInWave * 145) * scale;
+    const baseHp = isBoss ? 38000 * scale : (2600 + this.enemiesSpawnedInWave * 260) * scale;
     const speed = isBoss ? 34 : 54 + Math.min(22, this.wave * 2);
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
@@ -838,17 +838,23 @@ export class JX1DiceGame {
         }
       }
 
-      if (e.poisonTimer > 0) {
+      if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0) {
         e.poisonTimer -= dt;
         e.poisonTick -= dt;
         if (e.poisonTick <= 0) {
           e.poisonTick = 0.5;
-          // Mộc Độc Sát VLTK1: cộng dồn tuyến tính tối đa 10 tầng (1 cast = 1x, 10 casts = 10x)
-          const stackMult = Math.min(10, e.poisonStacks || 1);
+          // Cơ chế Cộng Dồn Tổng Độc (Poison Pool): rút dần mỗi 0.5s theo tổng độc còn lại / thời gian còn lại
+          const remainTime = Math.max(0.5, e.poisonTimer + 0.5);
+          const tickFraction = Math.min(1, 0.5 / remainTime);
+          const rawDrain = e.poisonPool * tickFraction;
+          e.poisonPool = Math.max(0, e.poisonPool - rawDrain);
+          e.poisonDps = e.poisonTimer > 0 ? (e.poisonPool / e.poisonTimer) : 0;
           const ampMult = 1 + (e.poisonAmp || 0);
-          this._damageEnemy(e, e.poisonDps * 0.5 * stackMult * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
+          this._damageEnemy(e, rawDrain * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
         }
-        if (e.poisonTimer <= 0) {
+        if (e.poisonTimer <= 0 || e.poisonPool <= 0.5) {
+          e.poisonTimer = 0;
+          e.poisonPool = 0;
           e.poisonStacks = 0;
           e.poisonDps = 0;
         }
@@ -2236,11 +2242,17 @@ export class JX1DiceGame {
   }
 
   _applyPoison(e, dps, baseDuration, skillId = null) {
-    e.poisonStacks = Math.min(10, (e.poisonStacks || 0) + 1);
-    e.poisonDps = Math.max(e.poisonDps || 0, dps);
-    if (skillId) e.poisonSourceId = skillId;
+    // Cơ chế Poison Pool:
+    // Cast 1: poisonDps * duration -> nạp vào e.poisonPool, set e.poisonTimer = duration
+    // Cast 2: cộng thêm (poisonDps * duration) vào phần e.poisonPool còn lại, làm mới e.poisonTimer = duration
     const extDur = baseDuration * (1 + (e.statusDurBonus || 0));
+    const addedPool = Math.max(0, dps * extDur);
+    e.poisonPool = Math.min(9999999, (e.poisonPool || 0) + addedPool);
     e.poisonTimer = Math.max(e.poisonTimer || 0, extDur);
+    e.poisonDps = e.poisonTimer > 0 ? (e.poisonPool / e.poisonTimer) : 0;
+    e.poisonStacks = Math.min(99, (e.poisonStacks || 0) + 1);
+    if (!e.poisonTick || e.poisonTick <= 0) e.poisonTick = 0.5;
+    if (skillId) e.poisonSourceId = skillId;
   }
 
   _damageEnemy(e, amount, color, isDot = false, attackElement = null, sourceSkillId = null) {

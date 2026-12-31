@@ -443,7 +443,7 @@ export const TALISMANS = [
     "poisonDps": 200,
     "poisonDuration": 10,
     "isPiercing": false,
-    "hitCount": 3
+    "hitCount": 1
   },
   {
     "id": "moc_skill_fly_a_m_phong_thu_c_co_t_class02",

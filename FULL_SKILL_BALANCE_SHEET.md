@@ -1,9 +1,9 @@
 # BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐÃ CÂN BẰNG)
 
+> - **Cơ chế Cộng Dồn Tổng Độc (`poisonPool`)**: Mỗi lần cast nạp thêm `poisonDps × poisonDuration` vào kho độc trên mục tiêu và **làm mới thời gian về `poisonDuration`** (VD: cast 1 nạp `200×10=2000`; sau `4s` còn `1200`; cast 2 cộng thêm `2000` -> `3200` rút đều trong `10s` mới!).
 > - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng/cast**.
-> - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương nhịp đầu; mỗi nhịp sau tự động tăng **`+15%`** cộng dồn và gây ST AoE cho quái đi vào phạm vi.
-> - `poisonDps` & `poisonDuration`: Độc sát rút **từ từ mỗi `0.5s`** (tăng mượt `+8%`/cấp, Lv.20 = `×2.52`), **cộng dồn tuyến tính tối đa 10 tầng** (`1 cast = 1x`, `10 casts = 10x`).
-> - `orbitHitDmgPct`: Sát thương các luân sau của Cửu Cung Phi Tinh (`0.75` = bằng 75% luân đầu).
+> - `dotTickIntervalMs` (`250ms` cố định) & `dotTickDmg`: Sát thương nhịp đầu; mỗi nhịp sau tự động tăng **`+15%`** cộng dồn và gây ST AoE.
+> - `orbitHitDmgPct`: Sát thương các luân sau của Cửu Cung Phi Tinh (`0.75` = 75% luân đầu).
 > - `debuffPoisonAmp`: Hệ số khuếch đại độc của **Sâu Vô Hình** (`0.5` = +50% độc ở Lv.1, tăng theo cấp).
 
 ---
@@ -202,7 +202,7 @@
   "poisonDps": 200,
   "poisonDuration": 10,
   "isPiercing": false,
-  "hitCount": 3
+  "hitCount": 1
 }
 ```
 
