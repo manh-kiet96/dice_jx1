@@ -240,36 +240,36 @@ const EQUIP_NAME_POOL = {
 };
 
 const WEAPON_IMAGES_BY_TYPE = {
-  no: [
-    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap01.png',
-    'img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap02.png',
-    'img/item/trang_bi/vukhi/no/vukhi_item_no_cap03.png'
-  ],
-  phitieu: [
-    'img/item/trang_bi/vukhi/phi_tieu_phi_dao/item_vukhi_phitieuphidao_cap01.webp',
-    'img/item/trang_bi/vukhi/phi_tieu_phi_dao/vukhi__item_vukhi_phitieu_cap02.png'
-  ],
-  dao: [
-    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_dao_cap3.png',
-    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap1.png',
-    'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap3_01.png'
-  ],
-  bong: [
-    'img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap01.webp',
-    'img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap02.webp',
-    'img/item/trang_bi/vukhi/thuong/vukhi__item_vukhi_thuong_cap2.png'
-  ],
-  kiem: [
-    'img/item/trang_bi/vukhi/kiem/item_vukhi_kiem_cap1.webp',
-    'img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap2.png'
-  ],
-  baotay: [
-    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1.png',
-    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1_01.png',
-    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap2.png',
-    'img/item/trang_bi/vukhi/Bao_tay/vu_khi_baotay_02_02.png.png',
-    'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap3_02.png'
-  ]
+  no: {
+    1: ['img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap01.png'],
+    2: ['img/item/trang_bi/vukhi/no/vukhi_item_vukhi_no_cap02.png'],
+    3: ['img/item/trang_bi/vukhi/no/vukhi_item_no_cap03.png']
+  },
+  phitieu: {
+    1: ['img/item/trang_bi/vukhi/phi_tieu_phi_dao/item_vukhi_phitieuphidao_cap01.webp'],
+    2: ['img/item/trang_bi/vukhi/phi_tieu_phi_dao/vukhi__item_vukhi_phitieu_cap02.png'],
+    3: ['img/item/trang_bi/vukhi/phi_tieu_phi_dao/vukhi__item_vukhi_phitieu_cap02.png']
+  },
+  dao: {
+    1: ['img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap1.png'],
+    2: ['img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap1.png'],
+    3: ['img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_dao_cap3.png', 'img/item/trang_bi/vukhi/dao/vukhi__item_vukhi_kiem_cap3_01.png']
+  },
+  bong: {
+    1: ['img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap01.webp'],
+    2: ['img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap02.webp', 'img/item/trang_bi/vukhi/thuong/vukhi__item_vukhi_thuong_cap2.png'],
+    3: ['img/item/trang_bi/vukhi/bong/item_vukhi_bong_cap02.webp']
+  },
+  kiem: {
+    1: ['img/item/trang_bi/vukhi/kiem/item_vukhi_kiem_cap1.webp'],
+    2: ['img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap2.png'],
+    3: ['img/item/trang_bi/vukhi/kiem/vukhi__item_vukhi_kiem_cap2.png']
+  },
+  baotay: {
+    1: ['img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1.png', 'img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap1_01.png'],
+    2: ['img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap2.png', 'img/item/trang_bi/vukhi/Bao_tay/vu_khi_baotay_02_02.png.png'],
+    3: ['img/item/trang_bi/vukhi/Bao_tay/vukhi__item_vukhi_baotay_cap3_02.png']
+  }
 };
 
 const HOANG_KIM_BOSS_WEAPONS = [
@@ -279,40 +279,47 @@ const HOANG_KIM_BOSS_WEAPONS = [
 ];
 
 const EQUIP_IMAGES = {
-  bracelet: [
-    'img/item/trang_bi/vong_tay/item_vongtay.png',
-    'img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png'
-  ],
-  ring: [
-    'img/item/trang_bi/nhan/item_nhan_bac01_01.webp',
-    'img/item/trang_bi/nhan/item_nhan_bac01_02.webp',
-    'img/item/trang_bi/nhan/item_nhan_bac01_03.webp',
-    'img/item/trang_bi/nhan/item_nhan_bac01_04.webp',
-    'img/item/trang_bi/nhan/item_nhan_bac01_05.webp',
-    'img/item/trang_bi/nhan/item_nhan_bac02_01.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_02.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_03.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_04.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_05.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_06.png',
-    'img/item/trang_bi/nhan/item_nhan_bac02_07.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_01.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_02.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_03.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_04.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_05.png',
-    'img/item/trang_bi/nhan/item_nhan_bac03_06.png'
-  ],
-  pendant: [
-    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_01.png',
-    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_02.png',
-    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_01.png',
-    'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_03.png'
-  ],
-  necklace: [
-    'img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap01_01.png',
-    'img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap02_02.png'
-  ]
+  bracelet: {
+    1: ['img/item/trang_bi/vong_tay/item_vongtay.png', 'img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png'],
+    2: ['img/item/trang_bi/vong_tay/item_vongtay.png', 'img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png'],
+    3: ['img/item/trang_bi/vong_tay/vongtay_danhcho_buff.png']
+  },
+  ring: {
+    1: [
+      'img/item/trang_bi/nhan/item_nhan_bac01_01.webp',
+      'img/item/trang_bi/nhan/item_nhan_bac01_02.webp',
+      'img/item/trang_bi/nhan/item_nhan_bac01_03.webp',
+      'img/item/trang_bi/nhan/item_nhan_bac01_04.webp',
+      'img/item/trang_bi/nhan/item_nhan_bac01_05.webp'
+    ],
+    2: [
+      'img/item/trang_bi/nhan/item_nhan_bac02_01.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_02.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_03.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_04.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_05.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_06.png',
+      'img/item/trang_bi/nhan/item_nhan_bac02_07.png'
+    ],
+    3: [
+      'img/item/trang_bi/nhan/item_nhan_bac03_01.png',
+      'img/item/trang_bi/nhan/item_nhan_bac03_02.png',
+      'img/item/trang_bi/nhan/item_nhan_bac03_03.png',
+      'img/item/trang_bi/nhan/item_nhan_bac03_04.png',
+      'img/item/trang_bi/nhan/item_nhan_bac03_05.png',
+      'img/item/trang_bi/nhan/item_nhan_bac03_06.png'
+    ]
+  },
+  pendant: {
+    1: ['img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_01.png', 'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap01_02.png'],
+    2: ['img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_01.png', 'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_03.png'],
+    3: ['img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_01.png', 'img/item/trang_bi/item_ngocboi/item_ngocboi__item_ngocboi_cap02_03.png']
+  },
+  necklace: {
+    1: ['img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap01_01.png'],
+    2: ['img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap02_02.png'],
+    3: ['img/item/trang_bi/item_daychuyen/item_daychuyen__item_daychuyen_cap02_02.png']
+  }
 };
 
 const WEAPON_SUBTYPES = ['no', 'phitieu', 'dao', 'bong', 'kiem', 'baotay'];
@@ -340,10 +347,20 @@ const BUFF_STAT_POOL = [
 ];
 
 const VALID_EQUIP_ICON_SET = new Set([
-  ...Object.values(WEAPON_IMAGES_BY_TYPE).flat(),
+  ...Object.values(WEAPON_IMAGES_BY_TYPE).flatMap(byTier => Object.values(byTier).flat()),
   ...HOANG_KIM_BOSS_WEAPONS.map(x => x.icon),
-  ...Object.values(EQUIP_IMAGES).flat()
+  ...Object.values(EQUIP_IMAGES).flatMap(byTier => Object.values(byTier).flat())
 ]);
+
+export function getTierImagesForEquip(slotKey, rarityId = 1, weaponType = 'baotay') {
+  const tier = Math.max(1, Math.min(3, rarityId || 1));
+  if (slotKey === 'weapon') {
+    const byTier = WEAPON_IMAGES_BY_TYPE[weaponType] || WEAPON_IMAGES_BY_TYPE.baotay;
+    return byTier[tier] || byTier[1] || [];
+  }
+  const byTier = EQUIP_IMAGES[slotKey] || {};
+  return byTier[tier] || byTier[1] || [];
+}
 
 export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole = 'cast') {
   if (line.noScale || line.key === 'skillLevelBonus') return 1;
@@ -366,17 +383,12 @@ export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole 
 
 export function normalizeEquipIcon(item) {
   if (!item || !item.slotKey) return item;
-  if (item.icon && VALID_EQUIP_ICON_SET.has(item.icon)) {
+  const tierImgs = getTierImagesForEquip(item.slotKey, item.rarity || 1, item.weaponType || 'baotay');
+  const isBossHk = HOANG_KIM_BOSS_WEAPONS.some(x => x.icon === item.icon);
+  if (item.icon && (tierImgs.includes(item.icon) || (isBossHk && (item.rarity || 1) >= 3))) {
     return item;
   }
-  if (item.slotKey === 'weapon') {
-    const wt = item.weaponType || 'baotay';
-    const arr = WEAPON_IMAGES_BY_TYPE[wt] || WEAPON_IMAGES_BY_TYPE.baotay;
-    item.icon = arr[Math.floor(Math.random() * arr.length)] || null;
-  } else {
-    const arr = EQUIP_IMAGES[item.slotKey] || [];
-    item.icon = arr[Math.floor(Math.random() * arr.length)] || null;
-  }
+  item.icon = tierImgs[Math.floor(Math.random() * tierImgs.length)] || null;
   return item;
 }
 
@@ -406,12 +418,14 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, 
     } else {
       weaponType = forcedWeaponType || WEAPON_SUBTYPES[Math.floor(Math.random() * WEAPON_SUBTYPES.length)];
       poolKey = weaponType;
-      imgs = WEAPON_IMAGES_BY_TYPE[weaponType] || WEAPON_IMAGES_BY_TYPE.baotay;
+      imgs = getTierImagesForEquip('weapon', rarityId, weaponType);
     }
   } else if (normalizedSlot === 'bracelet') {
     weaponType = 'vongtay';
     poolKey = 'bracelet';
-    imgs = EQUIP_IMAGES.bracelet;
+    imgs = getTierImagesForEquip('bracelet', rarityId);
+  } else {
+    imgs = getTierImagesForEquip(normalizedSlot, rarityId);
   }
 
   const names = EQUIP_NAME_POOL[poolKey] || ['Trang Bị Võ Lâm'];

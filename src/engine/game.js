@@ -302,11 +302,11 @@ export class JX1DiceGame {
         this.sp = 0;
         this.bossState = 'setup';
         this.bossTimer = 30;
-        this.slots[6].x = 246; this.slots[6].y = 485;
-        this.slots[8].x = 314; this.slots[8].y = 485;
-        this.slots[11].x = 212; this.slots[11].y = 553;
-        this.slots[12].x = 280; this.slots[12].y = 553;
-        this.slots[13].x = 348; this.slots[13].y = 553;
+        this.slots[6].x = 246; this.slots[6].y = 395;
+        this.slots[8].x = 314; this.slots[8].y = 395;
+        this.slots[11].x = 212; this.slots[11].y = 463;
+        this.slots[12].x = 280; this.slots[12].y = 463;
+        this.slots[13].x = 348; this.slots[13].y = 463;
         const deckIds = this.activeDeck || [];
         const castSlots = [6, 8];
         const buffSlots = [11, 12, 13];
@@ -345,7 +345,7 @@ export class JX1DiceGame {
       id: 'challenge_boss_' + Date.now(),
       x: CANVAS_W / 2,
       y: 56,
-      targetY: 118,
+      targetY: 220,
       isStaticBoss: true,
       dist: 0,
       hp: bossHp,
@@ -790,6 +790,7 @@ export class JX1DiceGame {
       if (e.isDummy) {
         e.hp = e.maxHp;
         e.dummyAnimElapsed = (e.dummyAnimElapsed || 0) + dt;
+        continue;
       }
       if (e.hitFlash > 0) e.hitFlash -= dt;
 
@@ -900,13 +901,13 @@ export class JX1DiceGame {
       const bAsset = this.assets.talismans[b.talismanId];
       const blv = this.skillMasteryLevels[b.talismanId] || 1;
       const bEquip = this._getSkillEquip(b.talismanId);
-      const mult = (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
+      const mult = (1 + (b.pip - 1) * 0.2 + (blv - 1) * 0.05) * (1 + (bEquip.buffPowerPct || 0));
       const dmgAdd = (bt.buffDmgPct || 0) * mult;
       const spdAdd = (bt.buffSpeedPct || 0) * mult;
-      const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15) * (1 + (bEquip.buffPowerPct || 0));
-      const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1) * (1 + (bEquip.buffPowerPct || 0));
-      const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1) * (1 + (bEquip.buffPowerPct || 0));
-      const stunAdd = bt.buffStunChance || 0;
+      const critAdd = (bt.buffCritPct || 0) * (1 + (b.pip - 1) * 0.15 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
+      const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
+      const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
+      const stunAdd = (bt.buffStunChance || 0) * (1 + (blv - 1) * 0.03);
       for (const s of this.slots) {
         const isAdjacent = Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1;
         const isBossPyramidBuff = this.bossChallengeTier > 0 && BOSS_BUFF_SLOTS.includes(b.index) && BOSS_CAST_SLOTS.includes(s.index);
@@ -1301,10 +1302,10 @@ export class JX1DiceGame {
     const mLv = lv;
     const sEquip = this._getSkillEquip(t.id);
 
-    // Buff Team: Tỏa vòng hào quang + hồi SP nếu có buffSpGain (có nhân trang bị của Buff)
+    // Buff Team: Tỏa vòng hào quang + hồi SP nếu có buffSpGain (có nhân cấp & trang bị của Buff)
     if (t.skill_type === 'buff_dice') {
       if (t.buffSpGain) {
-        const spAdd = Math.round(t.buffSpGain * (1 + (slot.pip - 1) * 0.25) * (1 + (sEquip.buffPowerPct || 0)));
+        const spAdd = Math.round(t.buffSpGain * (1 + (slot.pip - 1) * 0.25 + (mLv - 1) * 0.05) * (1 + (sEquip.buffPowerPct || 0)));
         this.sp += spAdd;
         this._addToast(slot.x, slot.y - 22, `+${spAdd} SP`, '#80d8ff');
         this._emitUI();
@@ -1349,9 +1350,10 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'debuff_enemy') {
-      // Cast Collision: cast tối đa 3 quái/Boss, mỗi hiệu ứng tồn tại 10s, hỗ trợ chồng nhiều buff quay quanh đầu quái
-      const maxTargets = t.targetCount || 3;
-      const dur = t.debuffDuration || 10.0;
+      // Cast Collision: cast tối đa 3 quái/Boss (Cấp 10: 4, Cấp 20: 5), nhân cấp kỹ năng & trang bị Buff
+      const lvMult = (1 + (lv - 1) * 0.05) * (1 + (sEquip.buffPowerPct || 0));
+      const maxTargets = lv >= 20 ? 5 : (lv >= 10 ? 4 : (t.targetCount || 3));
+      const dur = (t.debuffDuration || 10.0) + (sEquip.statusDurBonus || 0) + (lv >= 10 ? 1.5 : 0);
       const picked = inRange.slice(0, maxTargets);
       for (const e of picked) {
         if (!e.debuffs) e.debuffs = [];
@@ -1361,11 +1363,11 @@ export class JX1DiceGame {
           sheet: asset?.collision || null,
           timer: dur,
           elapsed: existing ? existing.elapsed : 0,
-          armorBreak: t.debuffArmorBreakPct || 0,
-          slowPct: t.debuffSlowPct || 0,
-          statusDurBonus: t.debuffStatusDurPct || 0,
-          dmgTakenAmp: t.debuffDmgTakenAmp || 0,
-          poisonAmp: t.debuffPoisonAmp || 0
+          armorBreak: (t.debuffArmorBreakPct || 0) * lvMult * (1 + (sEquip.debuffAmpPct || 0)),
+          slowPct: Math.min(0.75, (t.debuffSlowPct || 0) * lvMult),
+          statusDurBonus: (t.debuffStatusDurPct || 0) * lvMult,
+          dmgTakenAmp: (t.debuffDmgTakenAmp || 0) * lvMult,
+          poisonAmp: (t.debuffPoisonAmp || 0) * lvMult
         };
         if (existing) {
           Object.assign(existing, info);
@@ -1374,11 +1376,12 @@ export class JX1DiceGame {
           e.debuffs.push(info);
         }
         if (t.poisonDps) {
-          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.25), dur);
+          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.25) * (1 + (sEquip.buffPowerPct || 0)), dur);
         }
         if (t.debuffSpSteal) {
-          this.sp += t.debuffSpSteal;
-          this._addToast(e.x, e.y - 24, `+${t.debuffSpSteal} SP`, '#ffd54f');
+          const spGain = Math.round(t.debuffSpSteal * lvMult);
+          this.sp += spGain;
+          this._addToast(e.x, e.y - 24, `+${spGain} SP`, '#ffd54f');
         }
         e.debuffTimer = Math.max(e.debuffTimer, dur);
         if (asset?.collision && !e.debuffSheet) e.debuffSheet = asset.collision;
