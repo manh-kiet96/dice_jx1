@@ -291,11 +291,11 @@ export const TALISMANS = [
       "fps": 20
     },
     "collisionUnlockLv": 10,
-    "poisonDps": 90,
+    "poisonDps": 150,
     "poisonDuration": 15,
     "mirrorHalf": "use_right",
     "collisionPersistSec": 2,
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "moc_skill_360do_huye_n_a_m_tra_m_class02",
@@ -345,9 +345,9 @@ export const TALISMANS = [
     "collisionUnlockLv": 10,
     "groundBurnOnHit": true,
     "groundBurnDuration": 3,
-    "poisonDps": 60,
+    "poisonDps": 90,
     "poisonDuration": 10,
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_360do_nhie_p_ho_n_nguye_t_a_nh_class02",
@@ -445,7 +445,7 @@ export const TALISMANS = [
     "poisonDps": 25,
     "poisonDuration": 3.5,
     "isPiercing": false,
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_fly_a_m_phong_thu_c_co_t_class02",
@@ -500,9 +500,9 @@ export const TALISMANS = [
     },
     "cast3UnlockLv": 10,
     "mainCast2OffsetY": -0.2,
-    "poisonDps": 45,
-    "poisonDuration": 6,
-    "hitCount": 1
+    "poisonDps": 90,
+    "poisonDuration": 10,
+    "hitCount": 2
   },
   {
     "id": "moc_skill_fly_ba_o_vu_le_hoa_class02",
@@ -518,7 +518,7 @@ export const TALISMANS = [
     "damage": 220,
     "damageLv1": 220,
     "damageLv20": 3600,
-    "cooldown": 2.1,
+    "cooldown": 1.5,
     "speed": 590,
     "castRange": 450,
     "preCastSize": 38,
@@ -540,7 +540,7 @@ export const TALISMANS = [
     "latchDuration": 3,
     "burstDelay": 0.4,
     "burstInterval": 0.45,
-    "burstCount": 9,
+    "burstCount": 4,
     "shardSpeed": 350,
     "shardSize": 28,
     "mainCastSize": 56,
@@ -558,7 +558,7 @@ export const TALISMANS = [
     },
     "subUnlockLv": 10,
     "crispContrast": true,
-    "hitCount": 13
+    "hitCount": 6
   },
   {
     "id": "moc_skill_fly_thie_n_lie_n_tu_sa_t_class03",
@@ -574,7 +574,7 @@ export const TALISMANS = [
     "damage": 300,
     "damageLv1": 300,
     "damageLv20": 4500,
-    "cooldown": 1.5,
+    "cooldown": 1.3,
     "speed": 590,
     "castRange": 450,
     "preCastSize": 38,
@@ -610,7 +610,7 @@ export const TALISMANS = [
     },
     "crispContrast": true,
     "subUnlockLv": 10,
-    "hitCount": 13
+    "hitCount": 8
   },
   {
     "id": "moc_skill_fly_tie_u_ly_phi_ao_class01",
@@ -656,7 +656,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/fly_main_cast.png",
       "fps": 20
     },
-    "hitCount": 13
+    "hitCount": 6
   },
   {
     "id": "moc_skill_trap_ha_n_ba_ng_thi_ch_class02",
@@ -692,7 +692,7 @@ export const TALISMANS = [
     "skill_type": "trap",
     "lookAheadDist": 65,
     "trapRadius": 28,
-    "burnDuration": 3.5,
+    "burnDuration": 3,
     "trapSize": 48,
     "trapAnim": {
       "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/skill_trap.webp",
@@ -706,7 +706,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/collision_frame.png",
       "fps": 22
     },
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_trap_loa_n_hoa_n_kich_class03",
@@ -755,7 +755,7 @@ export const TALISMANS = [
       "minPixels": 180,
       "fps": 26
     },
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_trap_xuye_n_ta_m_thi_ch_class01",
@@ -801,7 +801,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/collision_frame.png",
       "fps": 22
     },
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_trap_i_a_die_m_ho_a_class02",
@@ -847,7 +847,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/collision_frame.png",
       "fps": 22
     },
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "moc_skill_trap_o_c_thi_ch_co_t_class01",
@@ -893,7 +893,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/collision_frame.png",
       "fps": 22
     },
-    "hitCount": 1
+    "hitCount": 4
   },
   {
     "id": "thuy_skill_360do_ba_ng_tung_vo_a_nh_class02",
@@ -909,7 +909,7 @@ export const TALISMANS = [
     "damage": 220,
     "damageLv1": 220,
     "damageLv20": 3600,
-    "cooldown": 0.95,
+    "cooldown": 0.8,
     "speed": 590,
     "castRange": 999,
     "preCastSize": 38,
@@ -942,7 +942,7 @@ export const TALISMANS = [
     "lv10Count": 2,
     "lv20Count": 3,
     "collisionUnlockLv": 10,
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "thuy_skill_360do_ba_ng_tu_o_c_oa_t_ky_class03",
@@ -994,7 +994,7 @@ export const TALISMANS = [
     "slowPct": 0.25,
     "slowPctLv20": 0.4,
     "slowDuration": 1.5,
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "thuy_skill_360do_kie_m_hoa_va_n_tinh_class03",
@@ -1041,7 +1041,7 @@ export const TALISMANS = [
     "lv20Count": 9,
     "ring360OnLv20": true,
     "collisionUnlockLv": 10,
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "thuy_luc_mach",
@@ -1140,7 +1140,7 @@ export const TALISMANS = [
     "lv20Count": 6,
     "collisionUnlockLv": 10,
     "randomScatter": true,
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "thuy_skill_360do_nha_t_du_o_ng_chi_class01",
@@ -1203,7 +1203,7 @@ export const TALISMANS = [
       "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/collission01.png",
       "fps": 20
     },
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "thuy_skill_fly_ba_ng_vu_la_c_tinh_class03",
@@ -1218,7 +1218,7 @@ export const TALISMANS = [
     "border": "#00bcd4",
     "damage": 300,
     "damageLv1": 300,
-    "damageLv20": 5500,
+    "damageLv20": 7000,
     "cooldown": 2.1,
     "speed": 590,
     "castRange": 450,
@@ -1362,7 +1362,7 @@ export const TALISMANS = [
     "border": "#ff3d00",
     "damage": 220,
     "damageLv1": 220,
-    "damageLv20": 3600,
+    "damageLv20": 4500,
     "cooldown": 0.95,
     "speed": 295,
     "castRange": 999,
@@ -1411,7 +1411,7 @@ export const TALISMANS = [
     "border": "#ff3d00",
     "damage": 220,
     "damageLv1": 220,
-    "damageLv20": 3600,
+    "damageLv20": 5000,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -1496,7 +1496,7 @@ export const TALISMANS = [
       "fps": 20
     },
     "mainCastSize": 108,
-    "hitCount": 1
+    "hitCount": 4
   },
   {
     "id": "hoa_skill_fly_thie_n_ngoa_i_lu_u_tinh_class_02",
@@ -1530,7 +1530,7 @@ export const TALISMANS = [
       "fps": 18
     },
     "skill_type": "fly_meteor_ground",
-    "groundDuration": 3,
+    "groundDuration": 4,
     "dotDamage": 99,
     "downSize": 64,
     "groundSize": 80,
@@ -1549,7 +1549,7 @@ export const TALISMANS = [
       "fps": 20
     },
     "mainCastSize": 108,
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "hoa_skill_fly_tho_i_so_n_ie_n_ha_i_class01",
@@ -1598,7 +1598,10 @@ export const TALISMANS = [
       "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast03.png",
       "fps": 16
     },
-    "hitCount": 1
+    "hitCount": 5,
+    "groundBurnOnCast": true,
+    "groundBurnDuration": 4,
+    "desc": "Giáng chưởng xuống mục tiêu rồi lưu lại hỏa diễm giữa đường 4s, đốt cháy liên tục kẻ địch đi qua."
   },
   {
     "id": "tho_skill_360do_cu_u_thie_n_du_o_ng_phong_class03",
@@ -1651,7 +1654,7 @@ export const TALISMANS = [
     "lv20Count": 3,
     "isPiercing": false,
     "collisionUnlockLv": 10,
-    "hitCount": 1
+    "hitCount": 3
   },
   {
     "id": "tho_skill_360do_no_lo_i_chi_class01",
@@ -1698,7 +1701,7 @@ export const TALISMANS = [
       "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/collision.png",
       "fps": 20
     },
-    "hitCount": 1
+    "hitCount": 2
   },
   {
     "id": "tho_skill_360do_va_n_kie_m_quy_to_ng_class03",
@@ -1767,7 +1770,7 @@ export const TALISMANS = [
     "damage": 220,
     "damageLv1": 220,
     "damageLv20": 3600,
-    "cooldown": 2.1,
+    "cooldown": 1.7,
     "speed": 590,
     "castRange": 280,
     "preCastSize": 38,
@@ -1812,7 +1815,7 @@ export const TALISMANS = [
         "anchorY": 0.8
       }
     ],
-    "hitCount": 3
+    "hitCount": 4
   },
   {
     "id": "tho_skill_fly_thie_n_lo_i_cha_n_nha_c_class03",
@@ -1828,7 +1831,7 @@ export const TALISMANS = [
     "damage": 300,
     "damageLv1": 300,
     "damageLv20": 5500,
-    "cooldown": 2.1,
+    "cooldown": 1.5,
     "speed": 590,
     "castRange": 280,
     "preCastSize": 38,
@@ -1879,7 +1882,7 @@ export const TALISMANS = [
         "anchorY": 0.8
       }
     ],
-    "hitCount": 3
+    "hitCount": 5
   },
   {
     "id": "tho_skill_fly_thie_n_i_a_vo_cu_c_class02",
@@ -1895,9 +1898,9 @@ export const TALISMANS = [
     "damage": 220,
     "damageLv1": 220,
     "damageLv20": 3600,
-    "cooldown": 2.1,
+    "cooldown": 1.5,
     "speed": 590,
-    "castRange": 280,
+    "castRange": 450,
     "preCastSize": 38,
     "collisionSize": 108,
     "projectileSize": 28,
@@ -1924,8 +1927,8 @@ export const TALISMANS = [
     },
     "mainCastOffsetY": -0.15,
     "groundBurnOnCast": true,
-    "groundBurnDuration": 2,
-    "hitCount": 1
+    "groundBurnDuration": 3,
+    "hitCount": 3
   },
   {
     "id": "buff_am_hanh_no_hoa",
@@ -2047,8 +2050,13 @@ export const TALISMANS = [
     },
     "buffDmgPct": 0.35,
     "buffCritPct": 0.2,
-    "desc": "+35% Công & +20% Hội Tâm cho 4 ô cạnh",
-    "hitCount": 0
+    "desc": "Giảm tốc độ di chuyển quái & có tỷ lệ 5% (+1%/cấp) mở Cổng Không Gian 5s đẩy lùi quái về sau 300 khoảng.",
+    "hitCount": 0,
+    "teleportChanceBase": 0.05,
+    "teleportChancePerLv": 0.01,
+    "teleportBackDist": 300,
+    "portalDuration": 5,
+    "slowPct": 0.25
   },
   {
     "id": "buff_hoa_son_dan",
@@ -2088,8 +2096,11 @@ export const TALISMANS = [
     },
     "buffDmgPct": 0.3,
     "buffCritPct": 0.18,
-    "desc": "+30% Công & +18% Hội Tâm cho 4 ô cạnh",
-    "hitCount": 0
+    "desc": "Giảm 30% tốc độ di chuyển kẻ địch xung quanh (hiệu ứng giảm 50% lên Boss) & +30% Công cho 4 ô cạnh.",
+    "hitCount": 0,
+    "slowPct": 0.3,
+    "bossSlowMult": 0.5,
+    "slowDuration": 3.5
   },
   {
     "id": "buff_su_tu_hong",
@@ -2169,9 +2180,9 @@ export const TALISMANS = [
       "src": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/cast_buff_team.png",
       "fps": 18
     },
-    "buffDmgPct": 0.35,
-    "buffCritPct": 0.15,
-    "desc": "+35% Công & +15% Hội Tâm cho 4 ô cạnh",
+    "buffDmgPct": 0.25,
+    "buffCritPct": 0.35,
+    "desc": "Tăng mạnh +35% Tỷ lệ Chí Mạng & +25% Công cho 4 ô cạnh.",
     "hitCount": 0
   },
   {
@@ -2250,10 +2261,11 @@ export const TALISMANS = [
       "src": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/cast_buff_team.png",
       "fps": 18
     },
-    "buffDmgPct": 0.45,
+    "buffDmgPct": 0.3,
     "buffArmorPenPct": 0.15,
-    "desc": "+45% Công & +15% Xuyên Kháng",
-    "hitCount": 0
+    "desc": "Tăng mạnh +35% Tỷ lệ Chí Mạng, +30% Công & +15% Xuyên Kháng cho 4 ô cạnh.",
+    "hitCount": 0,
+    "buffCritPct": 0.35
   },
   {
     "id": "buff_tinh_tam",
@@ -2293,8 +2305,9 @@ export const TALISMANS = [
     },
     "buffSpGain": 40,
     "buffSpeedPct": 0.18,
-    "desc": "+40 SP mỗi lần cast & +18% Tốc đánh",
-    "hitCount": 0
+    "desc": "Tăng tốc độ hồi chiêu (-22% hồi chiêu), +40 SP & +18% Tốc đánh cho 4 ô cạnh.",
+    "hitCount": 0,
+    "buffCdrPct": 0.22
   },
   {
     "id": "buff_tuy_diep",

@@ -172,6 +172,7 @@ export class JX1DiceGame {
     this.enemies = [];
     this.projectiles = [];
     this.traps = [];
+    this.teleportPortals = [];
     this.vfx = [];
     this.delayedActions = [];
     this.latchedEffects = []; // Hiệu ứng main_cast của Mộc bám vào quái 3s
@@ -892,6 +893,7 @@ export class JX1DiceGame {
       s.buffArmorPenBonus = 0;
       s.buffStatusDurBonus = 0;
       s.buffStunChance = 0;
+      s.buffCdrBonus = 0;
       s.buffTeamSheets = [];
     }
     for (const b of this.slots) {
@@ -908,6 +910,7 @@ export class JX1DiceGame {
       const penAdd = (bt.buffArmorPenPct || 0) * (1 + (b.pip - 1) * 0.1 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
       const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
       const stunAdd = (bt.buffStunChance || 0) * (1 + (blv - 1) * 0.03);
+      const cdrAdd = (bt.buffCdrPct || 0) * (1 + (b.pip - 1) * 0.1 + (blv - 1) * 0.04) * (1 + (bEquip.buffPowerPct || 0));
       for (const s of this.slots) {
         const isAdjacent = Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1;
         const isBossPyramidBuff = this.bossChallengeTier > 0 && BOSS_BUFF_SLOTS.includes(b.index) && BOSS_CAST_SLOTS.includes(s.index);
@@ -918,6 +921,7 @@ export class JX1DiceGame {
           s.buffArmorPenBonus += penAdd;
           s.buffStatusDurBonus += durAdd;
           s.buffStunChance += stunAdd;
+          s.buffCdrBonus += cdrAdd;
           if (bAsset?.mainCast && s.buffTeamSheets.length < 4 && !s.buffTeamSheets.includes(bAsset.mainCast)) {
             s.buffTeamSheets.push(bAsset.mainCast);
           }
@@ -933,7 +937,7 @@ export class JX1DiceGame {
       const t = TALISMAN_MAP[slot.talismanId];
       const lv = this.deckLevels[slot.talismanId] || 1;
       const sEquip = this._getSkillEquip(slot.talismanId);
-      const cdrFactor = Math.max(0.35, 1 - (sEquip.cdrPct || 0));
+      const cdrFactor = Math.max(0.35, 1 - (sEquip.cdrPct || 0) - (slot.buffCdrBonus || 0));
       const cdMult = cdrFactor / (1 + (slot.pip - 1) * 0.28 + (lv - 1) * 0.08 + slot.buffSpeedBonus + (sEquip.spdPct || 0));
       slot.cooldownTimer -= dt;
 
@@ -951,6 +955,24 @@ export class JX1DiceGame {
     }
     if (this.trainingMode && this.trainingCastMode === 'manual' && this._manualCastQueue > 0) {
       this._manualCastQueue = 0;
+    }
+
+    for (let i = this.teleportPortals.length - 1; i >= 0; i--) {
+      const pt = this.teleportPortals[i];
+      pt.life -= dt;
+      for (const e of this.enemies) {
+        if (!e.isStaticBoss && !e.isDummy && !pt.hitIds.has(e.id) && Math.hypot(e.x - pt.x, e.y - pt.y) <= 28 + e.radius) {
+          pt.hitIds.add(e.id);
+          e.dist = Math.max(0, e.dist - (pt.backDist || 300));
+          const pos = this.getPointAtDistance(e.dist);
+          e.x = pos.x;
+          e.y = pos.y;
+          e.slowPct = Math.max(e.slowPct || 0, 0.25);
+          e.slowTimer = Math.max(e.slowTimer || 0, 1.5);
+          this._addToast(e.x, e.y - 18, `⏪ -${pt.backDist || 300}`, '#c084fc');
+        }
+      }
+      if (pt.life <= 0) this.teleportPortals.splice(i, 1);
     }
 
     // 4. Update Traps (Loại 3: Đặt bẫy đón đầu -> cháy trên mặt đất 3-4s gây dame mọi quái đi qua)
@@ -1309,6 +1331,28 @@ export class JX1DiceGame {
         this.sp += spAdd;
         this._addToast(slot.x, slot.y - 22, `+${spAdd} SP`, '#80d8ff');
         this._emitUI();
+      }
+      if (t.teleportChanceBase && this.enemies.length > 0 && !this.trainingMode && this.bossChallengeTier <= 0) {
+        const chance = t.teleportChanceBase + (mLv - 1) * (t.teleportChancePerLv || 0.01);
+        if (Math.random() < chance && this.teleportPortals.length < 4) {
+          const targetE = this.enemies[0];
+          this.teleportPortals.push({
+            x: targetE.x,
+            y: targetE.y,
+            life: t.portalDuration || 5,
+            backDist: t.teleportBackDist || 300,
+            hitIds: new Set()
+          });
+          this._addToast(targetE.x, targetE.y - 26, '🌀 Cổng Không Gian (5s)', '#c084fc');
+        }
+      }
+      if (t.slowPct && this.enemies.length > 0) {
+        const slowBase = t.slowPct * (1 + (mLv - 1) * 0.03);
+        for (const e of this.enemies) {
+          const effSlow = e.isBoss ? slowBase * (t.bossSlowMult ?? 0.5) : slowBase;
+          e.slowPct = Math.max(e.slowPct || 0, Math.min(0.6, effSlow));
+          e.slowTimer = Math.max(e.slowTimer || 0, t.slowDuration || 3.0);
+        }
       }
       this.mergeRings.push({
         x: slot.x,
@@ -2336,6 +2380,24 @@ export class JX1DiceGame {
   }
 
   _drawTraps(ctx) {
+    if (this.teleportPortals && this.teleportPortals.length > 0) {
+      const nowSec = performance.now() / 1000;
+      for (const pt of this.teleportPortals) {
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(nowSec * 3.5);
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const trap of this.traps) {

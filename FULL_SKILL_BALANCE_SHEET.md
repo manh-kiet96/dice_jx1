@@ -1,14 +1,10 @@
-# BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐỂ CHỈNH SỬA)
+# BẢNG THÔNG SỐ CHI TIẾT TOÀN BỘ 53 KỸ NĂNG (ĐÃ CẬP NHẬT)
 
-> **Giải thích cơ chế Sát Thương, HitCount & Độc Sát (chuẩn theo code `game.js`):**
-> - **`hitCount`**: Số lần giật sát thương gốc trên **1 lần trúng mục tiêu** (VD: `hitCount: 3` -> `4500 x 3 = 13.500` tổng ST).
-> - **`poisonDps` & `poisonDuration` (Giật Độc Sát & Cộng Dồn)**:
->   - `poisonDps` là **số sát thương Độc cố định mỗi giây** (KHÔNG phải % dame tổng), tăng `+25%` mỗi cấp kỹ năng (`Lv.20` = `×5.75`).
->   - Quái bị rút độc mỗi **`0.5 giây`** (`50%` của `poisonDps` mỗi nhịp).
->   - **Cộng dồn Độc Sát**: Mỗi lần đánh trúng bồi thêm **1 tầng Độc** (`stackMult = 1 + 0.35 × (số tầng - 1)`), kết hợp **Sâu Vô Hình** sẽ nhân khuếch đại thêm!
-> - **`dotTickMs` & `latchDuration`**: Chu kỳ rút máu (`250ms` = `0.25s`/nhịp) trong suốt thời gian bám (`3s` = `12` nhịp rút, mỗi nhịp `25%` ST); giữ nguyên `250ms` ở mọi cấp, còn lượng ST mỗi nhịp tự tăng theo cấp `Lv.1 -> Lv.20`.
-> - **`burstCount`, `shardSpeed`, `shardSize`**: Số đợt bung **4 mảnh ám khí phụ** trong thời gian bám (không phải số lần giật ST chính), tốc độ bay và kích thước mảnh phụ.
-> - **`collisionPersistSec`**: Nếu quái chết sớm, hiệu ứng nổ/độc vẫn bám lại tại vị trí đó thêm `X` giây và gây ST cho quái khác đi qua.
+> **Giải thích cơ chế Sát Thương, HitCount & Độc Sát:**
+> - `hitCount`: Số lần giật sát thương gốc trên **1 lần trúng mục tiêu**.
+> - `poisonDps` & `poisonDuration`: Độc sát cố định/giây (tăng `+25%`/cấp, rút mỗi `0.5s`, cộng dồn tầng `1.25^(tầng-1)`).
+> - `teleportChanceBase`: Xác suất mở Cổng Không Gian `5s` đẩy lùi quái `300` khoảng (Càn Khôn Đại Na Di).
+> - `buffCdrPct`: Giảm thời gian hồi chiêu cho 4 ô cạnh (Tĩnh Tâm Quyết).
 
 ---
 
@@ -140,10 +136,10 @@
   "castRange": 999,
   "skill_type": "projectile_360",
   "collisionUnlockLv": 10,
-  "poisonDps": 90,
+  "poisonDps": 150,
   "poisonDuration": 15,
   "collisionPersistSec": 2,
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -162,9 +158,9 @@
   "collisionUnlockLv": 10,
   "groundBurnOnHit": true,
   "groundBurnDuration": 3,
-  "poisonDps": 60,
+  "poisonDps": 90,
   "poisonDuration": 10,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -208,7 +204,7 @@
   "poisonDps": 25,
   "poisonDuration": 3.5,
   "isPiercing": false,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -225,9 +221,9 @@
   "castRange": 450,
   "skill_type": "fly_cascade",
   "cast3UnlockLv": 10,
-  "poisonDps": 45,
-  "poisonDuration": 6,
-  "hitCount": 1
+  "poisonDps": 90,
+  "poisonDuration": 10,
+  "hitCount": 2
 }
 ```
 
@@ -239,30 +235,6 @@
   "damage": 220,
   "damageLv1": 220,
   "damageLv20": 3600,
-  "cooldown": 2.1,
-  "speed": 590,
-  "castRange": 450,
-  "skill_type": "fly_moc",
-  "dotTickMs": 250,
-  "latchDuration": 3,
-  "burstDelay": 0.4,
-  "burstInterval": 0.45,
-  "burstCount": 9,
-  "shardSpeed": 350,
-  "shardSize": 28,
-  "subUnlockLv": 10,
-  "hitCount": 13
-}
-```
-
-### Thiên Liên Tứ Sát (`Bậc 3` · `Độc Sát` · `Nỏ`)
-- **ID**: `moc_skill_fly_thie_n_lie_n_tu_sa_t_class03`
-- **Cơ chế**: Sát Thương Duy Trì (`fly_moc`)
-```json
-{
-  "damage": 300,
-  "damageLv1": 300,
-  "damageLv20": 4500,
   "cooldown": 1.5,
   "speed": 590,
   "castRange": 450,
@@ -275,7 +247,31 @@
   "shardSpeed": 350,
   "shardSize": 28,
   "subUnlockLv": 10,
-  "hitCount": 13
+  "hitCount": 6
+}
+```
+
+### Thiên Liên Tứ Sát (`Bậc 3` · `Độc Sát` · `Nỏ`)
+- **ID**: `moc_skill_fly_thie_n_lie_n_tu_sa_t_class03`
+- **Cơ chế**: Sát Thương Duy Trì (`fly_moc`)
+```json
+{
+  "damage": 300,
+  "damageLv1": 300,
+  "damageLv20": 4500,
+  "cooldown": 1.3,
+  "speed": 590,
+  "castRange": 450,
+  "skill_type": "fly_moc",
+  "dotTickMs": 250,
+  "latchDuration": 3,
+  "burstDelay": 0.4,
+  "burstInterval": 0.45,
+  "burstCount": 4,
+  "shardSpeed": 350,
+  "shardSize": 28,
+  "subUnlockLv": 10,
+  "hitCount": 8
 }
 ```
 
@@ -298,7 +294,7 @@
   "burstCount": 0,
   "shardSpeed": 350,
   "shardSize": 28,
-  "hitCount": 13
+  "hitCount": 6
 }
 ```
 
@@ -316,8 +312,8 @@
   "skill_type": "trap",
   "lookAheadDist": 65,
   "trapRadius": 28,
-  "burnDuration": 3.5,
-  "hitCount": 1
+  "burnDuration": 3,
+  "hitCount": 3
 }
 ```
 
@@ -336,7 +332,7 @@
   "lookAheadDist": 65,
   "trapRadius": 28,
   "burnDuration": 3.5,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -355,7 +351,7 @@
   "lookAheadDist": 65,
   "trapRadius": 28,
   "burnDuration": 3.5,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -374,7 +370,7 @@
   "lookAheadDist": 65,
   "trapRadius": 28,
   "burnDuration": 3.5,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -393,7 +389,7 @@
   "lookAheadDist": 65,
   "trapRadius": 28,
   "burnDuration": 3.5,
-  "hitCount": 1
+  "hitCount": 4
 }
 ```
 
@@ -409,7 +405,7 @@
   "damage": 220,
   "damageLv1": 220,
   "damageLv20": 3600,
-  "cooldown": 0.95,
+  "cooldown": 0.8,
   "speed": 590,
   "castRange": 999,
   "skill_type": "fan_straight_3",
@@ -419,7 +415,7 @@
   "lv10Count": 2,
   "lv20Count": 3,
   "collisionUnlockLv": 10,
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -445,7 +441,7 @@
   "slowPct": 0.25,
   "slowPctLv20": 0.4,
   "slowDuration": 1.5,
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -466,7 +462,7 @@
   "lv20Count": 9,
   "ring360OnLv20": true,
   "collisionUnlockLv": 10,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -489,7 +485,7 @@
   "lv20Count": 6,
   "collisionUnlockLv": 10,
   "randomScatter": true,
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -505,7 +501,7 @@
   "speed": 590,
   "castRange": 999,
   "skill_type": "projectile_360",
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -516,7 +512,7 @@
 {
   "damage": 300,
   "damageLv1": 300,
-  "damageLv20": 5500,
+  "damageLv20": 7000,
   "cooldown": 2.1,
   "speed": 590,
   "castRange": 450,
@@ -578,7 +574,7 @@
 {
   "damage": 220,
   "damageLv1": 220,
-  "damageLv20": 3600,
+  "damageLv20": 4500,
   "cooldown": 0.95,
   "speed": 295,
   "castRange": 999,
@@ -596,7 +592,7 @@
 {
   "damage": 220,
   "damageLv1": 220,
-  "damageLv20": 3600,
+  "damageLv20": 5000,
   "cooldown": 0.95,
   "speed": 590,
   "castRange": 999,
@@ -623,7 +619,7 @@
   "skill_type": "fly_meteor_ground",
   "groundDuration": 3,
   "dotDamage": 135,
-  "hitCount": 1
+  "hitCount": 4
 }
 ```
 
@@ -639,9 +635,9 @@
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_meteor_ground",
-  "groundDuration": 3,
+  "groundDuration": 4,
   "dotDamage": 99,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -657,7 +653,10 @@
   "speed": 590,
   "castRange": 450,
   "skill_type": "fly_cascade",
-  "hitCount": 1
+  "hitCount": 5,
+  "groundBurnOnCast": true,
+  "groundBurnDuration": 4,
+  "desc": "Giáng chưởng xuống mục tiêu rồi lưu lại hỏa diễm giữa đường 4s, đốt cháy liên tục kẻ địch đi qua."
 }
 ```
 
@@ -682,7 +681,7 @@
   "lv20Count": 3,
   "isPiercing": false,
   "collisionUnlockLv": 10,
-  "hitCount": 1
+  "hitCount": 3
 }
 ```
 
@@ -698,7 +697,7 @@
   "speed": 590,
   "castRange": 999,
   "skill_type": "projectile_360",
-  "hitCount": 1
+  "hitCount": 2
 }
 ```
 
@@ -731,13 +730,13 @@
   "damage": 220,
   "damageLv1": 220,
   "damageLv20": 3600,
-  "cooldown": 2.1,
+  "cooldown": 1.7,
   "speed": 590,
   "castRange": 280,
   "skill_type": "fly_triple_bolt",
   "groundDuration": 4,
   "dotDamage": 99,
-  "hitCount": 3
+  "hitCount": 4
 }
 ```
 
@@ -749,13 +748,13 @@
   "damage": 300,
   "damageLv1": 300,
   "damageLv20": 5500,
-  "cooldown": 2.1,
+  "cooldown": 1.5,
   "speed": 590,
   "castRange": 280,
   "skill_type": "fly_triple_bolt",
   "groundDuration": 4,
   "dotDamage": 135,
-  "hitCount": 3
+  "hitCount": 5
 }
 ```
 
@@ -767,13 +766,13 @@
   "damage": 220,
   "damageLv1": 220,
   "damageLv20": 3600,
-  "cooldown": 2.1,
+  "cooldown": 1.5,
   "speed": 590,
-  "castRange": 280,
+  "castRange": 450,
   "skill_type": "fly_instant",
   "groundBurnOnCast": true,
-  "groundBurnDuration": 2,
-  "hitCount": 1
+  "groundBurnDuration": 3,
+  "hitCount": 3
 }
 ```
 
@@ -836,8 +835,13 @@
   "debuffDuration": 4,
   "buffDmgPct": 0.35,
   "buffCritPct": 0.2,
-  "desc": "+35% Công & +20% Hội Tâm cho 4 ô cạnh",
-  "hitCount": 0
+  "desc": "Giảm tốc độ di chuyển quái & có tỷ lệ 5% (+1%/cấp) mở Cổng Không Gian 5s đẩy lùi quái về sau 300 khoảng.",
+  "hitCount": 0,
+  "teleportChanceBase": 0.05,
+  "teleportChancePerLv": 0.01,
+  "teleportBackDist": 300,
+  "portalDuration": 5,
+  "slowPct": 0.25
 }
 ```
 
@@ -856,8 +860,11 @@
   "debuffDuration": 4,
   "buffDmgPct": 0.3,
   "buffCritPct": 0.18,
-  "desc": "+30% Công & +18% Hội Tâm cho 4 ô cạnh",
-  "hitCount": 0
+  "desc": "Giảm 30% tốc độ di chuyển kẻ địch xung quanh (hiệu ứng giảm 50% lên Boss) & +30% Công cho 4 ô cạnh.",
+  "hitCount": 0,
+  "slowPct": 0.3,
+  "bossSlowMult": 0.5,
+  "slowDuration": 3.5
 }
 ```
 
@@ -894,9 +901,9 @@
   "damageLv20": 0,
   "cooldown": 2.2,
   "debuffDuration": 4,
-  "buffDmgPct": 0.35,
-  "buffCritPct": 0.15,
-  "desc": "+35% Công & +15% Hội Tâm cho 4 ô cạnh",
+  "buffDmgPct": 0.25,
+  "buffCritPct": 0.35,
+  "desc": "Tăng mạnh +35% Tỷ lệ Chí Mạng & +25% Công cho 4 ô cạnh.",
   "hitCount": 0
 }
 ```
@@ -933,10 +940,11 @@
   "damageLv20": 0,
   "cooldown": 2.2,
   "debuffDuration": 4,
-  "buffDmgPct": 0.45,
+  "buffDmgPct": 0.3,
   "buffArmorPenPct": 0.15,
-  "desc": "+45% Công & +15% Xuyên Kháng",
-  "hitCount": 0
+  "desc": "Tăng mạnh +35% Tỷ lệ Chí Mạng, +30% Công & +15% Xuyên Kháng cho 4 ô cạnh.",
+  "hitCount": 0,
+  "buffCritPct": 0.35
 }
 ```
 
@@ -955,8 +963,9 @@
   "debuffDuration": 4,
   "buffSpGain": 40,
   "buffSpeedPct": 0.18,
-  "desc": "+40 SP mỗi lần cast & +18% Tốc đánh",
-  "hitCount": 0
+  "desc": "Tăng tốc độ hồi chiêu (-22% hồi chiêu), +40 SP & +18% Tốc đánh cho 4 ô cạnh.",
+  "hitCount": 0,
+  "buffCdrPct": 0.22
 }
 ```
 
