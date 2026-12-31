@@ -2595,7 +2595,7 @@ export const TALISMANS = [
     },
     "debuffArmorBreakPct": 0.35,
     "debuffPoisonAmp": 0.4,
-    "poisonDps": 40,
+    "poisonDps": 0,
     "desc": "-35% Kháng & +40% Độc Sát cộng dồn (3 quái, 10s)",
     "hitCount": 0
   }

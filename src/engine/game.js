@@ -1440,9 +1440,7 @@ export class JX1DiceGame {
           if (e.debuffs.length >= 4) e.debuffs.shift();
           e.debuffs.push(info);
         }
-        if (t.poisonDps) {
-          this._applyPoison(e, t.poisonDps * (1 + (lv - 1) * 0.08) * (1 + (sEquip.buffPowerPct || 0)), dur, t.id);
-        }
+        // Toàn bộ kỹ năng Hỗ Trợ / Buff / Debuff không gây sát thương trực tiếp hay sát thương độc
         if (t.debuffSpSteal) {
           const spGain = Math.round(t.debuffSpSteal * lvMult);
           this.sp += spGain;

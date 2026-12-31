@@ -1700,7 +1700,13 @@
       extraSpecs.push(`Tầm đánh: ${rangeVal}`);
       if (t.speed) extraSpecs.push(`Tốc độ bay: ${t.speed}/s`);
       if (t.lv1Count || t.lv10Count || t.lv20Count) {
-        extraSpecs.push(`Số ${projWord}: Cấp 1 (${t.lv1Count || 1}) · Cấp 10 (${t.lv10Count || t.lv1Count || 1}) · Cấp 20 (${t.lv20Count || t.lv10Count || 1})`);
+        const c1 = t.lv1Count || 1;
+        const c10 = t.lv10Count || c1;
+        const c20 = t.lv20Count || c10;
+        const p1 = `<span style="color:#e2e8f0;font-weight:700;">Cấp 1 (${c1})</span>`;
+        const p10 = `<span style="${(unlocked && lv >= 10) ? 'color:#fcd34d;font-weight:700;' : 'color:#64748b;opacity:0.6;font-style:italic;'}">Cấp 10 (${c10})</span>`;
+        const p20 = `<span style="${(unlocked && lv >= 20) ? 'color:#fcd34d;font-weight:700;' : 'color:#64748b;opacity:0.6;font-style:italic;'}">Cấp 20 (${c20})</span>`;
+        extraSpecs.push(`Số ${projWord}: ${p1} · ${p10} · ${p20}`);
       }
       if (t.isPiercing) extraSpecs.push(`Xuyên quái: Có`);
       if (t.critChance) extraSpecs.push(`Chí mạng gốc: ${Math.round(t.critChance * 100)}% (x${t.critMult || 1.6})`);
@@ -1736,21 +1742,38 @@
       if (t.debuffSlowPct) buffSpecs.push(`Làm chậm quái: -${Math.round(t.debuffSlowPct * buffLvMult * 100)}%`);
       if (t.debuffDuration) buffSpecs.push(`Hiệu lực: ${(t.debuffDuration + (lv >= 10 ? 1.5 : 0)).toFixed(1)}s · Mục tiêu: ${lv >= 20 ? 5 : (lv >= 10 ? 4 : (t.targetCount || 3))} quái`);
       if (t.role !== 'cast') {
-        buffSpecs.push(`Mở khóa: Mỗi cấp tăng +5% hiệu lực · Cấp 10 (+1.5s & 4 mục tiêu) · Cấp 20 (5 mục tiêu)`);
+        const b10 = (unlocked && lv >= 10)
+          ? `<span style="color:#fcd34d;font-weight:700;">✓ Cấp 10 (+1.5s & 4 mục tiêu)</span>`
+          : `<span style="color:#64748b;opacity:0.6;font-style:italic;">🔒 Cấp 10 (+1.5s & 4 mục tiêu — Chưa mở)</span>`;
+        const b20 = (unlocked && lv >= 20)
+          ? `<span style="color:#fcd34d;font-weight:700;">✓ Cấp 20 (5 mục tiêu)</span>`
+          : `<span style="color:#64748b;opacity:0.6;font-style:italic;">🔒 Cấp 20 (5 mục tiêu — Chưa mở)</span>`;
+        buffSpecs.push(`Mỗi cấp tăng +5% hiệu lực · ${b10} · ${b20}`);
       }
 
       const unlockNotes = [];
-      if (t.collisionUnlockLv) unlockNotes.push(`Cấp ${t.collisionUnlockLv}: Mở nổ va chạm`);
-      if (t.subUnlockLv) unlockNotes.push(`Cấp ${t.subUnlockLv}: Mở ${projWord} phụ bung 4 hướng`);
-      if (t.cast3UnlockLv) unlockNotes.push(`Cấp ${t.cast3UnlockLv}: Mở tầng chiêu 3`);
-      if (t.lv10Count && t.lv10Count > (t.lv1Count || 1)) unlockNotes.push(`Cấp 10: Xuất ${t.lv10Count} ${projWord}`);
+      if (t.collisionUnlockLv) unlockNotes.push({ lv: t.collisionUnlockLv, text: `Cấp ${t.collisionUnlockLv}: Mở nổ va chạm` });
+      if (t.subUnlockLv) unlockNotes.push({ lv: t.subUnlockLv, text: `Cấp ${t.subUnlockLv}: Mở ${projWord} phụ bung 4 hướng` });
+      if (t.cast3UnlockLv) unlockNotes.push({ lv: t.cast3UnlockLv, text: `Cấp ${t.cast3UnlockLv}: Mở tầng chiêu 3` });
+      if (t.lv10Count && t.lv10Count > (t.lv1Count || 1)) unlockNotes.push({ lv: 10, text: `Cấp 10: Xuất ${t.lv10Count} ${projWord}` });
       if (t.id === 'tho_skill_360do_va_n_kie_m_quy_to_ng_class03') {
-        unlockNotes.push(`Cấp 20: 9 đường kiếm (mỗi kiếm còn 70% ST)`);
+        unlockNotes.push({ lv: 20, text: `Cấp 20: 9 đường kiếm (mỗi kiếm còn 70% ST)` });
       } else {
-        if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push(`Cấp 20: Xuất ${t.lv20Count} ${projWord}`);
-        if (t.ring360OnLv20) unlockNotes.push(`Cấp 20: Tối đa 20 luân & 70% ST`);
+        if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push({ lv: 20, text: `Cấp 20: Xuất ${t.lv20Count} ${projWord}` });
+        if (t.ring360OnLv20) unlockNotes.push({ lv: 20, text: `Cấp 20: Tối đa 20 luân & 70% ST` });
       }
-      if (t.unlockLv20Fan) unlockNotes.push(`Cấp 20: Xòe quạt tối đa`);
+      if (t.unlockLv20Fan) unlockNotes.push({ lv: 20, text: `Cấp 20: Xòe quạt tối đa` });
+      const unlockHtml = unlockNotes.length
+        ? `<div style="font-size:10.5px;margin-top:4px;line-height:1.45;">
+            <div style="color:#94a3b8;font-weight:700;margin-bottom:1px;">Mốc mở khóa:</div>
+            ${unlockNotes.map(u => {
+              const active = unlocked && lv >= u.lv;
+              return active
+                ? `<div style="color:#fcd34d;font-weight:700;">✓ ${u.text}</div>`
+                : `<div style="color:#64748b;opacity:0.6;font-style:italic;">🔒 ${u.text} (Chưa mở)</div>`;
+            }).join('')}
+          </div>`
+        : '';
 
       const ELEMENT_GLOW_COLORS = {
         kim: '#fde047',
@@ -1784,7 +1807,7 @@
             <div class="jx1-tip-gold">Tổng ST hiện tại: <strong>${totalDmg.toLocaleString('vi-VN')}</strong> (Cấp 20 gốc: ${d20.toLocaleString('vi-VN')}) · Tốc độ: <strong>${effInterval}s/lần</strong></div>
             <div class="jx1-tip-muted" style="font-size:10.5px;margin-top:3px;line-height:1.45;">${extraSpecs.join('<br/>')}</div>
             ${dotNotes.length ? `<div style="color:#86efac;font-size:10.5px;margin-top:3px;line-height:1.4;">• ${dotNotes.join('<br/>• ')}</div>` : ''}
-            ${unlockNotes.length ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:3px;line-height:1.4;">Mở khóa: ${unlockNotes.join(' · ')}</div>` : ''}
+            ${unlockHtml}
           </div>
         ` : `
           <div style="margin:5px 0;padding:6px 8px;background:rgba(15,23,42,0.75);border:1px solid #243248;border-radius:7px;font-size:11px;text-align:left;">
