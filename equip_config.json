@@ -1,0 +1,40 @@
+{
+  "_comment": "Cấu hình Trang Bị, Chỉ Số Max & Tỷ Lệ Rớt — Võ Lâm Bàn Cờ (JX1 Dice)",
+  "rarities": [
+    { "id": 1, "name": "Bậc 1 (Lục)", "color": "#4ade80", "statMult": 1.0, "castLines": 3, "castHiddenLines": 0, "buffLines": 3 },
+    { "id": 2, "name": "Bậc 2 (Lam)", "color": "#60a5fa", "statMult": 1.45, "castLines": 3, "castHiddenLines": 2, "buffLines": 4 },
+    { "id": 3, "name": "Bậc 3 (Tím)", "color": "#c084fc", "statMult": 1.95, "castLines": 3, "castHiddenLines": 3, "buffLines": 5 },
+    { "id": 4, "name": "Hoàng Kim", "color": "#fbbf24", "statMult": 2.45, "castLines": 3, "castHiddenLines": 3, "buffLines": 5 }
+  ],
+  "rollRangeMultiplier": { "min": 0.85, "max": 1.15, "castMainMin": 0.90, "castMainMax": 1.15 },
+  "castMainStats": [
+    { "key": "dmgPct", "label": "Sát thương (Tất cả hệ)", "unit": "%", "baseWeapon": 11, "baseOther": 6 },
+    { "key": "spdPct", "label": "Tốc độ xuất chiêu", "unit": "%", "basePendant": 9, "baseOther": 4 },
+    { "key": "cdrPct", "label": "Giảm thời gian hồi chiêu", "unit": "%", "baseAll": 3.5 }
+  ],
+  "castHiddenStats": [
+    { "key": "critPct", "label": "Tỷ lệ chí mạng", "unit": "%", "base": 5 },
+    { "key": "critDmgPct", "label": "Sát thương chí mạng", "unit": "%", "base": 18 },
+    { "key": "poisonDurSec", "label": "Thời gian thọ thương [Độc sát]", "unit": "s", "base": 0.6 },
+    { "key": "slowDurSec", "label": "Thời gian làm chậm [Băng sát]", "unit": "s", "base": 0.5 },
+    { "key": "lightningDurSec", "label": "Thời gian thọ thương [Lôi sát]", "unit": "s", "base": 0.45 },
+    { "key": "armorPenPct", "label": "Xuyên giáp mục tiêu", "unit": "%", "base": 8 }
+  ],
+  "buffStats": [
+    { "key": "buffPowerPct", "label": "Hiệu lực Hỗ trợ", "unit": "%", "base": 9 },
+    { "key": "spdPct", "label": "Tốc độ xuất chiêu Hỗ trợ", "unit": "%", "base": 7 },
+    { "key": "cdrPct", "label": "Giảm thời gian hồi chiêu", "unit": "%", "base": 5 },
+    { "key": "buffDurSec", "label": "Thời gian duy trì Hỗ trợ", "unit": "s", "base": 0.8 },
+    { "key": "debuffAmpPct", "label": "Tăng hiệu quả giảm giáp quái", "unit": "%", "base": 6 }
+  ],
+  "nguHanhActivation": {
+    "rule": "5 hệ khác nhau (Kỹ năng Công = 1/5 + Vũ Khí, Nhẫn, Ngọc Bội, Dây Chuyền mang 4 hệ còn lại = 5/5)",
+    "unlockThresholds": { "hiddenLine1": 3, "hiddenLine2": 4, "hiddenLine3": 5 }
+  },
+  "dropRates": {
+    "stageClear": { "equipTier1": 0.15, "equipTier2": 0.10, "equipTier3": 0.03, "bookTier2": 0.01, "bookTier3": 0.005 },
+    "bossNormal": { "equipTier1": 0.75, "equipTier2": 0.25 },
+    "bossElite": { "equipTier2": 0.70, "equipTier3": 0.30, "bookTier2": 0.10 },
+    "bossHoangKim": { "equipTier3": 0.65, "equipTier4HoangKim": 0.35, "bookTier3": 0.15 }
+  }
+}

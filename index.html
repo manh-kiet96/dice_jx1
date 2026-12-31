@@ -1574,14 +1574,65 @@
         ? `<div class="jx1-tip-gold" style="margin:3px 0;font-size:11px;font-weight:800;">📜 Lĩnh ngộ bí kíp bậc 3</div>`
         : '';
 
+      const skillTypeLabels = {
+        projectile_360: 'Bắn 360° định vị mục tiêu',
+        fan_straight_3: 'Quạt nhiều tia xuyên quái',
+        fly_latch: 'Giáng thẳng & bám rút máu mục tiêu',
+        fly_rain: 'Mưa chiêu rơi từ trên cao',
+        fly_ground: 'Giáng xuống & cháy trên mặt đường',
+        trap_ground: 'Đặt bẫy trên đường đi',
+        buff_dice: 'Hào quang Hỗ Trợ 4 ô xung quanh',
+        debuff_enemy: 'Nguyền rủa / Giảm giáp tối đa 3 quái'
+      };
+      const rangeVal = t.castRange ? (t.castRange >= 900 ? 'Toàn bản đồ' : `${t.castRange} px`) : 'Theo mục tiêu';
       const extraSpecs = [];
-      if (t.range) extraSpecs.push(`Tầm đánh: ${t.range}`);
-      if (t.projectileCount) extraSpecs.push(`Số tia: ${t.projectileCount}`);
-      if (t.critChance) extraSpecs.push(`Chí mạng gốc: ${Math.round(t.critChance * 100)}%`);
-      if (t.slowPct) extraSpecs.push(`Làm chậm: ${Math.round(t.slowPct * 100)}% (${t.slowDuration || 1}s)`);
-      if (t.poisonDps) extraSpecs.push(`Độc sát: ${t.poisonDps}/s (${t.poisonDuration || 3}s)`);
-      if (t.latchDuration) extraSpecs.push(`Bám mục tiêu: ${t.latchDuration}s`);
-      if (t.groundDuration) extraSpecs.push(`Tồn tại mặt đường: ${t.groundDuration}s`);
+      extraSpecs.push(`Cơ chế: ${skillTypeLabels[t.skill_type] || t.skill_type || 'Tấn công'}`);
+      extraSpecs.push(`Tầm đánh: ${rangeVal}`);
+      if (t.speed) extraSpecs.push(`Tốc độ bay: ${t.speed} px/s`);
+      if (t.lv1Count || t.lv10Count || t.lv20Count) {
+        extraSpecs.push(`Số tia: Cấp 1 (${t.lv1Count || 1}) · Cấp 10 (${t.lv10Count || t.lv1Count || 1}) · Cấp 20 (${t.lv20Count || t.lv10Count || 1})`);
+      }
+      if (t.isPiercing) extraSpecs.push(`Xuyên quái: Có`);
+      if (t.critChance) extraSpecs.push(`Chí mạng gốc: ${Math.round(t.critChance * 100)}% (x${t.critMult || 1.6})`);
+      if (t.slowPct) extraSpecs.push(`Làm chậm: ${Math.round(t.slowPct * 100)}% (${t.slowDuration || 1.5}s)`);
+
+      const dotNotes = [];
+      if (t.latchDuration) {
+        const tickMs = t.dotTickMs || 250;
+        const tickDmg = Math.round(totalDmg * (t.dotDamage || 0.25));
+        dotNotes.push(`Bám mục tiêu ${t.latchDuration}s, rút sát thương mỗi ${tickMs}ms (~${tickDmg.toLocaleString('vi-VN')} ST/nhịp)`);
+      }
+      if (t.poisonDps) {
+        dotNotes.push(`Độc sát: ${t.poisonDps}/s trong ${t.poisonDuration || 3}s`);
+      }
+      if (t.element === 'moc' && t.role === 'cast') {
+        dotNotes.push(`Hệ Mộc: Độc sát cộng dồn theo thời gian (khuếch đại mạnh khi kết hợp Sâu Vô Hình)`);
+      }
+      const gDur = t.groundDuration || t.groundBurnDuration || t.burnDuration;
+      if (gDur) dotNotes.push(`Cháy / Tồn tại mặt đường: ${gDur}s (gây ST liên tục cho quái đi qua)`);
+
+      const buffSpecs = [];
+      if (t.buffDmgPct) buffSpecs.push(`Tăng Công đồng đội: +${Math.round(t.buffDmgPct * 100)}%`);
+      if (t.buffSpeedPct) buffSpecs.push(`Tăng Tốc độ đánh: +${Math.round(t.buffSpeedPct * 100)}%`);
+      if (t.buffCritPct) buffSpecs.push(`Tăng Chí mạng: +${Math.round(t.buffCritPct * 100)}%`);
+      if (t.buffArmorPenPct) buffSpecs.push(`Tăng Xuyên giáp: +${Math.round(t.buffArmorPenPct * 100)}%`);
+      if (t.buffSpGain) buffSpecs.push(`Hồi Linh Khí: +${t.buffSpGain} SP/lần`);
+      if (t.buffStatusDurPct) buffSpecs.push(`Tăng thời gian hiệu ứng: +${Math.round(t.buffStatusDurPct * 100)}%`);
+      if (t.buffStunChance) buffSpecs.push(`Tỷ lệ choáng: ${Math.round(t.buffStunChance * 100)}%`);
+      if (t.debuffArmorBreakPct) buffSpecs.push(`Giảm giáp quái: -${Math.round(t.debuffArmorBreakPct * 100)}%`);
+      if (t.debuffDmgTakenAmp) buffSpecs.push(`Quái nhận thêm ST: +${Math.round(t.debuffDmgTakenAmp * 100)}%`);
+      if (t.debuffPoisonAmp) buffSpecs.push(`Khuếch đại Độc sát: +${Math.round(t.debuffPoisonAmp * 100)}%`);
+      if (t.debuffSlowPct) buffSpecs.push(`Làm chậm quái: -${Math.round(t.debuffSlowPct * 100)}%`);
+      if (t.debuffDuration) buffSpecs.push(`Hiệu lực lên quái: ${t.debuffDuration}s`);
+
+      const unlockNotes = [];
+      if (t.collisionUnlockLv) unlockNotes.push(`Cấp ${t.collisionUnlockLv}: Mở nổ va chạm`);
+      if (t.subUnlockLv) unlockNotes.push(`Cấp ${t.subUnlockLv}: Mở tia phụ bung 4 hướng`);
+      if (t.cast3UnlockLv) unlockNotes.push(`Cấp ${t.cast3UnlockLv}: Mở tầng chiêu 3`);
+      if (t.lv10Count && t.lv10Count > (t.lv1Count || 1)) unlockNotes.push(`Cấp 10: Bắn ${t.lv10Count} tia`);
+      if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push(`Cấp 20: Bắn ${t.lv20Count} tia`);
+      if (t.ring360OnLv20) unlockNotes.push(`Cấp 20: Tối đa 20 luân & 70% ST`);
+      if (t.unlockLv20Fan) unlockNotes.push(`Cấp 20: Xòe quạt tối đa`);
 
       const ngHtml = actInfo
         ? `<div style="margin-top:4px;font-size:10.5px;color:#fde68a;">Ngũ Hành (${actInfo.activeCount}/${actInfo.totalParts}): ${actInfo.parts.map(p => `<span style="color:${p.active ? '#fbbf24' : '#64748b'};">${p.label}</span>`).join(' · ')}</div>`
@@ -1593,18 +1644,21 @@
         <div class="jx1-tip-white" style="margin:4px 0;font-size:11.5px;">${t.desc || 'Kỹ năng đặc trưng võ lâm.'}</div>
         <div style="font-size:11px;color:#fde68a;">Cấp: <strong>${lv}/20</strong> · Mảnh: <strong style="color:${shardColor(t.classNum)};">${shards}</strong></div>
         ${t.role === 'cast' ? `
-          <div style="margin:4px 0;padding:5px 7px;background:rgba(15,23,42,0.7);border-radius:6px;font-size:11px;">
-            <div class="jx1-tip-blue">ST gốc: <strong>${baseDmg}</strong> · Cấp ${lv}: <strong>+${lvBonusDmg}</strong> · Trang bị: <strong>+${eqBonusDmg}</strong></div>
-            <div class="jx1-tip-gold">Tổng ST: <strong>${totalDmg}</strong> · Tốc độ: <strong>${effInterval}s/lần</strong></div>
-            ${extraSpecs.length ? `<div class="jx1-tip-muted" style="font-size:10.5px;margin-top:2px;">${extraSpecs.join(' · ')}</div>` : ''}
+          <div style="margin:5px 0;padding:6px 8px;background:rgba(15,23,42,0.75);border:1px solid #243248;border-radius:7px;font-size:11px;text-align:left;">
+            <div class="jx1-tip-blue">ST Cấp 1: <strong>${baseDmg.toLocaleString('vi-VN')}</strong> · Cộng cấp ${lv}: <strong>+${lvBonusDmg.toLocaleString('vi-VN')}</strong> · Trang bị: <strong>+${eqBonusDmg.toLocaleString('vi-VN')}</strong></div>
+            <div class="jx1-tip-gold">Tổng ST hiện tại: <strong>${totalDmg.toLocaleString('vi-VN')}</strong> (Cấp 20 gốc: ${d20.toLocaleString('vi-VN')}) · Tốc độ: <strong>${effInterval}s/lần</strong></div>
+            <div class="jx1-tip-muted" style="font-size:10.5px;margin-top:3px;line-height:1.45;">${extraSpecs.join('<br/>')}</div>
+            ${dotNotes.length ? `<div style="color:#86efac;font-size:10.5px;margin-top:3px;line-height:1.4;">☠️ ${dotNotes.join('<br/>• ')}</div>` : ''}
+            ${unlockNotes.length ? `<div style="color:#fcd34d;font-size:10.5px;margin-top:3px;line-height:1.4;">🔓 Mở khóa: ${unlockNotes.join(' · ')}</div>` : ''}
           </div>
         ` : `
-          <div style="margin:4px 0;padding:5px 7px;background:rgba(15,23,42,0.7);border-radius:6px;font-size:11px;">
-            <div class="jx1-tip-blue">Hiệu lực Hỗ trợ: <strong>+${Math.round((eq.buffPowerPct || 0) * 100)}%</strong> · Tốc độ: <strong>${effInterval}s/lần</strong></div>
-            ${extraSpecs.length ? `<div class="jx1-tip-muted" style="font-size:10.5px;margin-top:2px;">${extraSpecs.join(' · ')}</div>` : ''}
+          <div style="margin:5px 0;padding:6px 8px;background:rgba(15,23,42,0.75);border:1px solid #243248;border-radius:7px;font-size:11px;text-align:left;">
+            <div class="jx1-tip-blue">Hiệu lực Hỗ trợ (Trang bị): <strong>+${Math.round((eq.buffPowerPct || 0) * 100)}%</strong> · Tốc độ: <strong>${effInterval}s/lần</strong></div>
+            <div class="jx1-tip-muted" style="font-size:10.5px;margin-top:3px;line-height:1.45;">${extraSpecs.join(' · ')}</div>
+            ${buffSpecs.length ? `<div style="color:#93c5fd;font-size:10.5px;margin-top:3px;line-height:1.45;">• ${buffSpecs.join('<br/>• ')}</div>` : ''}
           </div>
         `}
-        <div style="margin-top:4px;font-size:11px;">${eqLines}${ngHtml}</div>
+        <div style="margin-top:4px;font-size:11px;text-align:left;">${eqLines}${ngHtml}</div>
         ${(eq.dmgPct || eq.spdPct || eq.cdrPct || eq.critPct || eq.critDmgPct || eq.armorPenPct || eq.buffPowerPct || eq.statusDurBonus) ? `
           <div style="margin-top:6px;padding:6px;background:rgba(16,28,44,0.85);border:1px solid #2b4466;border-radius:6px;font-size:11.5px;">
             <div style="color:#fde68a;font-weight:800;margin-bottom:2px;">📊 Tổng chỉ số cộng từ Trang bị:</div>
@@ -2435,10 +2489,48 @@
 
       const matGrid = document.getElementById('materialsGrid');
       matGrid.innerHTML = '';
+      const bookEntries = Object.entries(rpg.data.skillBooks || {}).filter(([, c]) => c > 0);
       const shardSkills = TALISMANS.filter(t => (rpg.data.skillShards[t.id] || 0) > 0);
-      if (shardSkills.length === 0) {
-        matGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:10px;">Chưa có nguyên liệu mảnh kỹ năng.</div>';
+      if (bookEntries.length === 0 && shardSkills.length === 0) {
+        matGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:10px;">Chưa có Bí Kíp hoặc mảnh kỹ năng.</div>';
       } else {
+        bookEntries.forEach(([tid, cnt]) => {
+          const t = TALISMAN_MAP[tid];
+          if (!t) return;
+          const bkIcon = t.classNum === 3 ? './img/icon/bi_kip_cap03.png' : './img/icon/bi_kip_cap2.webp';
+          const learned = !!rpg.data.unlockedSkills[tid];
+          const card = document.createElement('div');
+          card.style.gridColumn = '1 / -1';
+          card.style.padding = '7px 8px';
+          card.style.borderRadius = '8px';
+          card.style.background = 'rgba(30, 41, 59, 0.8)';
+          card.style.border = `1.5px solid ${classColor(t.classNum)}`;
+          card.style.display = 'flex';
+          card.style.alignItems = 'center';
+          card.style.justifyContent = 'space-between';
+          card.style.gap = '8px';
+          card.innerHTML = `
+            <div class="bk-info" style="display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;">
+              <img src="${bkIcon}" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;" />
+              <div style="min-width:0;">
+                <div style="font-size:11px;font-weight:800;color:${classColor(t.classNum)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Bí Kíp: ${t.name} (x${cnt})</div>
+                <div style="font-size:9.5px;color:#94a3b8;">${learned ? 'Đã lĩnh ngộ (Học để đổi +3 Mảnh)' : 'Chưa mở khóa — Nhấn Học để lĩnh ngộ'}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-rd gold bk-learn-btn" style="padding:5px 10px;font-size:11px;flex-shrink:0;">📖 Học</button>
+          `;
+          card.querySelector('.bk-info').onclick = () => showSkillModal(t, false);
+          card.querySelector('.bk-learn-btn').onclick = () => {
+            const res = rpg.learnSkillBook(tid);
+            toast(res.msg);
+            if (res.ok) {
+              sound.playSfx('reward', 0.5);
+              renderAllViews();
+            }
+          };
+          matGrid.appendChild(card);
+        });
+
         shardSkills.forEach(t => {
           const count = rpg.data.skillShards[t.id] || 0;
           const clr = shardColor(t.classNum);
@@ -2800,7 +2892,7 @@
                </div>`
             : `<div class="muted" style="margin-top:6px;">Không rớt trang bị lượt này.</div>`;
           const bkHtml = rewards.bookDrop
-            ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 LĨNH NGỘ BÍ KÍP: ${rewards.bookDrop.name}!</div>`
+            ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 NHẶT BÍ KÍP: ${rewards.bookDrop.name} <span style="font-size:10.5px;font-weight:600;color:#cbd5e1;">(Vào Hành Trang &gt; Nguyên Liệu để học!)</span></div>`
             : '';
           showResult(
             `Vượt Ải ${st.id}: ${st.name}!`,
@@ -2891,7 +2983,7 @@
             `Hạ Gục ${status.bossName}!`,
             `<div style="display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /> Nhận: <strong style="color:#fbbf24;">+${rewards.silver.toLocaleString('vi-VN')} lượng</strong></div>
              ${rewards.equipItem ? `<div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid ${rar?.color || '#fff'};border-radius:8px;background:rgba(15,23,42,0.7);">${rewards.equipItem.icon ? `<img src="./${rewards.equipItem.icon}" style="width:46px;height:46px;object-fit:contain;" />` : ''}<strong style="color:${rar?.color || '#fff'};">${rewards.equipItem.name}</strong></div>` : ''}
-             ${rewards.bookDrop ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 BÍ KÍP: ${rewards.bookDrop.name}!</div>` : ''}
+             ${rewards.bookDrop ? `<div style="color:${classColor(rewards.bookDrop.classNum)};font-weight:900;margin-top:6px;">📘 NHẶT BÍ KÍP: ${rewards.bookDrop.name} <span style="font-size:10.5px;font-weight:600;color:#cbd5e1;">(Vào Hành Trang &gt; Nguyên Liệu để học!)</span></div>` : ''}
              <hr style="border-color:#263247;margin:10px 0;">
              <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
           );

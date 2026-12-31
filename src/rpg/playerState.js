@@ -565,6 +565,7 @@ export function createNewProfile(heroName) {
     unlockedSkills: unlocked,
     skillLevels: levels,
     skillShards: shards,
+    skillBooks: {},
     skillEquipments,
     bag: [
       starterWeapon,
@@ -614,10 +615,8 @@ export class RPGStateManager {
       d.bossDaily = { date: todayStr(now), used: { 1: false, 2: false, 3: false } };
     }
     if (typeof d.tutorialSeen !== 'boolean') d.tutorialSeen = false;
-    for (const item of d.bag || []) normalizeEquipIcon(item);
-    for (const entry of d.shopPersonal?.items || []) {
-      if (entry?.item) normalizeEquipIcon(entry.item);
-    }
+    if (!d.skillBooks || typeof d.skillBooks !== 'object') d.skillBooks = {};
+    const equippedUidToSkill = {};
     for (const t of TALISMANS) {
       if (!d.skillEquipments[t.id]) {
         d.skillEquipments[t.id] = { weapon: null, ring: null, bracelet: null, pendant: null, necklace: null };
@@ -626,10 +625,29 @@ export class RPGStateManager {
           if (item) {
             normalizeEquipIcon(item);
             item.equippedTo = t.id;
-            if (!d.bag.some(x => x.uid === item.uid)) d.bag.push(item);
+            equippedUidToSkill[item.uid] = t.id;
+            const existingInBag = d.bag.find(x => x.uid === item.uid);
+            if (existingInBag) {
+              existingInBag.equippedTo = t.id;
+              normalizeEquipIcon(existingInBag);
+              d.skillEquipments[t.id][sk] = existingInBag;
+            } else {
+              d.bag.push(item);
+            }
           }
         }
       }
+    }
+    for (const item of d.bag || []) {
+      normalizeEquipIcon(item);
+      if (equippedUidToSkill[item.uid]) {
+        item.equippedTo = equippedUidToSkill[item.uid];
+      } else {
+        item.equippedTo = null;
+      }
+    }
+    for (const entry of d.shopPersonal?.items || []) {
+      if (entry?.item) normalizeEquipIcon(entry.item);
     }
     this.syncStamina(now);
     this.syncPersonalShop(now);
@@ -718,11 +736,15 @@ export class RPGStateManager {
     if (itemEntry.type === 'equip') {
       this.data.bag.push({ ...itemEntry.item, uid: `eq_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` });
     } else if (itemEntry.type === 'book') {
-      this.data.unlockedSkills[itemEntry.talismanId] = true;
-      this.data.skillShards[itemEntry.talismanId] = (this.data.skillShards[itemEntry.talismanId] || 0) + 1;
+      this.data.skillBooks[itemEntry.talismanId] = (this.data.skillBooks[itemEntry.talismanId] || 0) + 1;
     }
     this.save();
-    return { ok: true, msg: 'Mua vật phẩm thành công!' };
+    return {
+      ok: true,
+      msg: itemEntry.type === 'book'
+        ? 'Đã mua Bí Kíp! Vào Hành Trang > Nguyên Liệu để học.'
+        : 'Mua vật phẩm thành công!'
+    };
   }
 
   getSkillElementalActivation(talismanId) {
@@ -829,12 +851,38 @@ export class RPGStateManager {
     if (!eq || !eq[slotKey]) return false;
     const item = eq[slotKey];
     item.equippedTo = null;
+    for (const bItem of this.data.bag) {
+      if (bItem.uid === item.uid || (bItem.equippedTo === talismanId && bItem.slotKey === slotKey)) {
+        bItem.equippedTo = null;
+      }
+    }
     if (!this.data.bag.some(x => x.uid === item.uid)) {
       this.data.bag.push(item);
     }
     eq[slotKey] = null;
     this.save();
     return true;
+  }
+
+  learnSkillBook(talismanId) {
+    const count = this.data?.skillBooks?.[talismanId] || 0;
+    if (count <= 0) return { ok: false, msg: 'Không có Bí Kíp này trong Hành Trang!' };
+    const t = TALISMAN_MAP[talismanId];
+    if (!t) return { ok: false, msg: 'Bí Kíp không hợp lệ!' };
+
+    this.data.skillBooks[talismanId] = count - 1;
+    if (this.data.skillBooks[talismanId] <= 0) delete this.data.skillBooks[talismanId];
+
+    const alreadyUnlocked = !!this.data.unlockedSkills[talismanId];
+    if (!alreadyUnlocked) {
+      this.data.unlockedSkills[talismanId] = true;
+      this.data.skillLevels[talismanId] = Math.max(1, this.data.skillLevels[talismanId] || 1);
+      this.save();
+      return { ok: true, unlockedNew: true, msg: `Lĩnh ngộ thành công Bí Kíp: ${t.name}!` };
+    }
+    this.data.skillShards[talismanId] = (this.data.skillShards[talismanId] || 0) + 3;
+    this.save();
+    return { ok: true, unlockedNew: false, msg: `Đã lĩnh ngộ ${t.name} trước đó — chuyển hóa thành +3 Mảnh kỹ năng!` };
   }
 
   getUpgradeCost(talismanId) {
@@ -967,10 +1015,8 @@ export class RPGStateManager {
     }
     if (bookPool.length > 0) {
       const book = bookPool[Math.floor(Math.random() * bookPool.length)];
-      const wasUnlocked = !!this.data.unlockedSkills[book.id];
-      this.data.unlockedSkills[book.id] = true;
-      if (wasUnlocked) this.data.skillShards[book.id] = (this.data.skillShards[book.id] || 0) + 2;
-      bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !wasUnlocked };
+      this.data.skillBooks[book.id] = (this.data.skillBooks[book.id] || 0) + 1;
+      bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !this.data.unlockedSkills[book.id] };
     }
 
     this.save();
@@ -1094,9 +1140,8 @@ export class RPGStateManager {
       const pool = TALISMANS.filter(t => t.classNum === cfg.tier);
       if (pool.length) {
         const book = pool[Math.floor(Math.random() * pool.length)];
-        const wasUnlocked = !!this.data.unlockedSkills[book.id];
-        this.data.unlockedSkills[book.id] = true;
-        bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !wasUnlocked };
+        this.data.skillBooks[book.id] = (this.data.skillBooks[book.id] || 0) + 1;
+        bookDrop = { talismanId: book.id, name: book.name, classNum: book.classNum, isNew: !this.data.unlockedSkills[book.id] };
       }
     }
 
