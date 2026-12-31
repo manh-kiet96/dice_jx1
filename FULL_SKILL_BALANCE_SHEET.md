@@ -293,7 +293,7 @@
   "burstCount": 0,
   "shardSpeed": 350,
   "shardSize": 28,
-  "hitCount": 6,
+  "hitCount": 2,
   "dotTickIntervalMs": 250,
   "dotTickDmg": 250
 }

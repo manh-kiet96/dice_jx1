@@ -843,26 +843,29 @@ export class JX1DiceGame {
       if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0) {
         e.poisonTimer -= dt;
         e.poisonTick -= dt;
+        let tickDrain = 0;
         if (e.poisonTick <= 0) {
           e.poisonTick = 0.5;
-          // Cơ chế Cộng Dồn Tổng Độc (Poison Pool): rút dần mỗi 0.5s theo tổng độc còn lại / thời gian còn lại
+          // Cơ chế Cộng Dồn Tổng Độc (Poison Pool): gom TẤT CẢ các lần cast thành 1 lần rút duy nhất mỗi 0.5s
           const remainTime = Math.max(0.5, e.poisonTimer + 0.5);
           const tickFraction = e.poisonTimer <= 0 ? 1 : Math.min(1, 0.5 / remainTime);
           const rawDrain = e.poisonPool * tickFraction;
           e.poisonPool = Math.max(0, e.poisonPool - rawDrain);
           e.poisonDps = e.poisonTimer > 0 ? (e.poisonPool / e.poisonTimer) : 0;
-          const ampMult = 1 + (e.poisonAmp || 0);
-          this._damageEnemy(e, rawDrain * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
+          tickDrain += rawDrain;
         }
         if (e.poisonTimer <= 0 || e.poisonPool <= 0.5) {
           if (e.poisonPool > 0.5) {
-            const ampMult = 1 + (e.poisonAmp || 0);
-            this._damageEnemy(e, e.poisonPool * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null);
+            tickDrain += e.poisonPool;
           }
           e.poisonTimer = 0;
           e.poisonPool = 0;
           e.poisonStacks = 0;
           e.poisonDps = 0;
+        }
+        if (tickDrain > 0) {
+          const ampMult = 1 + (e.poisonAmp || 0);
+          this._damageEnemy(e, tickDrain * ampMult, '#78ff82', true, 'moc', e.poisonSourceId || null, true);
         }
       }
 
@@ -1399,7 +1402,7 @@ export class JX1DiceGame {
       .sort((a, b) => b.dist - a.dist);
 
     if (inRange.length === 0) return false;
-    const target = inRange[0];
+    const target = this._pickSmartTarget(inRange);
 
     // Pre-cast VFX tại ô Phù
     if (asset?.preCast) {
@@ -2265,7 +2268,41 @@ export class JX1DiceGame {
     if (skillId) e.poisonSourceId = skillId;
   }
 
-  _damageEnemy(e, amount, color, isDot = false, attackElement = null, sourceSkillId = null) {
+  _getEffectiveHp(e) {
+    if (!e || e.isDummy) return e ? e.hp : 0;
+    const poisonRem = (e.poisonTimer > 0 && (e.poisonPool || 0) > 0)
+      ? (e.poisonPool * (1 + (e.poisonAmp || 0)))
+      : 0;
+    let inFlightRaw = 0;
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i];
+      if (!p || p.targetId !== e.id || p.isShard) continue;
+      const t = TALISMAN_MAP[p.talismanId];
+      const hitCount = Math.max(1, Number(t?.hitCount || 1));
+      inFlightRaw += (p.damage || 0) * hitCount;
+      // Cộng luôn phần độc mà viên đạn đang bay tới sẽ gây ra nếu trúng đích
+      if (t?.poisonDps > 0 && t?.poisonDuration > 0) {
+        const pLv = p.lv || 1;
+        inFlightRaw += t.poisonDps * (1 + (pLv - 1) * 0.08) * t.poisonDuration * (1 + (e.statusDurBonus || 0));
+      }
+    }
+    const effArmor = Math.max(0, Math.min(0.75, (e.armor || 0) - (e.armorBreakPct || 0)));
+    const vulnMult = 1 + (e.dmgTakenAmp || 0);
+    const estIncoming = (poisonRem + inFlightRaw) * (1 - effArmor) * vulnMult;
+    return e.hp - estIncoming;
+  }
+
+  _pickSmartTarget(candidates) {
+    if (!candidates || candidates.length === 0) return null;
+    if (this.trainingMode) return candidates[0];
+    // Ưu tiên mục tiêu xa nhất chưa chắc chắn chết bởi độc rút hoặc đạn đang bay tới
+    for (const e of candidates) {
+      if (this._getEffectiveHp(e) > 0) return e;
+    }
+    return candidates[0];
+  }
+
+  _damageEnemy(e, amount, color, isDot = false, attackElement = null, sourceSkillId = null, isPoisonTick = false) {
     const sEquip = sourceSkillId ? this._getSkillEquip(sourceSkillId) : null;
     // Khắc hệ Ngũ Hành chuẩn VLTK1: khắc +30%, bị khắc -15%
     const isCounter = attackElement && ELEMENT_COUNTER[attackElement] === e.element;
@@ -2286,16 +2323,32 @@ export class JX1DiceGame {
       this._uiDirty = true;
     }
     if (!isDot) e.hitFlash = 0.05;
-    this.floatingTexts.push({
-      x: e.x + (Math.random() - 0.5) * 18,
-      y: e.y - e.radius - 6,
-      text: isCounter ? `${dmg}!` : `${dmg}`,
-      color: isCounter ? '#ffe066' : (isDot ? '#7aff87' : color),
-      life: 0.55,
-      maxLife: 0.55,
-      vy: -34,
-      size: isCounter ? 14 : (isDot ? 11 : 13)
-    });
+    if (isPoisonTick) {
+      // Gom hiển thị rút độc: chỉ giữ 1 con số độc duy nhất trên mỗi mục tiêu mỗi nhịp 0.5s
+      this.floatingTexts = this.floatingTexts.filter(ft => !(ft.poisonOwnerId === e.id));
+      this.floatingTexts.push({
+        x: e.x,
+        y: e.y - e.radius - 14,
+        text: `☠ ${dmg.toLocaleString('vi-VN')}`,
+        color: '#78ff82',
+        life: 0.65,
+        maxLife: 0.65,
+        vy: -24,
+        size: 12,
+        poisonOwnerId: e.id
+      });
+    } else {
+      this.floatingTexts.push({
+        x: e.x + (Math.random() - 0.5) * 18,
+        y: e.y - e.radius - 6,
+        text: isCounter ? `${dmg}!` : `${dmg}`,
+        color: isCounter ? '#ffe066' : (isDot ? '#7aff87' : color),
+        life: 0.55,
+        maxLife: 0.55,
+        vy: -34,
+        size: isCounter ? 14 : (isDot ? 11 : 13)
+      });
+    }
   }
 
   _onEnemyKilled(index) {
