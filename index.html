@@ -1004,7 +1004,8 @@
         </div>
         <div class="res-row" style="gap:8px;">
           <div class="res-plain" id="silverPlainBtn" title="Nhấn hoặc giữ để xem số lượng đầy đủ"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /><span id="silverVal">600 lượng</span></div>
-          <div class="res-plain" style="color:#86efac;" title="Thể lực (tốn 10/ải, hồi 5/phút)">⚡ <span id="staminaVal">150/150</span></div>
+          <div class="res-plain" style="color:#86efac;" title="Thể lực (tốn 10/ải, hồi 5 thể lực mỗi 5 phút)">⚡ <span id="staminaVal">150/150</span></div>
+          <button class="icon-btn" id="mailBtn" title="Hộp Thư &amp; Thông Báo" style="position:relative;">✉️<span id="mailUnreadBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;border-radius:999px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;line-height:14px;text-align:center;padding:0 3px;"></span></button>
           <button class="icon-btn" id="glossaryBtn" title="Giải thích thuật ngữ">?</button>
           <button class="icon-btn" id="settingsBtn" title="Cấu hình & Phòng Tập"><img src="./img/icon/tab_cau_hinh.svg" style="width:16px;height:16px;" /></button>
         </div>
@@ -1040,6 +1041,14 @@
             <div style="font-size:9px;font-weight:700;color:#fef3c7;" id="bossCornerCountdown">Đang tải...</div>
           </button>
         </div>
+        <div id="worldBossTeaserCard" style="display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:8px;border-radius:10px;border:1px solid #92400e;background:linear-gradient(90deg, rgba(69,26,3,0.65), rgba(15,23,42,0.85));cursor:pointer;">
+          <img src="./img/icon/world_boss.jpg" alt="Boss Thế Giới" style="width:42px;height:42px;border-radius:9px;object-fit:cover;border:1.5px solid #f59e0b;flex-shrink:0;" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11.5px;font-weight:900;color:#fbbf24;">🐉 Boss Thế Giới (12:00 &amp; 20:00)</div>
+            <div style="font-size:10px;color:#cbd5e1;">Đánh liên server · Thưởng Kết Liễu &amp; Top Sát Thương qua Hộp Thư</div>
+          </div>
+          <span style="font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(251,191,36,0.16);border:1px solid #f59e0b;color:#fde68a;flex-shrink:0;">Chưa ra mắt</span>
+        </div>
         <div id="stageList"></div>
       </section>
 
@@ -1069,6 +1078,10 @@
           <div class="battle-controls" id="battleControlsRow" style="grid-template-columns:auto 1fr;">
             <div class="sp-pill"><span>LINH KHÍ</span><strong id="spVal">200</strong></div>
             <button class="btn-rd primary" id="summonBtn" style="font-size:12px;padding:6px 10px;">🎲 Triệu Hồi (<span id="summonCostVal">50</span>)</button>
+          </div>
+          <div class="battle-controls" id="bossBattleControls" style="display:none;grid-template-columns:1fr 1.4fr;margin-bottom:5px;gap:6px;">
+            <button class="btn-rd" id="bossSwapCastBtn" style="font-size:11.5px;padding:7px 8px;">⚔️ Đổi 2 Ô Công</button>
+            <button class="btn-rd gold" id="bossSummonActionBtn" style="font-size:12px;padding:7px 10px;">👹 Triệu Hồi Boss (30s)</button>
           </div>
           <div class="deck-5 compact" id="deckBar"></div>
         </div>
@@ -1232,9 +1245,10 @@
     <div class="modal-box jx1-tooltip-box" style="text-align:left;max-height:82vh;overflow-y:auto;">
       <h3 style="margin:0 0 8px;color:#fbbf24;">❓ Cẩm Nang Thuật Ngữ &amp; Cơ Chế</h3>
       <div style="font-size:12px;line-height:1.65;color:#d1d5db;">
-        <p><strong style="color:#4ade80;">• Thể lực:</strong> Mỗi lượt luyện ải tốn 10 Thể lực (tối đa 150, tự hồi 5 Thể lực mỗi phút).</p>
+        <p><strong style="color:#4ade80;">• Thể lực:</strong> Mỗi lượt luyện ải / đánh Boss tốn 10 Thể lực (tối đa 150, tự hồi 5 Thể lực mỗi 5 phút).</p>
         <p><strong style="color:#fbbf24;">• Bạc (Lượng / Vạn):</strong> 10.000 lượng = 1 vạn. Nhấn hoặc giữ vào số Bạc trên thanh trạng thái để xem đầy đủ từng đơn vị.</p>
         <p><strong style="color:#60a5fa;">• Vũ Khí &amp; Vòng Tay:</strong> Kỹ năng Công gắn 4 món (Vũ Khí đúng loại, Nhẫn, Ngọc Bội, Dây Chuyền) và kích hoạt Ngũ Hành. Kỹ năng Hỗ Trợ gắn 3 món dành riêng cho Hỗ Trợ (Vòng Tay, Ngọc Bội, Dây Chuyền) không cần Ngũ Hành.</p>
+        <p><strong style="color:#fcd34d;">• Kỹ năng vốn có (+Cấp):</strong> Chỉ xuất hiện ở trang bị Bậc 3 (Tím). Tổng cộng toàn bộ trang bị chỉ cộng tối đa <strong>+4 cấp</strong> cho kỹ năng đó (không nhân theo số lượng).</p>
         <p><strong style="color:#a78bfa;">• Hiệu lực Hỗ trợ:</strong> Chỉ số dành riêng cho Kỹ năng Hỗ Trợ (Buff / Giảm giáp quái), giúp tăng sức mạnh cộng thêm cho đồng đội hoặc tăng khả năng phá giáp, làm chậm quái.</p>
         <p><strong style="color:#c084fc;">• Mảnh kỹ năng (Lục / Xanh dương / Vàng):</strong> Rơi sau khi vượt ải cho chính 5 kỹ năng mang vào trận, dùng cùng Bạc để nâng cấp (tối đa Cấp 20).</p>
         <p><strong style="color:#f87171;">• Khắc hệ Ngũ Hành:</strong> Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim — tăng 20% sát thương khi khắc hệ quái.</p>
@@ -1250,6 +1264,16 @@
       <h3 style="margin:0 0 8px;color:#fbbf24;">🗺️ Tổng Thể Bản Đồ Võ Lâm (Cấp 1x – 9x+)</h3>
       <div id="mapOverviewBody"></div>
       <button class="btn-rd" id="mapOverviewCloseBtn" style="width:100%;padding:8px;margin-top:10px;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Modal Hộp Thư & Thông Báo Sự Kiện -->
+  <div class="modal-backdrop" id="mailModal">
+    <div class="modal-box" style="text-align:left;max-height:84vh;overflow-y:auto;">
+      <h3 style="margin:0 0 4px;color:#fbbf24;">✉️ Hộp Thư &amp; Thông Báo</h3>
+      <p class="muted" style="margin:0 0 8px;font-size:11px;">Nhận thưởng sự kiện, Boss Thế Giới &amp; thông báo hệ thống.</p>
+      <div id="mailListBody"></div>
+      <button class="btn-rd" id="mailCloseBtn" style="width:100%;padding:8px;margin-top:8px;">Đóng</button>
     </div>
   </div>
 
@@ -1483,7 +1507,9 @@
       document.getElementById('trainPanel').classList.toggle('show', viewId === 'viewArena' && trainMode);
       document.getElementById('arenaWaveInfo').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'inline';
       document.getElementById('battleDock').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'block';
-      document.getElementById('battleControlsRow').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
+      const isBossMode = viewId === 'viewArena' && !trainMode && activeBossId > 0;
+      document.getElementById('battleControlsRow').style.display = (viewId === 'viewArena' && (trainMode || isBossMode)) ? 'none' : 'grid';
+      document.getElementById('bossBattleControls').style.display = isBossMode ? 'grid' : 'none';
       document.getElementById('deckBar').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
       document.getElementById('trainOverlayStats').style.display = (viewId === 'viewArena' && trainMode) ? 'block' : 'none';
       document.getElementById('trainOverlayGear').style.display = (viewId === 'viewArena' && trainMode) ? 'flex' : 'none';
@@ -1905,7 +1931,8 @@
           '📖 Hướng dẫn chỉ số Trang bị',
           `<div style="text-align:left;font-size:12px;line-height:1.55;">
             <p>• <strong>(max X%) / (max Xs)</strong>: Cho biết mức chỉ số tối đa có thể roll ra ở Bậc hiện tại của món đồ.</p>
-            <p>• <strong>Kích hoạt Ngũ Hành (5/5)</strong>: Kỹ năng Công mang 1 hệ (ví dụ <strong>Mộc</strong>) + 4 món trang bị (<em>Vũ Khí, Nhẫn, Ngọc Bội, Dây Chuyền</em>) phải mang <strong>4 hệ còn lại khác nhau</strong> (Kim, Thủy, Hỏa, Thổ) để kích mở dòng ẩn.</p>
+            <p>• <strong>Kích hoạt Ngũ Hành (5/5)</strong>: Kỹ năng Công mang 1 hệ (ví dụ <strong>Mộc</strong>) + 4 món trang bị (<em>Vũ Khí, Nhẫn, Ngọc Bội, Dây Chuyền</em>) phải mang <strong>4 hệ còn lại khác nhau</strong> (Kim, Thủy, Hỏa, Thổ) để kích mở dòng ẩn và nhận thêm <strong>+15% ST, -5% Hồi chiêu</strong>.</p>
+            <p>• <strong>Kỹ năng vốn có (+1 cấp)</strong>: Chỉ xuất hiện ở trang bị Bậc 3 (Tím). Tổng cộng từ toàn bộ trang bị chỉ cộng tối đa <strong>+4 cấp</strong> (tránh hiểu nhầm cộng dồn không giới hạn).</p>
             <p>• <strong>Trang bị Hỗ Trợ</strong>: Không cần kích Ngũ Hành.</p>
           </div>`,
           [{ label: 'Quay lại món đồ', cls: 'primary', onClick: () => showItemDetail(it, equippedSkillId, isShopPreview) }]
@@ -1945,6 +1972,12 @@
       document.getElementById('heroUidTop').textContent = `UID: ${rpg.data.uid}`;
       document.getElementById('silverVal').textContent = fmtSilver(rpg.data.silver);
       document.getElementById('staminaVal').textContent = `${stam.current}/${stam.max}`;
+      const unread = rpg.getUnreadMailCount();
+      const badge = document.getElementById('mailUnreadBadge');
+      if (badge) {
+        badge.style.display = unread > 0 ? 'inline-block' : 'none';
+        badge.textContent = String(unread);
+      }
     }
 
     function updateBossCornerCountdown() {
@@ -2212,29 +2245,41 @@
       const box = document.getElementById(containerId);
       box.innerHTML = '';
       const sp = game?.sp || 0;
+      const isBossMode = activeBossId > 0 && !isTrainingView;
       const deckIds = rpg.data ? rpg.data.deck : [];
-      deckIds.forEach((id) => {
+      deckIds.forEach((id, idx) => {
         const t = TALISMAN_MAP[id];
         if (!t) return;
-        const lv = game?.deckLevels?.[id] || 1;
-        const maxed = lv >= 5;
-        const cost = BATTLE_UPGRADE_COSTS[lv - 1] || 0;
-        const canUp = !maxed && sp >= cost;
         const div = document.createElement('div');
         div.className = 'deck-slot';
         div.style.borderColor = t.color;
-        div.innerHTML = `
-          <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
-          <div class="nm">${t.shortName}</div>
-          <button type="button" class="lv-btn ${maxed ? 'maxed' : (canUp ? 'ready' : '')}">${maxed ? 'TỐI ĐA' : `⬆️ Cấp ${lv} (${cost})`}</button>
-        `;
-        div.onclick = () => {
-          if (game && currentView === 'viewArena') {
-            sound.playSfx('upgrade', 0.4);
-            game.upgradeDeckDice(id);
-            renderDeckBar(containerId);
-          }
-        };
+        if (isBossMode) {
+          const mLv = rpg.data.skillLevels[id] || 1;
+          const eqCount = Object.values(rpg.data.skillEquipments?.[id] || {}).filter(Boolean).length;
+          div.innerHTML = `
+            <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+            <div class="nm">${t.shortName}</div>
+            <button type="button" class="lv-btn ready">${idx < 2 ? 'Công' : 'Hỗ Trợ'} · C.${mLv} (${eqCount} đồ)</button>
+          `;
+          div.onclick = () => showSkillModal(t, false);
+        } else {
+          const lv = game?.deckLevels?.[id] || 1;
+          const maxed = lv >= 5;
+          const cost = BATTLE_UPGRADE_COSTS[lv - 1] || 0;
+          const canUp = !maxed && sp >= cost;
+          div.innerHTML = `
+            <img src="${t.icon}" onerror="this.style.visibility='hidden'" />
+            <div class="nm">${t.shortName}</div>
+            <button type="button" class="lv-btn ${maxed ? 'maxed' : (canUp ? 'ready' : '')}">${maxed ? 'TỐI ĐA' : `⬆️ Cấp ${lv} (${cost})`}</button>
+          `;
+          div.onclick = () => {
+            if (game && currentView === 'viewArena') {
+              sound.playSfx('upgrade', 0.4);
+              game.upgradeDeckDice(id);
+              renderDeckBar(containerId);
+            }
+          };
+        }
         box.appendChild(div);
       });
     }
@@ -3015,6 +3060,23 @@
              <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
           );
         },
+        onBossTimeout: (progress) => {
+          sound.playSfx('reward', 0.55);
+          const partial = rpg.grantBossPartialRewards(bossId, progress);
+          renderTopBar();
+          if (partial.silver > 0) triggerRewardFloatAnimation(partial);
+          const rar = partial.equipItem ? (RARITIES.find(r => r.id === partial.equipItem.rarity) || RARITIES[0]) : null;
+          const shardsHtml = partial.deckShards.map(s => `<span style="color:${shardColor(s.classNum)};">${s.name} +${s.gain} Mảnh</span>`).join(' · ');
+          showResult(
+            `Hết 30 Giây — ${status.bossName} (${partial.progressPct}% HP)`,
+            `<div>Đã hết thời gian giao chiến! Phần thưởng theo tiến độ gây sát thương:</div>
+             <div style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /> Nhận: <strong style="color:#fbbf24;">+${partial.silver.toLocaleString('vi-VN')} lượng</strong></div>
+             <div style="margin-top:4px;font-size:11.5px;">🧩 Mảnh kỹ năng: ${shardsHtml}</div>
+             ${partial.equipItem ? `<div style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border:1px solid ${rar?.color || '#fff'};border-radius:8px;background:rgba(15,23,42,0.7);">${partial.equipItem.icon ? `<img src="./${partial.equipItem.icon}" style="width:46px;height:46px;object-fit:contain;" />` : ''}<strong style="color:${rar?.color || '#fff'};">${partial.equipItem.name}</strong></div>` : ''}
+             <hr style="border-color:#263247;margin:10px 0;">
+             <div style="font-size:11.5px;text-align:left;">${renderDamageSummaryHtml()}</div>`
+          );
+        },
         onGameOver: () => {
           rpg.markBossAttemptUsed(bossId);
           showResult('Khiêu Chiến Thất Bại', `Đã tiêu hao lượt khiêu chiến Boss hôm nay.<br/><br/>${renderDamageSummaryHtml()}`);
@@ -3062,6 +3124,43 @@
       document.getElementById('resultBody').innerHTML = html;
       document.getElementById('resultReplayBtn').style.display = activeBossId > 0 ? 'none' : 'block';
       document.getElementById('resultModal').classList.add('show');
+    }
+
+    function renderMailModalBody() {
+      const body = document.getElementById('mailListBody');
+      if (!body) return;
+      const mails = rpg.data?.mails || [];
+      if (!mails.length) {
+        body.innerHTML = '<div class="muted" style="text-align:center;padding:14px;">Hộp thư trống.</div>';
+        return;
+      }
+      body.innerHTML = '';
+      mails.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'stage-card';
+        card.style.borderColor = m.isRead ? '#334155' : '#fbbf24';
+        card.innerHTML = `
+          <div style="font-weight:800;font-size:12px;color:${m.isRead ? '#cbd5e1' : '#fbbf24'};">${m.isRead ? '' : '🔴 '}${m.title}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin:4px 0;line-height:1.45;">${m.content}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;">
+            <span style="font-size:10.5px;color:#fde68a;">${m.silver > 0 ? `🎁 Đính kèm: +${m.silver.toLocaleString('vi-VN')} lượng` : 'Thông báo hệ thống'}</span>
+            <button type="button" class="btn-rd ${m.isClaimed ? '' : 'gold'}" ${m.isClaimed ? 'disabled' : ''} style="padding:4px 10px;font-size:10.5px;">${m.isClaimed ? 'Đã nhận' : (m.silver > 0 ? 'Nhận Thưởng' : 'Đã đọc')}</button>
+          </div>
+        `;
+        const btn = card.querySelector('button');
+        if (!m.isClaimed) {
+          btn.onclick = () => {
+            const res = rpg.claimMail(m.id);
+            toast(res.msg);
+            if (res.ok) {
+              sound.playSfx('reward', 0.45);
+              renderTopBar();
+              renderMailModalBody();
+            }
+          };
+        }
+        body.appendChild(card);
+      });
     }
 
     function renderBossModalBody() {
@@ -3221,6 +3320,36 @@
         enterTrainingRoom();
       };
 
+      document.getElementById('mailBtn').onclick = () => {
+        sound.playSfx('click', 0.25);
+        renderMailModalBody();
+        document.getElementById('mailModal').classList.add('show');
+      };
+      document.getElementById('mailCloseBtn').onclick = () => document.getElementById('mailModal').classList.remove('show');
+      document.getElementById('worldBossTeaserCard').onclick = () => {
+        sound.playSfx('click', 0.25);
+        toast('Boss Thế Giới (12:00 & 20:00) — Chưa ra mắt (đang phát triển Server)!');
+      };
+      document.getElementById('bossSwapCastBtn').onclick = () => {
+        if (!game || game.bossChallengeTier <= 0 || game.bossState !== 'setup') return;
+        const s6 = game.slots[6];
+        const s8 = game.slots[8];
+        if (s6 && s8) {
+          const tmp = s6.talismanId;
+          s6.talismanId = s8.talismanId;
+          s8.talismanId = tmp;
+          s6.pulse = 0.8;
+          s8.pulse = 0.8;
+          sound.playSfx('click', 0.3);
+          toast('Đã đổi vị trí 2 ô Công!');
+        }
+      };
+      document.getElementById('bossSummonActionBtn').onclick = () => {
+        if (!game || game.bossChallengeTier <= 0 || game.bossState !== 'setup') return;
+        sound.playSfx('boss', 0.5);
+        game.summonChallengeBoss();
+      };
+
       document.getElementById('glossaryBtn').onclick = () => {
         sound.playSfx('click', 0.25);
         document.getElementById('glossaryModal').classList.add('show');
@@ -3361,9 +3490,20 @@
       game = new JX1DiceGame(canvas, initialAssets, (ui) => {
         document.getElementById('spVal').textContent = ui.trainingMode ? '∞' : ui.sp;
         document.getElementById('summonCostVal').textContent = ui.summonCost;
-        document.getElementById('waveVal').textContent = ui.wave;
-        document.getElementById('timerVal').textContent = `${ui.waveTimer}s`;
-        document.getElementById('livesVal').textContent = ui.lives;
+        if (ui.bossChallengeTier > 0) {
+          document.getElementById('arenaWaveInfo').innerHTML = ui.bossState === 'fighting'
+            ? `⏳ Còn <strong style="color:#fbbf24;">${ui.bossTimer}s</strong>`
+            : `⚔️ Xếp 2 ô Công &amp; Triệu Hồi`;
+          const sBtn = document.getElementById('bossSummonActionBtn');
+          const swBtn = document.getElementById('bossSwapCastBtn');
+          if (sBtn) {
+            sBtn.disabled = ui.bossState !== 'setup';
+            sBtn.textContent = ui.bossState === 'fighting' ? `⏳ Đang đánh (${ui.bossTimer}s)` : '👹 Triệu Hồi Boss (30s)';
+          }
+          if (swBtn) swBtn.disabled = ui.bossState !== 'setup';
+        } else {
+          document.getElementById('arenaWaveInfo').innerHTML = `Đợt <strong id="waveVal">${ui.wave}</strong> · <strong id="timerVal">${ui.waveTimer}s</strong> · ❤️ <strong id="livesVal">${ui.lives}</strong>`;
+        }
 
         if (!ui.trainingMode && currentView === 'viewArena') {
           const dk = `${ui.sp}_${JSON.stringify(ui.deckLevels)}`;

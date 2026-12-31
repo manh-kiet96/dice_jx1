@@ -325,9 +325,9 @@ const HIDDEN_CAST_LINE_POOL = [
   { key: 'burnDmgPct', label: 'Sát thương thiêu đốt [Hỏa sát - Hệ Hỏa]', unit: '%', base: 8 },
   { key: 'lightningDurSec', label: 'Thời gian thọ thương [Lôi sát - Hệ Thổ]', unit: 's', base: 0.45 },
   { key: 'stunChancePct', label: 'Tỷ lệ gây choáng [Hệ Thổ / Kim]', unit: '%', base: 4 },
-  { key: 'armorPenPct', label: 'Bỏ qua phòng thủ mục tiêu', unit: '%', base: 8 },
+  { key: 'armorPenPct', label: 'Giảm giáp / Bỏ qua phòng thủ mục tiêu', unit: '%', base: 8 },
   { key: 'bossDmgPct', label: 'Sát thương lên Thủ Lĩnh (Boss)', unit: '%', base: 10 },
-  { key: 'skillLevelBonus', label: 'Kỹ năng vốn có (Kỹ năng Công)', unit: ' cấp', base: 1, noScale: true, minRarity: 3 }
+  { key: 'skillLevelBonus', label: 'Kỹ năng vốn có (Tổng tối đa +4 cấp)', unit: ' cấp', base: 1, noScale: true, minRarity: 3 }
 ];
 
 const BUFF_STAT_POOL = [
@@ -346,7 +346,7 @@ const VALID_EQUIP_ICON_SET = new Set([
 ]);
 
 export function getEquipLineMax(line, rarityId = 1, slotKey = 'weapon', forRole = 'cast') {
-  if (line.noScale || line.key === 'skillLevelBonus') return rarityId >= 4 ? 2 : 1;
+  if (line.noScale || line.key === 'skillLevelBonus') return 1;
   const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
   const m = r.mult;
   if (forRole === 'buff') {
@@ -453,7 +453,7 @@ export function createEquipment(slotKey, rarityId = 1, forcedWeaponType = null, 
       hiddenPicks.forEach((h, hIdx) => {
         let val;
         if (h.noScale) {
-          val = rarityId >= 4 ? (Math.random() < 0.35 ? 2 : 1) : 1;
+          val = 1;
         } else {
           val = h.unit === 's' ? +(h.base * m * (0.85 + Math.random() * 0.3)).toFixed(2) : Math.round(h.base * m * (0.85 + Math.random() * 0.3));
         }
@@ -600,6 +600,18 @@ export function createNewProfile(heroName) {
     skillLevels: levels,
     skillShards: shards,
     skillBooks: {},
+    mails: [
+      {
+        id: 'mail_welcome_wb',
+        type: 'event_notice',
+        title: 'Thông Báo: Sự Kiện Boss Thế Giới Sắp Ra Mắt',
+        content: 'Hiệp khách thân mến! Tính năng Boss Thế Giới (12:00 & 20:00 mỗi ngày) cùng phần thưởng Hoàng Kim đang được hoàn thiện. Toàn bộ phần thưởng Top Sát Thương & Kết Liễu sau này sẽ được gửi trực tiếp tại Hộp Thư này!',
+        silver: 500,
+        isRead: false,
+        isClaimed: false,
+        createdAt: now
+      }
+    ],
     skillEquipments,
     bag: [
       starterWeapon,
@@ -650,6 +662,20 @@ export class RPGStateManager {
     }
     if (typeof d.tutorialSeen !== 'boolean') d.tutorialSeen = false;
     if (!d.skillBooks || typeof d.skillBooks !== 'object') d.skillBooks = {};
+    if (!Array.isArray(d.mails)) {
+      d.mails = [
+        {
+          id: 'mail_welcome_wb',
+          type: 'event_notice',
+          title: 'Thông Báo: Sự Kiện Boss Thế Giới Sắp Ra Mắt',
+          content: 'Hiệp khách thân mến! Tính năng Boss Thế Giới (12:00 & 20:00 mỗi ngày) cùng phần thưởng Hoàng Kim đang được hoàn thiện. Toàn bộ phần thưởng Top Sát Thương & Kết Liễu sau này sẽ được gửi trực tiếp tại Hộp Thư này!',
+          silver: 500,
+          isRead: false,
+          isClaimed: false,
+          createdAt: now
+        }
+      ];
+    }
     const equippedUidToSkill = {};
     for (const t of TALISMANS) {
       if (!d.skillEquipments[t.id]) {
@@ -1169,7 +1195,7 @@ export class RPGStateManager {
     this.data.silver += cfg.rewardSilver;
 
     const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
-    const rarity = cfg.tier === 3 ? (Math.random() < 0.35 ? 4 : 3) : (cfg.tier === 2 ? (Math.random() < 0.3 ? 3 : 2) : (Math.random() < 0.25 ? 2 : 1));
+    const rarity = cfg.tier === 3 ? 3 : (cfg.tier === 2 ? (Math.random() < 0.3 ? 3 : 2) : (Math.random() < 0.25 ? 2 : 1));
     const equipItem = createEquipment(slot, rarity, null, cfg.tier === 3);
     this.data.bag.push(equipItem);
 
@@ -1198,6 +1224,52 @@ export class RPGStateManager {
       deckShards,
       bookDrop
     };
+  }
+
+  grantBossPartialRewards(bossId, progressRatio = 0) {
+    const cfg = BOSS_CHALLENGES.find(b => b.id === bossId) || BOSS_CHALLENGES[0];
+    this.markBossAttemptUsed(cfg.id);
+    const pct = Math.max(0.05, Math.min(0.99, progressRatio));
+    const silverGain = Math.max(80, Math.round(cfg.rewardSilver * pct * 0.75));
+    this.data.silver += silverGain;
+
+    let equipItem = null;
+    if (pct >= 0.35 && Math.random() < pct * 0.65) {
+      const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)].key;
+      const rarity = cfg.tier === 3 ? (pct >= 0.7 ? 3 : 2) : (cfg.tier === 2 ? 2 : 1);
+      equipItem = createEquipment(slot, rarity, null, false);
+      this.data.bag.push(equipItem);
+    }
+
+    const deckShards = [];
+    const shardGain = pct >= 0.5 ? (cfg.tier >= 2 ? 2 : 1) : 1;
+    for (const tid of this.data.deck) {
+      this.data.skillShards[tid] = (this.data.skillShards[tid] || 0) + shardGain;
+      const t = TALISMAN_MAP[tid];
+      if (t) deckShards.push({ id: tid, name: t.shortName, classNum: t.classNum || 1, gain: shardGain });
+    }
+    this.save();
+    return { silver: silverGain, equipItem, deckShards, progressPct: Math.round(pct * 100) };
+  }
+
+  getUnreadMailCount() {
+    return (this.data?.mails || []).filter(m => !m.isRead || (!m.isClaimed && m.silver > 0)).length;
+  }
+
+  markMailRead(mailId) {
+    const m = (this.data?.mails || []).find(x => x.id === mailId);
+    if (m) { m.isRead = true; this.save(); }
+  }
+
+  claimMail(mailId) {
+    const m = (this.data?.mails || []).find(x => x.id === mailId);
+    if (!m) return { ok: false, msg: 'Không tìm thấy thư!' };
+    m.isRead = true;
+    if (m.isClaimed) return { ok: false, msg: 'Đã nhận thưởng thư này rồi!' };
+    m.isClaimed = true;
+    if (m.silver > 0) this.data.silver += m.silver;
+    this.save();
+    return { ok: true, msg: m.silver > 0 ? `Đã nhận +${m.silver.toLocaleString('vi-VN')} lượng từ Hộp Thư!` : 'Đã đọc thư!' };
   }
 
   sellEquipFromBag(uid) {

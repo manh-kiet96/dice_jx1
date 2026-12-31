@@ -24,6 +24,9 @@ const BOARD_Y = 235;
 const TRAINING_CAST_SLOT = 12;
 const TRAINING_BUFF_SLOTS = [7, 11, 13];
 const TRAINING_ACTIVE_SLOTS = new Set([7, 11, 12, 13]);
+const BOSS_CAST_SLOTS = [6, 8];
+const BOSS_BUFF_SLOTS = [11, 12, 13];
+const BOSS_ACTIVE_SLOTS = new Set([6, 8, 11, 12, 13]);
 
 const UPGRADE_COSTS = [100, 200, 400, 700, 0]; // LV 1 -> MAX (5)
 const ELEMENTS = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
@@ -101,6 +104,10 @@ export class JX1DiceGame {
     this._manualCastQueue = 0;
     this.stageConfig = null;
     this.stageCompleted = false;
+    this.bossChallengeTier = 0;
+    this.bossState = 'idle'; // 'idle' | 'setup' | 'fighting' | 'done'
+    this.bossTimer = 30;
+    this.onBossTimeout = null;
     this.activeDeck = DECK_TALISMANS.map(t => t.id);
     this.onStageComplete = null;
     this.onGameOver = null;
@@ -183,6 +190,9 @@ export class JX1DiceGame {
     const selSlot = this.selectedSlotIndex != null ? this.slots[this.selectedSlotIndex] : null;
     this.onUIUpdate({
       trainingMode: this.trainingMode,
+      bossChallengeTier: this.bossChallengeTier || 0,
+      bossState: this.bossState || 'idle',
+      bossTimer: Math.max(0, Math.ceil(this.bossTimer || 0)),
       sp: Math.floor(this.sp),
       summonCost: this.summonCost,
       lives: this.lives,
@@ -254,6 +264,7 @@ export class JX1DiceGame {
     bossChallengeTier = 0,
     onStageComplete = null,
     onGameOver = null,
+    onBossTimeout = null,
     onElementCast = null
   } = {}) {
     this.reset();
@@ -264,6 +275,7 @@ export class JX1DiceGame {
     this.stageCompleted = false;
     this.onStageComplete = onStageComplete;
     this.onGameOver = onGameOver;
+    this.onBossTimeout = onBossTimeout;
     this.onElementCast = onElementCast;
     if (activeDeck && activeDeck.length > 0) {
       this.activeDeck = [...activeDeck];
@@ -286,11 +298,82 @@ export class JX1DiceGame {
       this.waveTimer = 16;
       this.spawnTimer = 0.8;
       if (this.bossChallengeTier > 0) {
-        this._spawnEnemy(true);
-        this._bossChallengeSpawned = true;
-        this._addToast(CANVAS_W / 2, 110, `KHIÊU CHIẾN BOSS BẬC ${this.bossChallengeTier}!`, '#fbbf24');
+        // Phòng Đánh Boss: 5 ô Kim Tự Tháp (2 Công phía trước, 3 Buff phía sau), không SP/roll
+        this.sp = 0;
+        this.bossState = 'setup';
+        this.bossTimer = 30;
+        this.slots[6].x = 246; this.slots[6].y = 485;
+        this.slots[8].x = 314; this.slots[8].y = 485;
+        this.slots[11].x = 212; this.slots[11].y = 553;
+        this.slots[12].x = 280; this.slots[12].y = 553;
+        this.slots[13].x = 348; this.slots[13].y = 553;
+        const deckIds = this.activeDeck || [];
+        const castSlots = [6, 8];
+        const buffSlots = [11, 12, 13];
+        castSlots.forEach((sIdx, i) => {
+          const id = deckIds[i];
+          if (id && TALISMAN_MAP[id]) {
+            this.slots[sIdx].talismanId = id;
+            this.slots[sIdx].pip = 1;
+            this.slots[sIdx].cooldownTimer = 0.05;
+          }
+        });
+        buffSlots.forEach((sIdx, i) => {
+          const id = deckIds[2 + i];
+          if (id && TALISMAN_MAP[id]) {
+            this.slots[sIdx].talismanId = id;
+            this.slots[sIdx].pip = 1;
+            this.slots[sIdx].cooldownTimer = 0.02;
+          }
+        });
+        this._addToast(CANVAS_W / 2, 110, `Sắp xếp 2 ô Công & bấm Triệu Hồi Boss!`, '#fbbf24');
       }
     }
+    this._emitUI();
+  }
+
+  summonChallengeBoss() {
+    if (this.bossChallengeTier <= 0 || this.bossState !== 'setup') return;
+    this.bossState = 'fighting';
+    this.bossTimer = 30;
+    this._bossChallengeSpawned = true;
+    const stageMult = this.stageConfig?.hpMult || 1.0;
+    const bossHp = 4200 * stageMult;
+    const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
+    const bossArmor = Math.min(0.55, 0.15 + (this.bossChallengeTier - 1) * 0.12);
+    this.enemies = [{
+      id: 'challenge_boss_' + Date.now(),
+      x: CANVAS_W / 2,
+      y: 56,
+      targetY: 118,
+      isStaticBoss: true,
+      dist: 0,
+      hp: bossHp,
+      maxHp: bossHp,
+      armor: bossArmor,
+      element,
+      speed: 0,
+      radius: 28,
+      isBoss: true,
+      bossTier: this.bossChallengeTier,
+      spReward: 0,
+      slowTimer: 0,
+      slowPct: 0,
+      poisonTimer: 0,
+      poisonDps: 0,
+      poisonTick: 0,
+      poisonStacks: 0,
+      poisonAmp: 0,
+      statusDurBonus: 0,
+      dmgTakenAmp: 0,
+      debuffTimer: 0,
+      armorBreakPct: 0,
+      debuffSheet: null,
+      debuffElapsed: 0,
+      debuffs: [],
+      hitFlash: 0
+    }];
+    this._addToast(CANVAS_W / 2, 145, `BOSS XUẤT HIỆN — 30 GIÂY!`, '#ff5c7a');
     this._emitUI();
   }
 
@@ -427,6 +510,14 @@ export class JX1DiceGame {
     const toLoad = [castId, ...buffIds].filter(Boolean);
     await Promise.all(toLoad.map(id => loadTalismanEntry(this.assets, TALISMAN_MAP[id])));
 
+    // Đẩy 4 ô _|_ xuống sát đáy (cách cạnh dưới 50px)
+    const bottomY = CANVAS_H - 50 - SLOT_SIZE / 2; // 621
+    const topY = bottomY - (SLOT_SIZE + SLOT_GAP); // 553
+    this.slots[7].x = CANVAS_W / 2; this.slots[7].y = topY;
+    this.slots[11].x = CANVAS_W / 2 - (SLOT_SIZE + SLOT_GAP); this.slots[11].y = bottomY;
+    this.slots[12].x = CANVAS_W / 2; this.slots[12].y = bottomY;
+    this.slots[13].x = CANVAS_W / 2 + (SLOT_SIZE + SLOT_GAP); this.slots[13].y = bottomY;
+
     for (const s of this.slots) {
       s.talismanId = null;
       s.pip = 0;
@@ -560,6 +651,27 @@ export class JX1DiceGame {
       const fromSlot = this.slots[this.dragState.fromIndex];
       const toSlot = findSlot(this.dragState.x, this.dragState.y);
 
+      if (this.bossChallengeTier > 0) {
+        // Trong phòng Boss: chỉ cho hoán đổi vị trí 2 ô Công phía trước khi đang setup
+        if (
+          this.bossState === 'setup' &&
+          toSlot &&
+          toSlot.index !== fromSlot.index &&
+          BOSS_CAST_SLOTS.includes(fromSlot.index) &&
+          BOSS_CAST_SLOTS.includes(toSlot.index)
+        ) {
+          const tmpId = fromSlot.talismanId;
+          fromSlot.talismanId = toSlot.talismanId;
+          toSlot.talismanId = tmpId;
+          fromSlot.pulse = 0.8;
+          toSlot.pulse = 0.8;
+          this._addToast(toSlot.x, toSlot.y - 24, 'Đã đổi vị trí Công!', '#38bdf8');
+          this._emitUI();
+        }
+        this.dragState = null;
+        return;
+      }
+
       if (
         toSlot &&
         toSlot.index !== fromSlot.index &&
@@ -613,10 +725,25 @@ export class JX1DiceGame {
     // 1. Wave & Spawn
     if (this.stageConfig && !this.trainingMode) {
       if (this.bossChallengeTier > 0) {
-        if (this._bossChallengeSpawned && this.enemies.length === 0 && !this.stageCompleted) {
-          this.stageCompleted = true;
-          this.paused = true;
-          if (this.onStageComplete) this.onStageComplete(this.stageConfig);
+        if (this.bossState === 'fighting' && !this.stageCompleted) {
+          if (this._bossChallengeSpawned && this.enemies.length === 0) {
+            this.bossState = 'done';
+            this.stageCompleted = true;
+            this.paused = true;
+            if (this.onStageComplete) this.onStageComplete(this.stageConfig);
+          } else {
+            this.bossTimer -= dt;
+            this._uiDirty = true;
+            if (this.bossTimer <= 0) {
+              this.bossTimer = 0;
+              this.bossState = 'done';
+              this.stageCompleted = true;
+              this.paused = true;
+              const boss = this.enemies[0];
+              const progress = boss ? Math.max(0, Math.min(1, (boss.maxHp - boss.hp) / boss.maxHp)) : 0;
+              if (this.onBossTimeout) this.onBossTimeout(progress);
+            }
+          }
         }
       } else if (this.wave > this.stageConfig.waves) {
         if (this.enemies.length === 0 && !this.stageCompleted) {
@@ -732,6 +859,12 @@ export class JX1DiceGame {
 
       const effSpeed = e.speed * (1 - e.slowPct);
       e.dist += effSpeed * dt;
+      if (e.isStaticBoss) {
+        if (e.y < (e.targetY || 118)) {
+          e.y = Math.min(e.targetY || 118, e.y + 72 * dt);
+        }
+        continue;
+      }
       const pos = this.getPointAtDistance(e.dist);
       e.x = pos.x;
       e.y = pos.y;
@@ -775,7 +908,9 @@ export class JX1DiceGame {
       const durAdd = (bt.buffStatusDurPct || 0) * (1 + (b.pip - 1) * 0.1) * (1 + (bEquip.buffPowerPct || 0));
       const stunAdd = bt.buffStunChance || 0;
       for (const s of this.slots) {
-        if (s.index !== b.index && s.talismanId && (Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1)) {
+        const isAdjacent = Math.abs(s.row - b.row) + Math.abs(s.col - b.col) === 1;
+        const isBossPyramidBuff = this.bossChallengeTier > 0 && BOSS_BUFF_SLOTS.includes(b.index) && BOSS_CAST_SLOTS.includes(s.index);
+        if (s.index !== b.index && s.talismanId && (isAdjacent || isBossPyramidBuff)) {
           s.buffDmgBonus += dmgAdd;
           s.buffSpeedBonus += spdAdd;
           s.buffCritBonus += critAdd;
@@ -2090,7 +2225,7 @@ export class JX1DiceGame {
   }
 
   _drawMap(ctx) {
-    const cacheKey = `${this.trainingMode ? 1 : 0}_${this.assets.bg ? 1 : 0}`;
+    const cacheKey = `${this.trainingMode ? 1 : 0}_${this.bossChallengeTier > 0 ? 1 : 0}_${this.assets.bg ? 1 : 0}`;
     if (typeof document !== 'undefined') {
       if (this._staticMapCanvas && this._staticMapKey === cacheKey) {
         ctx.drawImage(this._staticMapCanvas, 0, 0);
@@ -2129,6 +2264,10 @@ export class JX1DiceGame {
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
     if (this.trainingMode) return;
+    if (this.bossChallengeTier > 0) {
+      this._drawPortal(ctx, CANVAS_W / 2, 56, '#ff5470', 'BOSS');
+      return;
+    }
 
     // Đường đi của quái
     ctx.save();
@@ -2212,7 +2351,7 @@ export class JX1DiceGame {
 
   _drawBoard(ctx) {
     // Khung nền bàn cờ (ẩn khung 3x5 khi đang ở Phòng Tập hình _|_)
-    if (!this.trainingMode) {
+    if (!this.trainingMode && this.bossChallengeTier <= 0) {
       ctx.save();
       ctx.fillStyle = 'rgba(12, 16, 22, 0.78)';
       ctx.strokeStyle = 'rgba(96, 130, 150, 0.35)';
@@ -2228,6 +2367,7 @@ export class JX1DiceGame {
 
     for (const slot of this.slots) {
       if (this.trainingMode && !TRAINING_ACTIVE_SLOTS.has(slot.index)) continue;
+      if (this.bossChallengeTier > 0 && !BOSS_ACTIVE_SLOTS.has(slot.index)) continue;
       const isValidMergeTarget =
         dragFrom &&
         slot.index !== dragFrom.index &&
