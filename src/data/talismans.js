@@ -19,7 +19,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 50,
-    "icon": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/icon_dice.webp",
+    "icon": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -27,18 +27,18 @@ export const TALISMANS = [
     },
     "inDeck": true,
     "preCast": {
-      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/pre_cast.png",
+      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/pre_cast.png",
       "fps": 18
     },
     "slowPct": 0.25,
     "slowDuration": 1.5,
     "projectile": {
-      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/main_cast_360do.webp",
+      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 3
     },
     "collision": {
-      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/collision.png",
+      "src": "./skill/kim/skill_360do/Tam_Giới_Quy_Thien_class_03/collision.png",
       "fps": 20
     },
     "skill_type": "fan_straight_3",
@@ -68,7 +68,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 50,
-    "icon": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/icon_dice.webp",
+    "icon": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -76,17 +76,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/pre_cast.png",
+      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/main_cast_360do.webp",
+      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 6
     },
     "collision": {
-      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/collision.png",
+      "src": "./skill/kim/skill_360do/Vô_Tướng_Trảm_class_02/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -119,7 +119,7 @@ export const TALISMANS = [
     "mainCastSize": 82,
     "collisionSize": 54,
     "projectileSize": 48,
-    "icon": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/icon_dice.png",
+    "icon": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -128,11 +128,11 @@ export const TALISMANS = [
     "inDeck": false,
     "skill_type": "fly_360",
     "preCast": {
-      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/pre_cast.png",
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/fly_main_cast_360do.webp",
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/fly_main_cast_360do.webp",
       "mode": "multirow",
       "rows": 11,
       "colGap": 6,
@@ -140,7 +140,7 @@ export const TALISMANS = [
       "fps": 28
     },
     "collision": {
-      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/collision.png",
+      "src": "./skill/kim/skill_fly/Đạt_Ma_Độ_Giang/collision.png",
       "fps": 20
     },
     "hitCount": 1
@@ -165,7 +165,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -173,18 +173,18 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/pre_cast.png",
+      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/main_cast03.png",
+      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/main_cast03.png",
       "fps": 16,
       "noRotate": false,
       "animated": true
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/sollision03.png",
+      "src": "./skill/moc/skill_360do/Càn_Khôn_Nhất_Trịch_Class02/sollision03.png",
       "fps": 20
     },
     "spreadDeg": 28,
@@ -215,7 +215,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 24,
     "projectileSize": 22,
-    "icon": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/icon_dice.webp",
+    "icon": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -225,16 +225,16 @@ export const TALISMANS = [
     "skill_type": "boomerang_orbit",
     "orbitSize": 16,
     "projectile": {
-      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/main_cast_360do.gif",
+      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/main_cast_360do.gif",
       "fps": 18,
       "animated": true
     },
     "orbitAnim": {
-      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/main_fly_around_dice.gif",
+      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/main_fly_around_dice.gif",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/collision.gif",
+      "src": "./skill/moc/skill_360do/Cửu_Cung_Phi_Tinh_clas03/collision.gif",
       "fps": 20
     },
     "lv1Count": 3,
@@ -267,7 +267,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 98,
     "projectileSize": 52,
-    "icon": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/5bfa7e73.webp",
+    "icon": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/5bfa7e73.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -275,17 +275,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/pre_cast.png",
+      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/main_cast_360do.webp",
+      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 5
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/collision.gif",
+      "src": "./skill/moc/skill_360do/Hình_Tiêu_Cốt_Lập_class03/collision.gif",
       "fps": 20
     },
     "collisionUnlockLv": 10,
@@ -315,7 +315,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 140,
     "projectileSize": 60,
-    "icon": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/61605646.webp",
+    "icon": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/61605646.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -323,12 +323,12 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/pre_cast.png",
+      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/main_cast_strip8.webp",
+      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/main_cast_strip8.webp",
       "asSheet": true,
       "mode": "raw_grid",
       "cols": 8,
@@ -337,7 +337,7 @@ export const TALISMANS = [
       "fps": 18
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/collision.png",
+      "src": "./skill/moc/skill_360do/Huyền_Âm_Trảm_Class02/collision.png",
       "fps": 20
     },
     "collisionUnlockLv": 10,
@@ -367,7 +367,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 140,
     "projectileSize": 48,
-    "icon": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -375,21 +375,21 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/pre_cast.png",
+      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/main_cast01_360do.webp",
+      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/main_cast01_360do.webp",
       "mode": "col16"
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/collision.png",
+      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/collision.png",
       "fps": 18
     },
     "collisionSmallSize": 70,
     "collisionLv10": {
-      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/collision01.png",
+      "src": "./skill/moc/skill_360do/Nhiếp_Hồn_Nguyệt_Ảnh_class02/collision01.png",
       "fps": 16,
       "anchorX": 0.458,
       "anchorY": 0.751
@@ -416,7 +416,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 20,
-    "icon": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/icon_dice.png",
+    "icon": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -424,17 +424,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/pre_cast.gif",
+      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/pre_cast.gif",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/main_cast_360do.webp",
+      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 3
     },
     "collision": {
-      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/collision.png",
+      "src": "./skill/moc/skill_360do/Thiên_La_Địa_Võng_class01/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -465,7 +465,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 81,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -473,7 +473,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/pre_cast.png",
+      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_cascade",
@@ -481,19 +481,19 @@ export const TALISMANS = [
     "mainCast2Size": 102,
     "mainCast3Size": 114,
     "mainCast": {
-      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast01.png",
+      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast01.png",
       "fps": 16
     },
     "mainCast2": {
-      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast02.png",
+      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast02.png",
       "fps": 16
     },
     "mainCast3": {
-      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast03.png",
+      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/fly_main_cast03.png",
       "fps": 16
     },
     "collision": {
-      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/collision.png",
+      "src": "./skill/moc/skill_fly/Âm_Phong_Thực_Cốt_class02/collision.png",
       "fps": 18
     },
     "cast3UnlockLv": 10,
@@ -522,7 +522,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 30,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -530,7 +530,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/pre_cast.png",
+      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_moc",
@@ -542,15 +542,15 @@ export const TALISMANS = [
     "shardSize": 28,
     "mainCastSize": 56,
     "mainCast": {
-      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/fly_main_cast.png",
+      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/fly_main_cast.png",
       "fps": 20
     },
     "projectile": {
-      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/fly_main_cast01_360do.webp",
+      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/fly_main_cast01_360do.webp",
       "mode": "col16"
     },
     "collision": {
-      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/collision.png",
+      "src": "./skill/moc/skill_fly/Bão_Vũ_Lê_Hoa_class02/collision.png",
       "fps": 18
     },
     "subUnlockLv": 10,
@@ -581,7 +581,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 30,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/icon_dice.webp",
+    "icon": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -597,15 +597,15 @@ export const TALISMANS = [
     "shardSize": 28,
     "mainCastSize": 56,
     "mainCast": {
-      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/fly_main_cast.png",
+      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/fly_main_cast.png",
       "fps": 20
     },
     "projectile": {
-      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/fly_main_cast03_360do.webp",
+      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/fly_main_cast03_360do.webp",
       "mode": "col16"
     },
     "collision": {
-      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/collision.png",
+      "src": "./skill/moc/skill_fly/Thiên_Liên_Tứ_Sát_class03/collision.png",
       "fps": 18
     },
     "crispContrast": true,
@@ -636,7 +636,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 30,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/icon_dice.webp",
+    "icon": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -644,7 +644,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/pre_cast.gif",
+      "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/pre_cast.gif",
       "fps": 18
     },
     "skill_type": "fly_moc",
@@ -656,7 +656,7 @@ export const TALISMANS = [
     "shardSize": 28,
     "mainCastSize": 56,
     "mainCast": {
-      "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/fly_main_cast.png",
+      "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/fly_main_cast.png",
       "fps": 20
     },
     "hitCount": 3,
@@ -685,7 +685,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 112,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -693,7 +693,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/pre_cast.png",
+      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "trap",
@@ -702,7 +702,7 @@ export const TALISMANS = [
     "burnDuration": 3,
     "trapSize": 48,
     "trapAnim": {
-      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/skill_trap.webp",
+      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/skill_trap.webp",
       "mode": "raw_grid",
       "cols": 16,
       "rows": 2,
@@ -710,7 +710,7 @@ export const TALISMANS = [
       "fps": 24
     },
     "collision": {
-      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/collision_frame.png",
+      "src": "./skill/moc/skill_trap/Hàn_Băng_Thích_Class02/collision_frame.png",
       "fps": 22
     },
     "hitCount": 3
@@ -735,7 +735,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 112,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/icon_dice.webp",
+    "icon": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -743,7 +743,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/pre_cast.png",
+      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "trap",
@@ -752,11 +752,11 @@ export const TALISMANS = [
     "burnDuration": 3.5,
     "trapSize": 48,
     "trapAnim": {
-      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/skill_trap.png",
+      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/skill_trap.png",
       "fps": 20
     },
     "collision": {
-      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/sollision_frame.webp",
+      "src": "./skill/moc/skill_trap/Loạn_Hoàn_Kich_class03/sollision_frame.webp",
       "mode": "bfs_seq",
       "rowBands": 4,
       "minPixels": 180,
@@ -784,7 +784,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 112,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/icon_dice.png",
+    "icon": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -792,7 +792,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/pre_cast.png",
+      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/pre_cast.png",
       "fps": 18
     },
     "skill_type": "trap",
@@ -801,11 +801,11 @@ export const TALISMANS = [
     "burnDuration": 3.5,
     "trapSize": 48,
     "trapAnim": {
-      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/skill_trap.png",
+      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/skill_trap.png",
       "fps": 20
     },
     "collision": {
-      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/collision_frame.png",
+      "src": "./skill/moc/skill_trap/Xuyên_Tâm_Thích_Class01/collision_frame.png",
       "fps": 22
     },
     "hitCount": 3
@@ -830,7 +830,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 112,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/icon_dice.webp",
+    "icon": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -838,7 +838,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/pre_cast.png",
+      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "trap",
@@ -847,11 +847,11 @@ export const TALISMANS = [
     "burnDuration": 3.5,
     "trapSize": 48,
     "trapAnim": {
-      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/skill_trap.png",
+      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/skill_trap.png",
       "fps": 20
     },
     "collision": {
-      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/collision_frame.png",
+      "src": "./skill/moc/skill_trap/Địa_Diệm_Hỏa_class02/collision_frame.png",
       "fps": 22
     },
     "hitCount": 3
@@ -876,7 +876,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 112,
     "projectileSize": 28,
-    "icon": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/icon_dice3.png",
+    "icon": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/icon_dice3.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -884,7 +884,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/pre_cast.png",
+      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/pre_cast.png",
       "fps": 18
     },
     "skill_type": "trap",
@@ -893,11 +893,11 @@ export const TALISMANS = [
     "burnDuration": 3.5,
     "trapSize": 48,
     "trapAnim": {
-      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/skill_trap.png",
+      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/skill_trap.png",
       "fps": 20
     },
     "collision": {
-      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/collision_frame.png",
+      "src": "./skill/moc/skill_trap/Độc_Thích_Cốt_class01/collision_frame.png",
       "fps": 22
     },
     "hitCount": 4
@@ -922,7 +922,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/icon_dice.png",
+    "icon": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -930,17 +930,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/pre_cast.png",
+      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/main_cast_360do.webp",
+      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 3
     },
     "collision": {
-      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/collision.gif",
+      "src": "./skill/thuy/skill_360do/Băng_Tung_Vô_Ảnh_class02/collision.gif",
       "fps": 20
     },
     "spreadDeg": 28,
@@ -971,7 +971,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/icon_dice.png",
+    "icon": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -979,18 +979,18 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/pre_cast.png",
+      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "spreadDeg": 28,
     "unlockLv20Fan": true,
     "projectile": {
-      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/main_cast02_16frame_360do.webp",
+      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/main_cast02_16frame_360do.webp",
       "mode": "bfs16"
     },
     "collision": {
-      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/sollision01.png",
+      "src": "./skill/thuy/skill_360do/Băng_Tước_Đoạt_Kỳ_class03/sollision01.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1023,7 +1023,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 60,
-    "icon": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/icon_dice.png",
+    "icon": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1031,16 +1031,16 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/pre_cast.png",
+      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/main_cast_16frame_360do.webp",
+      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/main_cast_16frame_360do.webp",
       "mode": "bfs16"
     },
     "collision": {
-      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/collission01.png",
+      "src": "./skill/thuy/skill_360do/Kiếm_Hoa_Văn_Tinh_class03/collission01.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1070,7 +1070,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 62,
-    "icon": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/icon_dice.png",
+    "icon": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1078,66 +1078,66 @@ export const TALISMANS = [
     },
     "inDeck": true,
     "preCast": {
-      "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/pre_cast.png",
+      "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/pre_cast.png",
       "fps": 18
     },
     "slowPct": 0.3,
     "slowDuration": 1.5,
     "projectileVariants": [
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_01.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_01.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_02.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_02.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_03.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_03.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_04.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_04.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_05.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_05.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_06.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/main_cast_360do_sword_06.png",
         "fps": 16,
         "rotateOffset": -1.5707963
       }
     ],
     "collisionVariants": [
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword01.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword01.png",
         "fps": 20
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword02.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword02.png",
         "fps": 20
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword03.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword03.png",
         "fps": 20
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword04.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword04.png",
         "fps": 20
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword05.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword05.png",
         "fps": 20
       },
       {
-        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword06.png",
+        "src": "./skill/thuy/skill_360do/Lục_Mạch_Thần_Kiếm_class03/collision_sword06.png",
         "fps": 20
       }
     ],
@@ -1169,7 +1169,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/icon_dice.webp",
+    "icon": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1177,28 +1177,28 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/pre_cast.png",
+      "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/pre_cast.png",
       "fps": 18
     },
     "skill_type": "projectile_360",
     "projectileVariants": [
       {
-        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_01.webp",
+        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_01.webp",
         "mode": "multirow",
         "rows": 5
       },
       {
-        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_03.webp",
+        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_03.webp",
         "mode": "multirow",
         "rows": 7
       },
       {
-        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_04.webp",
+        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_04.webp",
         "mode": "multirow",
         "rows": 5
       },
       {
-        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_05.webp",
+        "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/main_cast_360do_05.webp",
         "mode": "grid_inset",
         "cols": 20,
         "rows": 5,
@@ -1207,7 +1207,7 @@ export const TALISMANS = [
       }
     ],
     "collision": {
-      "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/collission01.png",
+      "src": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/collission01.png",
       "fps": 20
     },
     "hitCount": 2
@@ -1232,7 +1232,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/icon_dice.webp",
+    "icon": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1240,7 +1240,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/pre_cast.webp",
+      "src": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 5,
@@ -1253,7 +1253,7 @@ export const TALISMANS = [
     "mainCastSize": 144,
     "slowPct": 0.3,
     "mainCast": {
-      "src": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/fly_main_cast.webp",
+      "src": "./skill/thuy/skill_fly/Băng_Vũ_Lạc_Tinh_class03/fly_main_cast.webp",
       "mode": "raw_grid",
       "cols": 5,
       "rows": 2,
@@ -1282,7 +1282,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/icon_dice.png",
+    "icon": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1290,17 +1290,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/pre_cast.png",
+      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_ground_zone",
     "mainCastSize": 96,
     "mainCast": {
-      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/fly_main_cast01.png",
+      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/fly_main_cast01.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/collision.png",
+      "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/collision.png",
       "fps": 20
     },
     "groundDuration": 3,
@@ -1328,7 +1328,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 82,
-    "icon": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/icon_dice.webp",
+    "icon": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/icon_dice.webp",
     "iconGrid": {
       "cols": 4,
       "rows": 1,
@@ -1336,18 +1336,18 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/pre_cast.png",
+      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/main_cast_360do.webp",
+      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 1,
       "maxFrames": 41
     },
     "collision": {
-      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/collision.png",
+      "src": "./skill/hoa/skill_360do/Bổng_Huýnh_Lược_Địa_class_03/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1376,7 +1376,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 61,
-    "icon": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/icon_dice.png",
+    "icon": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1384,12 +1384,12 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/pre_cast.png",
+      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/main_cast_strip8.webp",
+      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/main_cast_strip8.webp",
       "asSheet": true,
       "mode": "raw_grid",
       "cols": 8,
@@ -1398,7 +1398,7 @@ export const TALISMANS = [
       "fps": 18
     },
     "collision": {
-      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/collision.png",
+      "src": "./skill/hoa/skill_360do/Phi_Long_Tại_thiên_class_02/collision.png",
       "fps": 20
     },
     "fanMode": "phi_long",
@@ -1425,7 +1425,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 82,
-    "icon": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/icon_dice.webp",
+    "icon": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/icon_dice.webp",
     "iconGrid": {
       "cols": 4,
       "rows": 1,
@@ -1433,17 +1433,17 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/pre_cast.png",
+      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fan_straight_3",
     "projectile": {
-      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/main_cast_360do.webp",
+      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 4
     },
     "collision": {
-      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/collision.png",
+      "src": "./skill/hoa/skill_360do/Thiên_Hạ_Vô_Cẩu_class_02/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1472,7 +1472,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/icon_dice.webp",
+    "icon": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/icon_dice.webp",
     "iconGrid": {
       "cols": 4,
       "rows": 1,
@@ -1480,7 +1480,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/pre_cast.png",
+      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_meteor_ground",
@@ -1489,17 +1489,17 @@ export const TALISMANS = [
     "downSize": 64,
     "groundSize": 80,
     "mainCast": {
-      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/fly_main_cast_down.png",
+      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/fly_main_cast_down.png",
       "fps": 16
     },
     "mainCast2": {
-      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/fly_main_cast.gif",
+      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/fly_main_cast.gif",
       "fps": 16,
       "anchorX": 0.5,
       "anchorY": 0.65
     },
     "collision": {
-      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/collision.png",
+      "src": "./skill/hoa/skill_fly/Tật_Hỏa_Liêu_Nguyên_class_03/collision.png",
       "fps": 20
     },
     "mainCastSize": 108,
@@ -1525,7 +1525,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/a95a330b.webp",
+    "icon": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/a95a330b.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1533,7 +1533,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/pre_cast.png",
+      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_meteor_ground",
@@ -1542,17 +1542,17 @@ export const TALISMANS = [
     "downSize": 64,
     "groundSize": 80,
     "mainCast": {
-      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/fly_main_cast_down.png",
+      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/fly_main_cast_down.png",
       "fps": 16
     },
     "mainCast2": {
-      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/fly_main_cast.png",
+      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/fly_main_cast.png",
       "fps": 16,
       "anchorX": 0.5,
       "anchorY": 0.65
     },
     "collision": {
-      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/collision.png",
+      "src": "./skill/hoa/skill_fly/Thiên_Ngoại_Lưu_Tinh_class_02/collision.png",
       "fps": 20
     },
     "mainCastSize": 108,
@@ -1578,7 +1578,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/icon_dice.png",
+    "icon": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1586,7 +1586,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/pre_cast.png",
+      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/pre_cast.png",
       "fps": 18
     },
     "skill_type": "fly_cascade",
@@ -1594,15 +1594,15 @@ export const TALISMANS = [
     "mainCast2Size": 68,
     "mainCast3Size": 76,
     "mainCast": {
-      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast01.png",
+      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast01.png",
       "fps": 16
     },
     "mainCast2": {
-      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast02.png",
+      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast02.png",
       "fps": 16
     },
     "mainCast3": {
-      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast03.png",
+      "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast03.png",
       "fps": 16
     },
     "hitCount": 5,
@@ -1630,7 +1630,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/icon_dice.webp",
+    "icon": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1638,7 +1638,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/pre_cast.webp",
+      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1647,13 +1647,13 @@ export const TALISMANS = [
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/main_cast_360do.png",
+      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/main_cast_360do.png",
       "fps": 16,
       "noRotate": true,
       "animated": true
     },
     "collision": {
-      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/collision.png",
+      "src": "./skill/tho/skill_360do/Cửu_Thiên_Dương_Phong_class03/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1683,7 +1683,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 54,
-    "icon": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/icon_dice.png",
+    "icon": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1691,7 +1691,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/pre_cast.webp",
+      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1700,12 +1700,12 @@ export const TALISMANS = [
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/main_cast_360do.webp",
+      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 12
     },
     "collision": {
-      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/collision.png",
+      "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/collision.png",
       "fps": 20
     },
     "hitCount": 2
@@ -1730,7 +1730,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
-    "icon": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/icon_dice.webp",
+    "icon": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1738,7 +1738,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/pre_cast.webp",
+      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1747,12 +1747,12 @@ export const TALISMANS = [
     },
     "skill_type": "projectile_360",
     "projectile": {
-      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/main_cast_360do.webp",
+      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/main_cast_360do.webp",
       "mode": "multirow",
       "rows": 7
     },
     "collision": {
-      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/collision.png",
+      "src": "./skill/tho/skill_360do/Vạn_Kiếm_Quy_tông_class03/collision.png",
       "fps": 20
     },
     "lv1Count": 1,
@@ -1783,7 +1783,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/icon_dice.webp",
+    "icon": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1791,7 +1791,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/pre_cast.webp",
+      "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1804,19 +1804,19 @@ export const TALISMANS = [
     "mainCastSize": 68,
     "mainCastVariants": [
       {
-        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast01.png",
+        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast01.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
       },
       {
-        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast02.png",
+        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast02.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
       },
       {
-        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast03.png",
+        "src": "./skill/tho/skill_fly/Lôi_Động_Cửu_Thiên_class02/fly_main_cast03.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
@@ -1844,7 +1844,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 54,
     "projectileSize": 28,
-    "icon": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/icon_dice.webp",
+    "icon": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1852,7 +1852,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/pre_cast.webp",
+      "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1865,25 +1865,25 @@ export const TALISMANS = [
     "mainCastSize": 68,
     "mainCastVariants": [
       {
-        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast01.png",
+        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast01.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
       },
       {
-        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast02.png",
+        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast02.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
       },
       {
-        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast03.png",
+        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast03.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
       },
       {
-        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast04.png",
+        "src": "./skill/tho/skill_fly/Thiên_Lôi_Chấn_Nhạc_class03/fly_main_cast04.png",
         "fps": 16,
         "anchorX": 0.5,
         "anchorY": 0.8
@@ -1911,7 +1911,7 @@ export const TALISMANS = [
     "preCastSize": 38,
     "collisionSize": 108,
     "projectileSize": 28,
-    "icon": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/icon_dice.webp",
+    "icon": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
@@ -1919,7 +1919,7 @@ export const TALISMANS = [
     },
     "inDeck": false,
     "preCast": {
-      "src": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/pre_cast.webp",
+      "src": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/pre_cast.webp",
       "fps": 18,
       "mode": "raw_grid",
       "cols": 8,
@@ -1929,7 +1929,7 @@ export const TALISMANS = [
     "skill_type": "fly_instant",
     "mainCastSize": 144,
     "mainCast": {
-      "src": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/fly_main_cast.png",
+      "src": "./skill/tho/skill_fly/Thiên_Địa_Vô_Cực_class02/fly_main_cast.png",
       "fps": 18
     },
     "mainCastOffsetY": -0.15,
@@ -1959,18 +1959,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/icon_dice.webp",
+    "icon": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Ám_Hành_Nộ_Hỏe_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.35,
@@ -2000,18 +2000,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Bi_Tô_Thanh_Phong_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffSpeedPct": 0.28,
@@ -2041,18 +2041,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/icon_dice.webp",
+    "icon": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Càn_Khôn_Đại_Na_Di_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.35,
@@ -2087,18 +2087,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/icon_dice.webp",
+    "icon": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Hoa_Sơn_Dẫn_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.3,
@@ -2131,18 +2131,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/icon_dice.webp",
+    "icon": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/skill_buff_toa_ra_360do.webp",
+      "src": "./skill/skill_buff/buff_team/Sư_Tử_Hống_buff/skill_buff_toa_ra_360do.webp",
       "fps": 18,
       "animated": true
     },
@@ -2173,18 +2173,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Thanh_Âm_Phạn_Xướng_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.25,
@@ -2214,18 +2214,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/icon_dice.webp",
+    "icon": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/Thanh_Phong_Phù_Buff.png",
+      "src": "./skill/skill_buff/buff_team/Thanh_Phong_Phù_Buff/Thanh_Phong_Phù_Buff.png",
       "fps": 18
     },
     "buffSpeedPct": 0.38,
@@ -2254,18 +2254,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Thiên_Ma_Giải_Thế_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.3,
@@ -2296,18 +2296,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffSpGain": 40,
@@ -2338,18 +2338,18 @@ export const TALISMANS = [
     "debuffDuration": 4,
     "preCastSize": 38,
     "collisionSize": 28,
-    "icon": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/pre_cast.png",
+      "src": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/pre_cast.png",
       "fps": 18
     },
     "mainCast": {
-      "src": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/buff_team/Túy_Điệp_Cuồng_Vũ_buff/cast_buff_team.png",
       "fps": 18
     },
     "buffDmgPct": 0.25,
@@ -2379,18 +2379,18 @@ export const TALISMANS = [
     "debuffDuration": 10,
     "preCastSize": 38,
     "collisionSize": 30,
-    "icon": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/pre_cast.png",
+      "src": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/pre_cast.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/cast_collision.png",
+      "src": "./skill/skill_buff/cast_collision/Ki_Bán_Phù_buff/cast_collision.png",
       "fps": 18
     },
     "debuffSlowPct": 0.3,
@@ -2420,18 +2420,18 @@ export const TALISMANS = [
     "debuffDuration": 10,
     "preCastSize": 38,
     "collisionSize": 30,
-    "icon": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/pre_cast.png",
+      "src": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/pre_cast.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/cast_buff_team.png",
+      "src": "./skill/skill_buff/cast_collision/Loạn_Tâm_Cổ_buff/cast_buff_team.png",
       "fps": 18
     },
     "debuffArmorBreakPct": 0.25,
@@ -2502,18 +2502,18 @@ export const TALISMANS = [
     "debuffDuration": 10,
     "preCastSize": 38,
     "collisionSize": 30,
-    "icon": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/pre_cast.png",
+      "src": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/pre_cast.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/cast_collision.png",
+      "src": "./skill/skill_buff/cast_collision/Sâu_Vô_Hình_buff/cast_collision.png",
       "fps": 18
     },
     "debuffStatusDurPct": 0.5,
@@ -2544,18 +2544,18 @@ export const TALISMANS = [
     "debuffDuration": 10,
     "preCastSize": 38,
     "collisionSize": 30,
-    "icon": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/pre_cast.png",
+      "src": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/pre_cast.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/buff_collision.png",
+      "src": "./skill/skill_buff/cast_collision/Thâu_Thiên_Hoán_Nhật_buff/buff_collision.png",
       "fps": 18
     },
     "debuffArmorBreakPct": 0.35,
@@ -2585,18 +2585,18 @@ export const TALISMANS = [
     "debuffDuration": 10,
     "preCastSize": 38,
     "collisionSize": 30,
-    "icon": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/icon_dice.png",
+    "icon": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/icon_dice.png",
     "iconGrid": {
       "cols": 1,
       "rows": 1,
       "frames": 1
     },
     "preCast": {
-      "src": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/pre_cast.png",
+      "src": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/pre_cast.png",
       "fps": 18
     },
     "collision": {
-      "src": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/cast_collision.png",
+      "src": "./skill/skill_buff/cast_collision/Vạn_Độc_Thực_Tâm_buff/cast_collision.png",
       "fps": 18
     },
     "debuffArmorBreakPct": 0.35,

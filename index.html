@@ -1039,6 +1039,16 @@
   </style>
 </head>
 <body>
+  <!-- Màn hình Loading dữ liệu ban đầu -->
+  <div id="bootLoadingOverlay" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 35%, #162235, #070b12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity 0.25s ease;">
+    <img src="./img/icon/icon_doi_hinh.png" style="width:68px;height:68px;object-fit:contain;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(251,191,36,0.55));" onerror="this.style.display='none'" />
+    <div style="font-size:18px;font-weight:900;color:#fde68a;letter-spacing:0.5px;margin-bottom:6px;">VÕ LÂM XÚC XẮC</div>
+    <div id="bootLoadingText" style="font-size:12px;color:#93c5fd;margin-bottom:14px;">Đang tải dữ liệu bản đồ &amp; kỹ năng...</div>
+    <div style="width:min(280px, 82vw);height:10px;background:#0f172a;border:1px solid #334155;border-radius:999px;overflow:hidden;">
+      <div id="bootLoadingBar" style="width:5%;height:100%;background:linear-gradient(90deg, #f59e0b, #4ade80, #38bdf8);transition:width 0.2s ease;"></div>
+    </div>
+    <div id="bootLoadingPct" style="font-size:11px;color:#cbd5e1;font-weight:700;margin-top:6px;">0%</div>
+  </div>
   <div class="app-shell">
     <div class="sticky-head">
       <!-- Top Status Bar -->
@@ -3666,7 +3676,7 @@
       };
     }
 
-    function boot() {
+    async function boot() {
       const initialAssets = { bg: null, elements: {}, talismans: {} };
       let lastDeckKey = '';
       game = new JX1DiceGame(canvas, initialAssets, (ui) => {
@@ -3714,16 +3724,52 @@
       game.paused = true;
 
       bindUIEvents();
+
+      const bootOverlay = document.getElementById('bootLoadingOverlay');
+      const bootBar = document.getElementById('bootLoadingBar');
+      const bootPct = document.getElementById('bootLoadingPct');
+      const bootText = document.getElementById('bootLoadingText');
+      const setBootProgress = (pct, msg) => {
+        const v = Math.max(0, Math.min(100, Math.round(pct)));
+        if (bootBar) bootBar.style.width = `${v}%`;
+        if (bootPct) bootPct.textContent = `${v}%`;
+        if (bootText && msg) bootText.textContent = msg;
+      };
+
+      // Tải trước toàn bộ icon kỹ năng + tài nguyên bản đồ + đội hình hiện tại trước khi mở giao diện
+      try {
+        setBootProgress(15, 'Đang tải biểu tượng 53 kỹ năng...');
+        const iconUrls = [...new Set(TALISMANS.map(t => t.icon).filter(Boolean))];
+        let doneIcons = 0;
+        await Promise.all(iconUrls.map(src => new Promise((res) => {
+          const im = new Image();
+          im.onload = im.onerror = () => {
+            doneIcons++;
+            setBootProgress(15 + (doneIcons / Math.max(1, iconUrls.length)) * 35);
+            res();
+          };
+          im.src = src.normalize('NFC');
+        })));
+
+        setBootProgress(55, 'Đang tải bản đồ, quái vật & hiệu ứng đội hình...');
+        const deckIds = (rpg.data?.deck || []).filter(Boolean);
+        const loaded = await loadAllAssets(deckIds);
+        Object.assign(game.assets, loaded);
+        game.invalidateMapCache?.();
+        setBootProgress(100, 'Hoàn tất!');
+      } catch (err) {
+        console.error('[BootPreload]', err);
+      }
+
       if (!rpg.data) {
         document.getElementById('createHeroModal').classList.add('show');
       } else {
         renderAllViews();
       }
-
-      loadAllAssets([]).then((loaded) => {
-        Object.assign(game.assets, loaded);
-        game.invalidateMapCache?.();
-      });
+      if (bootOverlay) {
+        bootOverlay.style.opacity = '0';
+        setTimeout(() => { bootOverlay.style.display = 'none'; }, 260);
+      }
 
       setInterval(() => {
         if (!rpg.data) return;

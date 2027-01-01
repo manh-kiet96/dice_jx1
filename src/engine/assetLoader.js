@@ -9,7 +9,7 @@ function loadImage(src) {
     const img = new Image();
     img.onload = () => resolve({ img, ok: true });
     img.onerror = () => resolve({ img: null, ok: false });
-    img.src = src;
+    img.src = typeof src === 'string' ? src.normalize('NFC') : src;
   });
 }
 
