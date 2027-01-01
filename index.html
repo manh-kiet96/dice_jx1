@@ -1713,7 +1713,10 @@
       if (t.slowPct) extraSpecs.push(`Làm chậm: ${Math.round(t.slowPct * 100)}% (${t.slowDuration || 1.5}s)`);
 
       const dotNotes = [];
-      if (t.latchDuration) {
+      if (t.maxLatchStacks && t.latchTickPct) {
+        const maxMult = (1 + (t.maxLatchStacks - 1) * (t.latchStackBonus || 0.25)) * t.latchTickPct * (t.hitCount || 1);
+        dotNotes.push(`Ấn ký cộng dồn: mỗi phát trúng tăng +${Math.round((t.latchStackBonus || 0.25) * 100)}% ST (tối đa ${t.maxLatchStacks} tầng, ${t.hitCount || 1} nhịp/lần cast, max ~${maxMult.toFixed(2)}× ST gốc)`);
+      } else if (t.latchDuration) {
         const tickMs = t.dotTickMs || 250;
         const tickDmg = Math.round(totalDmg * (t.dotDamage || 0.25));
         dotNotes.push(`Bám mục tiêu ${t.latchDuration}s, rút sát thương mỗi ${tickMs}ms (~${tickDmg.toLocaleString('vi-VN')} ST/nhịp)`);

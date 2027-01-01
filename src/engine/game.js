@@ -869,6 +869,13 @@ export class JX1DiceGame {
         }
       }
 
+      if (e.latchStacksMap) {
+        for (const [sid, st] of Object.entries(e.latchStacksMap)) {
+          st.timer -= dt;
+          if (st.timer <= 0) delete e.latchStacksMap[sid];
+        }
+      }
+
       if (e.isDummy) {
         e.hp = e.maxHp;
         continue;
@@ -1209,11 +1216,11 @@ export class JX1DiceGame {
       if (le.dotTimer <= 0 && (!le.maxTicks || (le.tickIndex || 0) < le.maxTicks)) {
         le.dotTimer += le.dotInterval;
         le.tickIndex = (le.tickIndex || 0) + 1;
-        const rampDmg = Math.round(le.dotDamage * (1 + (le.tickIndex - 1) * 0.15));
-        // Gây sát thương cộng dồn tăng dần cho mục tiêu bám VÀ mọi quái đi vào phạm vi AoE xung quanh
+        // Sát thương mỗi nhịp đã được nhân theo tầng Ấn Ký (stackMult) lúc bắn trúng
+        const tickDmg = Math.round(le.dotDamage);
         for (const e of this.enemies) {
           if (e.id === le.targetId || Math.hypot(e.x - le.x, e.y - le.y) <= le.aoeRadius + e.radius) {
-            this._damageEnemy(e, rampDmg, le.color, true, 'moc', le.talismanId);
+            this._damageEnemy(e, tickDmg, le.color, true, 'moc', le.talismanId);
           }
         }
       }
@@ -1807,7 +1814,7 @@ export class JX1DiceGame {
     }
 
     if (t.skill_type === 'fly_moc') {
-      // Bám vào quái, rút dame cố định mỗi 0.25s (250ms); dùng dotTickDmg theo cấp & hitCount số nhịp rút
+      // Phương án A — Tích tầng Ấn Ký trên mục tiêu: càng bắn trúng liên tiếp, ST càng cộng dồn khủng!
       const dotInterval = (t.dotTickIntervalMs || 250) / 1000;
       const ticks = Math.max(1, t.hitCount || Math.round((t.latchDuration || 3.0) / dotInterval));
       const latchDur = t.latchDuration || (ticks * dotInterval);
@@ -1815,9 +1822,24 @@ export class JX1DiceGame {
       const burstInterval = t.burstInterval || 0.45;
       const canSub = (t.projectile || asset?.projectile) && (!t.subUnlockLv || lv >= t.subUnlockLv);
 
-      const baseTickDmg = t.dotTickDmg
-        ? t.dotTickDmg * (1 + (lv - 1) * 0.12) * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (sEquip.dmgPct || 0))
-        : dmg * 0.25;
+      const maxStacks = t.maxLatchStacks || 10;
+      const stackBonus = t.latchStackBonus ?? 0.25;
+      const tickPct = t.latchTickPct ?? 0.45;
+      if (!target.latchStacksMap) target.latchStacksMap = {};
+      const prev = target.latchStacksMap[t.id];
+      const nextCount = Math.min(maxStacks, (prev?.count || 0) + 1);
+      target.latchStacksMap[t.id] = {
+        count: nextCount,
+        maxCount: maxStacks,
+        timer: Math.max(latchDur, 3.0) + 1.5,
+        name: t.shortName || t.name
+      };
+      const stackMult = 1 + (nextCount - 1) * stackBonus;
+      const baseTickDmg = t.latchTickPct
+        ? dmg * tickPct * stackMult
+        : (t.dotTickDmg
+          ? t.dotTickDmg * (1 + (lv - 1) * 0.12) * (1 + (deckLv - 1) * 0.25) * (1 + (slot.pip - 1) * 0.25) * (1 + (slot.buffDmgBonus || 0) + (sEquip.dmgPct || 0))
+          : dmg * 0.25);
 
       this._damageEnemy(target, dmg * 0.6, t.color, false, t.element, t.id);
       this.latchedEffects.push({
@@ -2736,6 +2758,16 @@ export class JX1DiceGame {
           ctx.font = 'bold 10px system-ui, sans-serif';
           ctx.fillText(`Độc: ${Math.round(e.poisonPool).toLocaleString('vi-VN')} (${e.poisonTimer.toFixed(1)}s)`, e.x, e.y + 62);
         }
+        if (e.latchStacksMap) {
+          const entries = Object.values(e.latchStacksMap);
+          if (entries.length > 0) {
+            const top = entries.reduce((a, b) => (b.count > a.count ? b : a), entries[0]);
+            const yOff = (e.poisonTimer > 0 && (e.poisonPool || 0) > 0) ? 75 : 62;
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.fillText(`Ấn ký: ${top.count}/${top.maxCount}`, e.x, e.y + yOff);
+          }
+        }
         if (e.debuffs && e.debuffs.length > 0) {
           ctx.fillStyle = '#ffd54f';
           ctx.font = 'bold 9.5px system-ui, sans-serif';
@@ -2822,6 +2854,18 @@ export class JX1DiceGame {
       ctx.fillRect(bx, by, bw, bh);
       ctx.fillStyle = e.isBoss ? '#ff3b5c' : '#e64949';
       ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+      if (e.latchStacksMap) {
+        const entries = Object.values(e.latchStacksMap);
+        if (entries.length > 0) {
+          const top = entries.reduce((a, b) => (b.count > a.count ? b : a), entries[0]);
+          if (top.count >= 2) {
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 9.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`×${top.count}`, bx + bw + 4, by + bh);
+          }
+        }
+      }
       ctx.restore();
 
       // Vẽ hiệu ứng cast_collision bay trên đầu quái/Boss phía trên thanh máu (chồng nhiều buff quay quanh)

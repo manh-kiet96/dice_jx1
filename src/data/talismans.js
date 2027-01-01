@@ -555,9 +555,11 @@ export const TALISMANS = [
     },
     "subUnlockLv": 10,
     "crispContrast": true,
-    "hitCount": 6,
+    "hitCount": 3,
     "dotTickIntervalMs": 250,
-    "dotTickDmg": 500
+    "latchTickPct": 0.45,
+    "latchStackBonus": 0.30,
+    "maxLatchStacks": 15
   },
   {
     "id": "moc_skill_fly_thie_n_lie_n_tu_sa_t_class03",
@@ -608,9 +610,11 @@ export const TALISMANS = [
     },
     "crispContrast": true,
     "subUnlockLv": 10,
-    "hitCount": 8,
+    "hitCount": 4,
     "dotTickIntervalMs": 250,
-    "dotTickDmg": 700
+    "latchTickPct": 0.40,
+    "latchStackBonus": 0.35,
+    "maxLatchStacks": 20
   },
   {
     "id": "moc_skill_fly_tie_u_ly_phi_ao_class01",
@@ -657,7 +661,9 @@ export const TALISMANS = [
     },
     "hitCount": 1,
     "dotTickIntervalMs": 250,
-    "dotTickDmg": 250
+    "latchTickPct": 1.0,
+    "latchStackBonus": 0.25,
+    "maxLatchStacks": 10
   },
   {
     "id": "moc_skill_trap_ha_n_ba_ng_thi_ch_class02",

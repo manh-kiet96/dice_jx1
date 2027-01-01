@@ -244,9 +244,11 @@
   "shardSpeed": 350,
   "shardSize": 28,
   "subUnlockLv": 10,
-  "hitCount": 6,
+  "hitCount": 3,
   "dotTickIntervalMs": 250,
-  "dotTickDmg": 500
+  "latchTickPct": 0.45,
+  "latchStackBonus": 0.3,
+  "maxLatchStacks": 15
 }
 ```
 
@@ -269,9 +271,11 @@
   "shardSpeed": 350,
   "shardSize": 28,
   "subUnlockLv": 10,
-  "hitCount": 8,
+  "hitCount": 4,
   "dotTickIntervalMs": 250,
-  "dotTickDmg": 700
+  "latchTickPct": 0.4,
+  "latchStackBonus": 0.35,
+  "maxLatchStacks": 20
 }
 ```
 
@@ -295,7 +299,9 @@
   "shardSize": 28,
   "hitCount": 1,
   "dotTickIntervalMs": 250,
-  "dotTickDmg": 250
+  "latchTickPct": 1.0,
+  "latchStackBonus": 0.25,
+  "maxLatchStacks": 10
 }
 ```
 
