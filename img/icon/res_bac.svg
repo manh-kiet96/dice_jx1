@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="b2-ao" cx="50%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#050403" stop-opacity="0.78"/>
+      <stop offset="68%" stop-color="#0c0907" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0c0907" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="b2-silver-body" x1="0.1" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0%" stop-color="#cfd6dc"/>
+      <stop offset="22%" stop-color="#9aa3ab"/>
+      <stop offset="48%" stop-color="#dce2e8"/>
+      <stop offset="70%" stop-color="#6b737b"/>
+      <stop offset="92%" stop-color="#3a3f45"/>
+      <stop offset="100%" stop-color="#22252a"/>
+    </linearGradient>
+    <linearGradient id="b2-silver-side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b949c"/>
+      <stop offset="42%" stop-color="#4e555c"/>
+      <stop offset="78%" stop-color="#2b2f35"/>
+      <stop offset="100%" stop-color="#171a1e"/>
+    </linearGradient>
+    <linearGradient id="b2-cavity" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#2b2e33"/>
+      <stop offset="35%" stop-color="#636b73"/>
+      <stop offset="65%" stop-color="#adb6be"/>
+      <stop offset="100%" stop-color="#f0f4f7"/>
+    </linearGradient>
+    <linearGradient id="b2-rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f2f5f7"/>
+      <stop offset="28%" stop-color="#9aa3ab"/>
+      <stop offset="52%" stop-color="#ffffff"/>
+      <stop offset="78%" stop-color="#7c858d"/>
+      <stop offset="100%" stop-color="#d5dce3"/>
+    </linearGradient>
+    <radialGradient id="b2-dome" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="26%" stop-color="#d6dce2"/>
+      <stop offset="56%" stop-color="#8d969e"/>
+      <stop offset="84%" stop-color="#4c535b"/>
+      <stop offset="100%" stop-color="#272b30"/>
+    </radialGradient>
+    <linearGradient id="b2-coin" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#e3e8ed"/>
+      <stop offset="42%" stop-color="#9ca5ad"/>
+      <stop offset="78%" stop-color="#586068"/>
+      <stop offset="100%" stop-color="#2b3036"/>
+    </linearGradient>
+    <linearGradient id="b2-cord" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9e352a"/>
+      <stop offset="60%" stop-color="#631b14"/>
+      <stop offset="100%" stop-color="#2e0a07"/>
+    </linearGradient>
+    <linearGradient id="b2-patina" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c4936" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#241c15" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="b2-clip-main">
+      <path d="M16,66 C18,52 24,42 32,39 C38,48 48,51 64,51 C80,51 90,48 96,39 C104,42 110,52 112,66 L104,90 C97,100 81,105 64,105 C47,105 31,100 24,90 Z"/>
+    </clipPath>
+    <clipPath id="b2-clip-back">
+      <path d="M16,44 C19,32 25,26 31,24 C36,31 44,33 54,32 C62,31 69,28 73,23 C78,26 83,34 84,45 L77,60 C68,68 42,69 22,58 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Soft ground contact shadow -->
+  <ellipse cx="64" cy="100" rx="52" ry="15" fill="url(#b2-ao)"/>
+
+  <!-- Background smaller antique silver sycee stacked diagonally -->
+  <g transform="translate(-4,2)">
+    <path d="M16,44 C19,32 25,26 31,24 C36,31 44,33 54,32 C62,31 69,28 73,23 C78,26 83,34 84,45 L77,60 C68,68 42,69 22,58 Z" fill="url(#b2-silver-side)"/>
+    <g clip-path="url(#b2-clip-back)">
+      <path d="M18,45 Q48,55 83,44 L80,62 Q48,70 20,60 Z" fill="#1e2226" opacity="0.52"/>
+      <circle cx="60.8" cy="50.1" r="0.78" fill="#d0d6dc" opacity="0.22"/>
+  <circle cx="49.2" cy="55.7" r="0.76" fill="#d0d6dc" opacity="0.23"/>
+  <circle cx="27.7" cy="57.3" r="0.33" fill="#4e545c" opacity="0.10"/>
+  <circle cx="39.5" cy="42.0" r="0.64" fill="#d0d6dc" opacity="0.18"/>
+  <circle cx="38.7" cy="48.9" r="0.96" fill="#24272b" opacity="0.20"/>
+  <circle cx="46.2" cy="41.7" r="0.57" fill="#4e545c" opacity="0.20"/>
+  <circle cx="56.0" cy="57.1" r="0.92" fill="#d0d6dc" opacity="0.12"/>
+  <circle cx="37.0" cy="58.1" r="0.83" fill="#4e545c" opacity="0.21"/>
+  <circle cx="56.3" cy="43.7" r="0.80" fill="#4e545c" opacity="0.20"/>
+  <circle cx="32.8" cy="55.9" r="0.42" fill="#4e545c" opacity="0.09"/>
+  <circle cx="43.2" cy="42.8" r="0.31" fill="#d0d6dc" opacity="0.21"/>
+  <circle cx="47.9" cy="55.6" r="0.81" fill="#4e545c" opacity="0.17"/>
+  <circle cx="58.3" cy="43.8" r="0.69" fill="#4e545c" opacity="0.19"/>
+  <circle cx="45.6" cy="54.5" r="0.43" fill="#d0d6dc" opacity="0.10"/>
+  <circle cx="52.5" cy="58.8" r="0.51" fill="#24272b" opacity="0.11"/>
+  <circle cx="30.1" cy="52.0" r="0.34" fill="#d0d6dc" opacity="0.21"/>
+  <circle cx="52.9" cy="54.7" r="0.77" fill="#24272b" opacity="0.24"/>
+  <circle cx="54.0" cy="53.4" r="0.95" fill="#4e545c" opacity="0.11"/>
+  <circle cx="40.4" cy="40.8" r="0.47" fill="#24272b" opacity="0.13"/>
+  <circle cx="46.2" cy="42.9" r="0.55" fill="#4e545c" opacity="0.14"/>
+  <circle cx="45.6" cy="58.5" r="0.97" fill="#4e545c" opacity="0.23"/>
+  <circle cx="51.9" cy="51.3" r="0.94" fill="#4e545c" opacity="0.24"/>
+  <circle cx="33.6" cy="58.1" r="0.88" fill="#24272b" opacity="0.12"/>
+  <circle cx="25.9" cy="55.9" r="0.45" fill="#24272b" opacity="0.09"/>
+  <circle cx="58.5" cy="45.7" r="0.58" fill="#24272b" opacity="0.13"/>
+  <circle cx="33.6" cy="46.3" r="0.82" fill="#24272b" opacity="0.23"/>
+  <circle cx="32.3" cy="45.8" r="0.78" fill="#24272b" opacity="0.21"/>
+  <circle cx="28.6" cy="48.6" r="0.52" fill="#24272b" opacity="0.11"/>
+    </g>
+    <path d="M21,37 C27,31 38,31 51,32 C64,33 73,29 77,36 C74,44 63,48 49,48 C35,48 25,44 21,37 Z" fill="url(#b2-cavity)"/>
+    <ellipse cx="49" cy="34" rx="15" ry="9.5" fill="url(#b2-dome)"/>
+    <ellipse cx="44" cy="30" rx="6" ry="2.6" fill="#ffffff" opacity="0.52" transform="rotate(-14,44,30)"/>
+  </g>
+
+  <!-- Main large hammered silver ingot (Quan Ngân Nguyên Bảo) -->
+  <path d="M16,66 C18,52 24,42 32,39 C38,48 48,51 64,51 C80,51 90,48 96,39 C104,42 110,52 112,66 L104,90 C97,100 81,105 64,105 C47,105 31,100 24,90 Z" fill="url(#b2-silver-body)"/>
+
+  <!-- Interior shading, oxidation patina, hammered dimples & reflection bounce -->
+  <g clip-path="url(#b2-clip-main)">
+    <!-- Lower curved underside shadow -->
+    <path d="M16,74 C36,88 92,88 112,72 L110,108 L16,108 Z" fill="url(#b2-silver-side)" opacity="0.72"/>
+    <!-- Warm oxidized brown tarnish in creases -->
+    <ellipse cx="30" cy="84" rx="18" ry="12" fill="url(#b2-patina)"/>
+    <ellipse cx="96" cy="84" rx="18" ry="12" fill="url(#b2-patina)"/>
+    <!-- Crisp bright curved reflected highlight along lower belly -->
+    <path d="M27,89 C42,99 78,99 95,88 C80,95 45,95 27,89 Z" fill="#eef3f7" opacity="0.48"/>
+    <!-- Cast metal pouring ripples -->
+    <path d="M26.0,58.0 Q64,52.0 102.0,58.0" fill="none" stroke="#dfe5eb" stroke-width="0.7" opacity="0.18"/>
+  <path d="M28.0,61.2 Q64,54.6 100.0,61.2" fill="none" stroke="#464d54" stroke-width="0.7" opacity="0.16"/>
+  <path d="M30.0,64.4 Q64,57.2 98.0,64.4" fill="none" stroke="#dfe5eb" stroke-width="0.7" opacity="0.14"/>
+  <path d="M32.0,67.6 Q64,59.8 96.0,67.6" fill="none" stroke="#464d54" stroke-width="0.7" opacity="0.12"/>
+  <path d="M34.0,70.8 Q64,62.4 94.0,70.8" fill="none" stroke="#dfe5eb" stroke-width="0.7" opacity="0.10"/>
+  <path d="M36.0,74.0 Q64,65.0 92.0,74.0" fill="none" stroke="#464d54" stroke-width="0.7" opacity="0.08"/>
+    <!-- Hammered micro-pits & tarnish specks -->
+    <circle cx="50.9" cy="68.1" r="1.27" fill="#525861" opacity="0.17"/>
+  <circle cx="55.9" cy="64.9" r="0.60" fill="#525861" opacity="0.18"/>
+  <circle cx="68.0" cy="61.9" r="0.79" fill="#525861" opacity="0.12"/>
+  <circle cx="89.3" cy="80.4" r="0.73" fill="#d9e0e6" opacity="0.24"/>
+  <circle cx="66.1" cy="88.0" r="0.78" fill="#2c3035" opacity="0.17"/>
+  <circle cx="60.2" cy="77.6" r="1.14" fill="#525861" opacity="0.21"/>
+  <circle cx="79.8" cy="64.4" r="0.74" fill="#d9e0e6" opacity="0.10"/>
+  <circle cx="63.2" cy="60.4" r="1.18" fill="#ffffff" opacity="0.19"/>
+  <circle cx="61.2" cy="74.2" r="1.03" fill="#2c3035" opacity="0.13"/>
+  <circle cx="78.3" cy="55.8" r="0.79" fill="#525861" opacity="0.09"/>
+  <circle cx="80.4" cy="84.1" r="1.06" fill="#525861" opacity="0.26"/>
+  <circle cx="51.4" cy="68.9" r="1.16" fill="#525861" opacity="0.25"/>
+  <circle cx="74.4" cy="83.9" r="1.19" fill="#2c3035" opacity="0.09"/>
+  <circle cx="41.9" cy="66.0" r="1.03" fill="#d9e0e6" opacity="0.25"/>
+  <circle cx="85.0" cy="82.3" r="1.10" fill="#d9e0e6" opacity="0.24"/>
+  <circle cx="73.1" cy="77.9" r="1.11" fill="#d9e0e6" opacity="0.28"/>
+  <circle cx="73.5" cy="71.0" r="0.53" fill="#525861" opacity="0.15"/>
+  <circle cx="86.9" cy="77.5" r="1.02" fill="#525861" opacity="0.17"/>
+  <circle cx="73.9" cy="85.9" r="0.69" fill="#525861" opacity="0.27"/>
+  <circle cx="64.0" cy="80.1" r="0.50" fill="#525861" opacity="0.13"/>
+  <circle cx="57.6" cy="89.5" r="0.56" fill="#2c3035" opacity="0.21"/>
+  <circle cx="78.3" cy="62.4" r="0.91" fill="#525861" opacity="0.13"/>
+  <circle cx="60.0" cy="86.5" r="0.90" fill="#525861" opacity="0.15"/>
+  <circle cx="80.8" cy="68.3" r="1.01" fill="#d9e0e6" opacity="0.16"/>
+  <circle cx="79.0" cy="74.8" r="0.46" fill="#ffffff" opacity="0.21"/>
+  <circle cx="71.2" cy="77.0" r="0.42" fill="#ffffff" opacity="0.22"/>
+  <circle cx="56.1" cy="62.0" r="1.00" fill="#ffffff" opacity="0.11"/>
+  <circle cx="45.6" cy="69.1" r="1.01" fill="#525861" opacity="0.13"/>
+  <circle cx="42.9" cy="76.8" r="0.67" fill="#2c3035" opacity="0.13"/>
+  <circle cx="46.5" cy="67.0" r="1.19" fill="#d9e0e6" opacity="0.21"/>
+  <circle cx="60.6" cy="87.1" r="1.26" fill="#d9e0e6" opacity="0.27"/>
+  <circle cx="41.1" cy="60.8" r="0.41" fill="#d9e0e6" opacity="0.21"/>
+  <circle cx="68.2" cy="54.6" r="0.84" fill="#2c3035" opacity="0.09"/>
+  <circle cx="82.1" cy="61.8" r="0.51" fill="#2c3035" opacity="0.28"/>
+  <circle cx="69.9" cy="62.0" r="1.06" fill="#ffffff" opacity="0.17"/>
+  <circle cx="75.1" cy="71.1" r="0.41" fill="#525861" opacity="0.12"/>
+  <circle cx="67.0" cy="66.7" r="0.61" fill="#ffffff" opacity="0.21"/>
+  <circle cx="79.3" cy="87.2" r="1.10" fill="#ffffff" opacity="0.17"/>
+  <circle cx="78.4" cy="73.8" r="0.86" fill="#ffffff" opacity="0.10"/>
+  <circle cx="60.3" cy="71.7" r="1.21" fill="#ffffff" opacity="0.20"/>
+  <circle cx="51.9" cy="72.8" r="0.50" fill="#2c3035" opacity="0.17"/>
+  <circle cx="35.3" cy="64.8" r="0.95" fill="#2c3035" opacity="0.28"/>
+  <circle cx="53.8" cy="75.8" r="0.45" fill="#525861" opacity="0.22"/>
+  <circle cx="73.8" cy="74.1" r="0.66" fill="#ffffff" opacity="0.22"/>
+  <circle cx="44.6" cy="80.7" r="0.54" fill="#525861" opacity="0.22"/>
+  <circle cx="65.3" cy="83.2" r="0.62" fill="#ffffff" opacity="0.12"/>
+  <circle cx="72.0" cy="77.9" r="0.80" fill="#ffffff" opacity="0.26"/>
+  <circle cx="65.4" cy="56.4" r="0.57" fill="#2c3035" opacity="0.12"/>
+  <circle cx="57.9" cy="71.5" r="1.20" fill="#ffffff" opacity="0.13"/>
+  <circle cx="76.7" cy="58.2" r="1.25" fill="#525861" opacity="0.23"/>
+  <circle cx="82.7" cy="64.9" r="1.24" fill="#525861" opacity="0.25"/>
+  <circle cx="90.2" cy="77.0" r="0.48" fill="#2c3035" opacity="0.15"/>
+  <circle cx="68.4" cy="69.0" r="1.25" fill="#2c3035" opacity="0.15"/>
+  <circle cx="66.4" cy="83.0" r="0.84" fill="#d9e0e6" opacity="0.25"/>
+  <circle cx="76.7" cy="68.1" r="1.02" fill="#d9e0e6" opacity="0.13"/>
+  </g>
+
+  <!-- Subtle dark inner cavity lip -->
+  <path d="M17.5,63.5 C21,55 27,48 33,44.5 C40,51 50,54 64,54 C78,54 88,51 95,44.5 C101,48 107,55 110.5,63.5 C101,71 84,76 64,76 C44,76 27,71 17.5,63.5 Z" fill="url(#b2-cavity)"/>
+
+  <!-- Engraved inner boat-edge silver rim highlight -->
+  <path d="M17,65 C20,54 25,44 32,39.5 C39,48 49,51.5 64,51.5 C79,51.5 89,48 96,39.5 C103,44 108,54 111,65 C101,73 84,78 64,78 C44,78 27,73 17,65 Z" fill="none" stroke="url(#b2-rim)" stroke-width="2.1"/>
+
+  <!-- Left & right turned-up wing bevels -->
+  <path d="M29,41 C24,47 21,55 20,64 C22,55 26,48 32,42 Z" fill="#ffffff" opacity="0.58"/>
+  <path d="M99,41 C104,47 107,55 108,64 C106,55 102,48 96,42 Z" fill="#d9e2ea" opacity="0.42"/>
+
+  <!-- Central cast belly dome (tâm nguyên bảo) -->
+  <ellipse cx="64" cy="57.5" rx="23.5" ry="14.2" fill="#2c3036" opacity="0.45" transform="translate(0,2.5)"/>
+  <ellipse cx="64" cy="56.5" rx="22.8" ry="13.8" fill="url(#b2-dome)"/>
+  <!-- Sunken official mint stamp impression (ấn quan ngân) -->
+  <rect x="54.5" y="51.2" width="19" height="10.2" rx="1.2" fill="#3a4047" opacity="0.52"/>
+  <rect x="55.3" y="52" width="17.4" height="8.6" rx="0.8" fill="none" stroke="#c3ccd4" stroke-width="0.7" opacity="0.55"/>
+  <!-- Stylized antique stamped seal strokes inside depression -->
+  <g stroke="#24272b" stroke-width="1.25" stroke-linecap="round" opacity="0.75">
+    <line x1="59" y1="53.8" x2="62.2" y2="53.8"/>
+    <line x1="60.6" y1="53.8" x2="60.6" y2="58.8"/>
+    <line x1="58.5" y1="56.3" x2="62.6" y2="56.3"/>
+    <line x1="65.2" y1="54.2" x2="69.6" y2="54.2"/>
+    <line x1="67.4" y1="54.2" x2="67.4" y2="59"/>
+    <path d="M64.8,57.4 L67.4,56.2 L70,57.4" fill="none"/>
+  </g>
+  <!-- Crisp wet-metal specular curve atop dome -->
+  <path d="M46,52 C52,44.5 72,44 80,50 C70,46.2 54,46.8 46,52 Z" fill="#ffffff" opacity="0.78"/>
+  <ellipse cx="52.5" cy="50" rx="5.2" ry="2.2" fill="#ffffff" opacity="0.62" transform="rotate(-18,52.5,50)"/>
+
+  <!-- Frayed dark crimson hemp cord looping from under ingot to coin -->
+  <path d="M69,99 C76,104 86,103 91,96 C92,99 88,107 79,107.5 C73,107.8 68,104 66,101 Z" fill="url(#b2-cord)"/>
+  <path d="M74,104 C80,106 87,104 90,99" fill="none" stroke="#c95a4c" stroke-width="0.9" opacity="0.55" stroke-linecap="round"/>
+
+  <!-- Foreground cast ancient silver coin (Thông Bảo lỗ vuông) -->
+  <ellipse cx="97" cy="98" rx="18" ry="11" fill="#090706" opacity="0.55" transform="translate(2,5)"/>
+  <g transform="translate(96,95) rotate(-14)">
+    <ellipse cx="0" cy="2.6" rx="17.8" ry="13.8" fill="#2d3238"/>
+    <ellipse cx="0" cy="0" rx="17.8" ry="13.8" fill="url(#b2-coin)"/>
+    <ellipse cx="0" cy="0" rx="14.2" ry="10.8" fill="none" stroke="#3c424a" stroke-width="1.3"/>
+    <ellipse cx="0" cy="0" rx="13.6" ry="10.3" fill="none" stroke="#edf2f7" stroke-width="0.7" opacity="0.55"/>
+    <!-- Embossed coin cardinal dots -->
+    <g fill="#2e3338" opacity="0.68">
+      <rect x="-2.2" y="-8.8" width="4.4" height="2" rx="0.4"/>
+      <rect x="-2.2" y="6.8" width="4.4" height="2" rx="0.4"/>
+      <rect x="-11.5" y="-1.2" width="3.2" height="2.4" rx="0.4"/>
+      <rect x="8.3" y="-1.2" width="3.2" height="2.4" rx="0.4"/>
+    </g>
+    <!-- Square hole with beveled rim -->
+    <rect x="-5.4" y="-4.3" width="10.8" height="8.6" rx="0.7" fill="#171411"/>
+    <rect x="-5.4" y="-4.3" width="10.8" height="8.6" rx="0.7" fill="none" stroke="#d5dde6" stroke-width="0.8" opacity="0.65"/>
+    <!-- Tiny red cord passed through square hole -->
+    <path d="M-2,2.8 C-5,8 -10,9 -12,6" fill="none" stroke="#7d2219" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Metallic coin glint -->
+    <path d="M-12,-7 C-6,-11.5 4,-12 10,-8.5" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.65" stroke-linecap="round"/>
+  </g>
+</svg>
