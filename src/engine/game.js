@@ -1206,7 +1206,7 @@ export class JX1DiceGame {
         le.y = target.y;
       }
 
-      if (le.dotTimer <= 0) {
+      if (le.dotTimer <= 0 && (!le.maxTicks || (le.tickIndex || 0) < le.maxTicks)) {
         le.dotTimer += le.dotInterval;
         le.tickIndex = (le.tickIndex || 0) + 1;
         const rampDmg = Math.round(le.dotDamage * (1 + (le.tickIndex - 1) * 0.15));
@@ -1835,6 +1835,7 @@ export class JX1DiceGame {
         life: Math.max(latchDur, ticks * dotInterval),
         dotInterval,
         dotTimer: dotInterval,
+        maxTicks: ticks,
         dotDamage: Math.max(8, Math.round(baseTickDmg)),
         burstInterval,
         burstTimer: burstDelay,

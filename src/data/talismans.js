@@ -655,7 +655,7 @@ export const TALISMANS = [
       "src": "./skill/moc/skill_fly/Tiểu_Lý_Phi_Đao_class01/fly_main_cast.png",
       "fps": 20
     },
-    "hitCount": 2,
+    "hitCount": 1,
     "dotTickIntervalMs": 250,
     "dotTickDmg": 250
   },
