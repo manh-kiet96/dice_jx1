@@ -1,0 +1,11 @@
+.git
+.gitignore
+.DS_Store
+*.md
+wrangler.jsonc
+.assetsignore
+remake_icon
+templates
+skill_template.json
+main_code_skill.html
+equip_config.json
