@@ -1087,7 +1087,7 @@ export class RPGStateManager {
     }
   }
 
-  grantStageRewards(stageId) {
+  grantStageRewards(stageId, damageBySkill = null) {
     const st = STAGES.find(s => s.id === stageId) || STAGES[0];
     this.data.silver += st.rewardSilver;
     if (stageId >= this.data.highestStage && stageId < STAGES.length) {
@@ -1108,13 +1108,28 @@ export class RPGStateManager {
       this.data.bag.push(equipItem);
     }
 
-    // Thưởng mảnh kỹ năng cho chính 5 kỹ năng mang vào trận
+    // Thưởng mảnh kỹ năng theo độ cao của ải + thưởng thêm cho kỹ năng gây ST cao nhất (MVP)
+    const stageTierBonus = Math.min(4, Math.floor(Math.max(0, (st.id || 1) - 1) / 5));
+    let mvpSkillId = null;
+    let mvpDmg = 0;
+    if (damageBySkill && typeof damageBySkill === 'object') {
+      for (const tid of this.data.deck) {
+        const d = damageBySkill[tid] || 0;
+        if (d > mvpDmg) {
+          mvpDmg = d;
+          mvpSkillId = tid;
+        }
+      }
+    }
     const deckShards = [];
     for (const tid of this.data.deck) {
-      const gain = 1 + (Math.random() < 0.35 ? 1 : 0);
+      const baseGain = 1 + stageTierBonus + (Math.random() < 0.45 ? 1 : 0);
+      const isMvp = tid === mvpSkillId && mvpDmg > 0;
+      const mvpBonus = isMvp ? (stageTierBonus >= 2 ? 2 : 1) : 0;
+      const gain = baseGain + mvpBonus;
       this.data.skillShards[tid] = (this.data.skillShards[tid] || 0) + gain;
       const t = TALISMAN_MAP[tid];
-      if (t) deckShards.push({ id: tid, name: t.shortName, classNum: t.classNum || 1, gain });
+      if (t) deckShards.push({ id: tid, name: t.shortName, classNum: t.classNum || 1, gain, isMvp });
     }
 
     // Tỷ lệ rớt Bí Kíp ẩn: Bậc 2 = 1%, Bậc 3 = 0.5%

@@ -3250,7 +3250,7 @@
         onElementCast: (el) => sound.playSfx(el, 0.28),
         onStageComplete: () => {
           sound.playSfx('reward', 0.65);
-          const rewards = rpg.grantStageRewards(st.id);
+          const rewards = rpg.grantStageRewards(st.id, game.damageBySkill);
           renderTopBar();
           triggerRewardFloatAnimation(rewards);
           const rar = rewards.equipItem ? (RARITIES.find(r => r.id === rewards.equipItem.rarity) || RARITIES[0]) : null;
