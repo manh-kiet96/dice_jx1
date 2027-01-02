@@ -472,7 +472,7 @@ export class JX1DiceGame {
     this.enemies = [{
       id: 'training_dummy',
       x: CANVAS_W / 2,
-      y: 150,
+      y: 235,
       dist: 0,
       hp: 999999999,
       maxHp: 999999999,

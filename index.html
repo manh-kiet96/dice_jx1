@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Võ Lâm Bàn Cờ — Random Dice JX1</title>
+  <title>Dice JX — Random Dice JX1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -1050,7 +1050,7 @@
   <!-- Màn hình Loading dữ liệu ban đầu -->
   <div id="bootLoadingOverlay" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 35%, #162235, #070b12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity 0.25s ease;">
     <img src="./img/icon/icon_doi_hinh.png" style="width:68px;height:68px;object-fit:contain;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(251,191,36,0.55));" onerror="this.style.display='none'" />
-    <div style="font-size:18px;font-weight:900;color:#fde68a;letter-spacing:0.5px;margin-bottom:6px;">VÕ LÂM XÚC XẮC</div>
+    <div style="font-size:18px;font-weight:900;color:#fde68a;letter-spacing:0.5px;margin-bottom:6px;">DICE JX</div>
     <div id="bootLoadingText" style="font-size:12px;color:#93c5fd;margin-bottom:14px;">Đang tải dữ liệu bản đồ &amp; kỹ năng...</div>
     <div style="width:min(280px, 82vw);height:10px;background:#0f172a;border:1px solid #334155;border-radius:999px;overflow:hidden;">
       <div id="bootLoadingBar" style="width:5%;height:100%;background:linear-gradient(90deg, #f59e0b, #4ade80, #38bdf8);transition:width 0.2s ease;"></div>
@@ -1190,6 +1190,7 @@
             </div>
             <div id="heroQuickEquipPanel">
               <div class="jx1-bag-title" style="margin-bottom:6px;">KÉO THẢ TRANG BỊ VÀO Ô DƯỚI KỸ NĂNG</div>
+              <div class="filter-tabs" id="heroQuickBagFilterTabs" style="margin-bottom:6px;flex-wrap:wrap;gap:4px;"></div>
               <div class="jx1-bag-grid" id="heroQuickBagGrid"></div>
             </div>
             <div id="heroQuickOwnedPanel" style="display:none;">
@@ -1221,6 +1222,7 @@
         </div>
         <div id="bagEquipPanel" class="jx1-bag-frame" style="margin-bottom:10px;">
           <div class="jx1-bag-title">NHẤN XEM / LẮP ĐỒ HOẶC KÉO THẢ XUỐNG DƯỚI ĐỂ RAO BÁN</div>
+          <div class="filter-tabs" id="bagFilterTabs" style="margin-bottom:6px;flex-wrap:wrap;gap:4px;"></div>
           <div class="jx1-bag-grid" id="bagGrid"></div>
           <div class="sell-drop-zone" id="bagSellDropZone" data-drop-sell="1" style="display:flex;align-items:center;justify-content:center;gap:6px;">
             <img src="./img/icon/res_bac.svg" style="width:18px;height:18px;" />
@@ -1269,7 +1271,7 @@
   <div class="modal-backdrop" id="createHeroModal">
     <div class="modal-box">
       <img src="./assets/map/title_cover.jpg" style="width:100%;height:115px;object-fit:cover;border-radius:10px;margin-bottom:8px;" />
-      <h3 style="margin:0 0 4px;color:var(--accent-gold);">Võ Lâm Bàn Cờ — Khởi Tạo Nhân Vật</h3>
+      <h3 style="margin:0 0 4px;color:var(--accent-gold);">Dice JX — Khởi Tạo Nhân Vật</h3>
       <p class="muted" style="margin:0 0 8px;">Cày ải nhặt trang bị, săn Bí Kíp Bậc 2–3, khiêu chiến Boss &amp; nâng cấp võ công.</p>
       <input type="text" id="heroNameInput" placeholder="Nhập danh xưng hiệp khách..." maxlength="20" value="Tiêu Phong" />
       <button class="btn-rd gold" id="confirmHeroBtn" style="width:100%;padding:11px;font-size:14px;">Bắt Đầu Hành Tẩu</button>
@@ -2543,12 +2545,48 @@
       preview.appendChild(row1);
       preview.appendChild(row2);
 
+      let heroQuickBagFilter = 'all';
+      let bagEquipFilter = 'all';
+      const EQUIP_FILTER_OPTS = [
+        ['all', 'Tất cả'],
+        ['kim', 'Kim'],
+        ['moc', 'Mộc'],
+        ['thuy', 'Thủy'],
+        ['hoa', 'Hỏa'],
+        ['tho', 'Thổ'],
+        ['buff', 'Hỗ Trợ']
+      ];
+      function renderEquipFilterTabs(containerId, activeVal, onSelect) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        for (const [key, label] of EQUIP_FILTER_OPTS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `filter-tab${activeVal === key ? ' active' : ''}`;
+          btn.style.cssText = 'padding:4px 8px;font-size:10.5px;flex:0 0 auto;';
+          btn.textContent = label;
+          btn.onclick = () => onSelect(key);
+          el.appendChild(btn);
+        }
+      }
+      function filterEquipByElement(list, filterVal) {
+        if (!filterVal || filterVal === 'all') return list;
+        if (filterVal === 'buff') return list.filter(it => it.forRole === 'buff' || it.slotKey === 'bracelet');
+        return list.filter(it => it.element === filterVal);
+      }
+
+      renderEquipFilterTabs('heroQuickBagFilterTabs', heroQuickBagFilter, (k) => {
+        heroQuickBagFilter = k;
+        renderHeroView();
+      });
+      const quickBagList = filterEquipByElement(rpg.data.bag, heroQuickBagFilter);
       const quickBag = document.getElementById('heroQuickBagGrid');
       quickBag.innerHTML = '';
-      if (rpg.data.bag.length === 0) {
-        quickBag.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:8px;">Túi trang bị trống</div>';
+      if (quickBagList.length === 0) {
+        quickBag.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:8px;">Không có trang bị phù hợp</div>';
       } else {
-        rpg.data.bag.forEach(it => {
+        quickBagList.forEach(it => {
           const theme = rarityTheme(it.rarity);
           const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
           const eqT = it.equippedTo ? TALISMAN_MAP[it.equippedTo] : null;
@@ -2672,13 +2710,18 @@
     }
 
     function renderBagView() {
+      renderEquipFilterTabs('bagFilterTabs', bagEquipFilter, (k) => {
+        bagEquipFilter = k;
+        renderBagView();
+      });
+      const bagList = filterEquipByElement(rpg.data.bag, bagEquipFilter);
       document.getElementById('bagCount').textContent = rpg.data.bag.length;
       const bagGrid = document.getElementById('bagGrid');
       bagGrid.innerHTML = '';
-      if (rpg.data.bag.length === 0) {
-        bagGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px;">Chưa có trang bị trong Hành Trang.</div>';
+      if (bagList.length === 0) {
+        bagGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px;">Không có trang bị phù hợp trong Hành Trang.</div>';
       } else {
-        rpg.data.bag.forEach(it => {
+        bagList.forEach(it => {
           const theme = rarityTheme(it.rarity);
           const s = EQUIP_SLOTS.find(x => x.key === it.slotKey);
           const eqT = it.equippedTo ? TALISMAN_MAP[it.equippedTo] : null;
@@ -3127,10 +3170,8 @@
       const loadOv = document.getElementById('battleLoadingOverlay');
       if (loadOv) loadOv.style.display = 'flex';
       renderDeckBar('deckBar');
-      if (!game.assets.bg) {
-        const baseLoaded = await loadAllAssets([]);
-        Object.assign(game.assets, baseLoaded);
-      }
+      const deckLoaded = await loadAllAssets(rpg.data.deck || []);
+      Object.assign(game.assets, deckLoaded);
       await game.setMode({
         trainingMode: false,
         stageConfig: st,
@@ -3222,10 +3263,8 @@
       const loadOv = document.getElementById('battleLoadingOverlay');
       if (loadOv) loadOv.style.display = 'flex';
       renderDeckBar('deckBar');
-      if (!game.assets.bg) {
-        const baseLoaded = await loadAllAssets([]);
-        Object.assign(game.assets, baseLoaded);
-      }
+      const deckLoaded = await loadAllAssets(rpg.data.deck || []);
+      Object.assign(game.assets, deckLoaded);
       await game.setMode({
         trainingMode: false,
         stageConfig: { id: bossId, name: status.bossName, waves: 1, hpMult: status.hpMult, bossChallengeTier: status.tier },
