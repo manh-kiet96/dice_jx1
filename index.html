@@ -796,6 +796,13 @@
       font-weight: 800;
       animation: equipLineSparkle 1.8s ease-in-out infinite;
     }
+    #viewArena.training-compact .arena-wrap {
+      max-height: 350px;
+      overflow: hidden;
+    }
+    #viewArena.training-compact #gameCanvas {
+      margin-top: -32%;
+    }
     .sparkle-inner {
       background: #121926;
       border-radius: 10px;
@@ -1595,6 +1602,7 @@
       document.getElementById('deckBar').style.display = (viewId === 'viewArena' && trainMode) ? 'none' : 'grid';
       document.getElementById('trainOverlayStats').style.display = (viewId === 'viewArena' && trainMode) ? 'block' : 'none';
       document.getElementById('arenaDpsOverlay').style.display = (viewId === 'viewArena' && !trainMode) ? 'block' : 'none';
+      document.getElementById('viewArena').classList.toggle('training-compact', viewId === 'viewArena' && trainMode);
 
       document.body.classList.toggle('in-arena', viewId === 'viewArena' && !trainMode);
       if (viewId === 'viewArena') {
@@ -1608,7 +1616,9 @@
       }
     }
 
+    let detailModalOpenedAt = 0;
     function showDetailModal(title, html, actions = [], theme = null, helpCallback = null) {
+      detailModalOpenedAt = performance.now();
       const box = document.querySelector('#detailModal .modal-box');
       if (theme) {
         box.style.borderColor = theme.border;
@@ -1638,6 +1648,7 @@
         }
         b.textContent = a.label;
         b.onclick = () => {
+          if (performance.now() - detailModalOpenedAt < 350) return;
           if (a.disabled) return;
           sound.playSfx('click', 0.35);
           a.onClick();
