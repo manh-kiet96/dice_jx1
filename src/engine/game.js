@@ -1917,6 +1917,7 @@ export class JX1DiceGame {
           elapsed: 0,
           duration: asset.mainCast.frames / asset.mainCast.fps,
           targetSize: t.mainCastSize || 60,
+          alpha: t.id === 'moc_skill_fly_a_m_phong_thu_c_co_t_class02' ? 0.55 : 1,
           loop: false,
           onHalf: (cx2, cy2) => {
             if (asset.mainCast2) {

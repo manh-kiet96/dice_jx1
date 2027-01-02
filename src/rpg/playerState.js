@@ -675,9 +675,21 @@ export class RPGStateManager {
       d.bossDaily = { date: todayStr(now), used: { 1: false, 2: false, 3: false } };
     }
     if (typeof d.tutorialSeen !== 'boolean') d.tutorialSeen = false;
+    if (typeof d.staminaPotions !== 'number') d.staminaPotions = 0;
     if (!d.skillBooks || typeof d.skillBooks !== 'object') d.skillBooks = {};
     if (!Array.isArray(d.mails)) {
       d.mails = [
+        {
+          id: 'mail_welcome_stamina',
+          type: 'welcome_gift',
+          title: 'Quà Tân Thủ: 50 Bình Thể Lực',
+          content: 'Chào mừng Hiệp khách gia nhập Dice JX! Ban điều hành gửi tặng 50 Bình Thể Lực (mỗi bình hồi +20 Thể Lực) để bạn thoải mái cày ải.',
+          silver: 0,
+          staminaPotions: 50,
+          isRead: false,
+          isClaimed: false,
+          createdAt: now
+        },
         {
           id: 'mail_welcome_wb',
           type: 'event_notice',
@@ -1283,8 +1295,30 @@ export class RPGStateManager {
     if (m.isClaimed) return { ok: false, msg: 'Đã nhận thưởng thư này rồi!' };
     m.isClaimed = true;
     if (m.silver > 0) this.data.silver += m.silver;
+    if (m.staminaPotions > 0) {
+      this.data.staminaPotions = (this.data.staminaPotions || 0) + m.staminaPotions;
+    }
     this.save();
-    return { ok: true, msg: m.silver > 0 ? `Đã nhận +${m.silver.toLocaleString('vi-VN')} lượng từ Hộp Thư!` : 'Đã đọc thư!' };
+    const parts = [];
+    if (m.silver > 0) parts.push(`+${m.silver.toLocaleString('vi-VN')} lượng`);
+    if (m.staminaPotions > 0) parts.push(`+${m.staminaPotions} Bình Thể Lực`);
+    return { ok: true, msg: parts.length ? `Đã nhận ${parts.join(' & ')} từ Hộp Thư!` : 'Đã đọc thư!' };
+  }
+
+  useStaminaPotions(count = 1) {
+    const qty = Math.max(1, Math.floor(Number(count) || 1));
+    const have = this.data?.staminaPotions || 0;
+    if (have < qty) return { ok: false, msg: `Không đủ Bình Thể Lực (hiện có ${have})!` };
+    this.syncStamina();
+    if (this.data.stamina >= STAMINA_MAX) {
+      return { ok: false, msg: `Thể lực đã đầy (${STAMINA_MAX}/${STAMINA_MAX})!` };
+    }
+    this.data.staminaPotions -= qty;
+    const before = this.data.stamina;
+    this.data.stamina = Math.min(STAMINA_MAX, this.data.stamina + qty * 20);
+    const gained = this.data.stamina - before;
+    this.save();
+    return { ok: true, msg: `Đã dùng ${qty} Bình Thể Lực (+${gained} Thể Lực)!`, gained };
   }
 
   sellEquipFromBag(uid) {
@@ -1302,14 +1336,45 @@ export class RPGStateManager {
     return { ok: true, msg: `Đã bán ${item.name} nhận +${gain.toLocaleString('vi-VN')} lượng!` };
   }
 
+  _vnqtSign(b64) {
+    const salt = 'DICE_JX1_VNQT_2027_SECRET_KEY';
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    const str = salt + '|' + b64;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(36) + '-' + h2.toString(36);
+  }
+
   exportSaveVNQT() {
     this.save();
-    return JSON.stringify({ format: 'vnqt_v1', exportedAt: Date.now(), profile: this.data }, null, 2);
+    const json = JSON.stringify({ format: 'vnqt_v2', exportedAt: Date.now(), profile: this.data });
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    return `VNQT2:${b64}:${this._vnqtSign(b64)}`;
   }
 
   importSaveVNQT(rawText) {
     try {
-      const parsed = JSON.parse(rawText);
+      const txt = String(rawText || '').trim();
+      if (!txt.startsWith('VNQT2:')) {
+        return { ok: false, msg: 'File .vnqt cũ hoặc không đúng định dạng mã hóa VNQT2!' };
+      }
+      const parts = txt.split(':');
+      if (parts.length !== 3) return { ok: false, msg: 'File .vnqt bị hỏng!' };
+      const [, b64, sig] = parts;
+      if (this._vnqtSign(b64) !== sig) {
+        return { ok: false, msg: 'File .vnqt đã bị chỉnh sửa hoặc không hợp lệ!' };
+      }
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
       const profile = parsed?.profile || parsed;
       if (!profile || !profile.created || !profile.deck) {
         return { ok: false, msg: 'File .vnqt không hợp lệ!' };

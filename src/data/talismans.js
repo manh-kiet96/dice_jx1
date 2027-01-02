@@ -1160,15 +1160,17 @@ export const TALISMANS = [
     "color": "#57f2ff",
     "glow": "rgba(87, 242, 255, 0.6)",
     "border": "#00bcd4",
-    "damage": 150,
-    "damageLv1": 150,
-    "damageLv20": 1800,
+    "damage": 260,
+    "damageLv1": 260,
+    "damageLv20": 2800,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
     "preCastSize": 38,
     "collisionSize": 62,
     "projectileSize": 48,
+    "slowPct": 0.25,
+    "slowDuration": 1.5,
     "icon": "./skill/thuy/skill_360do/Nhất_Dương_Chỉ_class01/icon_dice.webp",
     "iconGrid": {
       "cols": 1,
@@ -1303,10 +1305,11 @@ export const TALISMANS = [
       "src": "./skill/thuy/skill_fly/Phong_Sương_Toái_ảnh_class01/collision.png",
       "fps": 20
     },
-    "groundDuration": 3,
-    "dotDamage": 55,
-    "slowPct": 0.22,
-    "hitCount": 2
+    "groundDuration": 3.5,
+    "dotDamage": 95,
+    "slowPct": 0.35,
+    "slowDuration": 2.0,
+    "hitCount": 3
   },
   {
     "id": "hoa_skill_360do_bo_ng_huy_nh_lu_o_c_i_a_class_03",
@@ -1569,9 +1572,9 @@ export const TALISMANS = [
     "color": "#ff6e40",
     "glow": "rgba(255, 110, 64, 0.58)",
     "border": "#ff3d00",
-    "damage": 150,
-    "damageLv1": 150,
-    "damageLv20": 1800,
+    "damage": 240,
+    "damageLv1": 240,
+    "damageLv20": 2800,
     "cooldown": 2.1,
     "speed": 590,
     "castRange": 450,
@@ -1605,9 +1608,10 @@ export const TALISMANS = [
       "src": "./skill/hoa/skill_fly/Thôi_Sơn_Điền_Hải_class01/fly_main_cast03.png",
       "fps": 16
     },
-    "hitCount": 5,
+    "hitCount": 7,
     "groundBurnOnCast": true,
-    "groundBurnDuration": 4,
+    "groundBurnDuration": 4.5,
+    "burnDps": 220,
     "desc": "Giáng chưởng xuống mục tiêu rồi lưu lại hỏa diễm giữa đường 4s, đốt cháy liên tục kẻ địch đi qua."
   },
   {
@@ -1674,9 +1678,9 @@ export const TALISMANS = [
     "color": "#ffea00",
     "glow": "rgba(255, 234, 0, 0.55)",
     "border": "#ffd600",
-    "damage": 150,
-    "damageLv1": 150,
-    "damageLv20": 1800,
+    "damage": 280,
+    "damageLv1": 280,
+    "damageLv20": 3000,
     "cooldown": 0.95,
     "speed": 590,
     "castRange": 999,
@@ -1708,7 +1712,9 @@ export const TALISMANS = [
       "src": "./skill/tho/skill_360do/Nộ_Lôi_Chỉ_class01/collision.png",
       "fps": 20
     },
-    "hitCount": 2
+    "slowPct": 0.85,
+    "slowDuration": 0.9,
+    "hitCount": 3
   },
   {
     "id": "tho_skill_360do_va_n_kie_m_quy_to_ng_class03",

@@ -1074,7 +1074,7 @@
         </div>
         <div class="res-row" style="gap:8px;">
           <div class="res-plain" id="silverPlainBtn" title="Nhấn hoặc giữ để xem số lượng đầy đủ"><img src="./img/icon/res_bac.svg" style="width:16px;height:16px;" /><span id="silverVal">600 lượng</span></div>
-          <div class="res-plain" style="color:#86efac;" title="Thể lực (tốn 10/ải, hồi 5 thể lực mỗi 5 phút)">⚡ <span id="staminaVal">150/150</span></div>
+          <div class="res-plain" style="color:#86efac;" title="Thể lực (tốn 10/ải, hồi 5 thể lực mỗi 5 phút)"><img src="./img/icon/icon_theluc.svg" style="width:15px;height:15px;object-fit:contain;vertical-align:middle;" /> <span id="staminaVal">150/150</span></div>
           <button class="icon-btn" id="mailBtn" title="Hộp Thư &amp; Thông Báo" style="position:relative;">✉️<span id="mailUnreadBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;border-radius:999px;background:#ef4444;color:#fff;font-size:9px;font-weight:900;line-height:14px;text-align:center;padding:0 3px;"></span></button>
           <button class="icon-btn" id="glossaryBtn" title="Giải thích thuật ngữ">?</button>
           <button class="icon-btn" id="settingsBtn" title="Cấu hình & Phòng Tập"><img src="./img/icon/tab_cau_hinh.svg" style="width:16px;height:16px;" /></button>
@@ -2202,7 +2202,7 @@
                 <div class="muted" style="font-size:10px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                   <span>${st.waves} đợt</span>
                   <span style="display:inline-flex;align-items:center;gap:2px;"><img src="./img/icon/res_bac.svg" style="width:12px;height:12px;" />${fmtSilver(st.rewardSilver)}</span>
-                  <span>⚡ 10</span>
+                  <span><img src="./img/icon/icon_theluc.svg" style="width:13px;height:13px;object-fit:contain;vertical-align:middle;" /> 10</span>
                 </div>
               </div>
               <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
@@ -2539,6 +2539,8 @@
       return unit;
     }
 
+    let heroQuickBagFilter = 'all';
+    let bagEquipFilter = 'all';
     function renderHeroView() {
       const preview = document.getElementById('heroDeckPreview');
       preview.innerHTML = '';
@@ -2556,8 +2558,6 @@
       preview.appendChild(row1);
       preview.appendChild(row2);
 
-      let heroQuickBagFilter = 'all';
-      let bagEquipFilter = 'all';
       const EQUIP_FILTER_OPTS = [
         ['all', 'Tất cả'],
         ['kim', 'Kim'],
@@ -2765,10 +2765,68 @@
 
       const matGrid = document.getElementById('materialsGrid');
       matGrid.innerHTML = '';
+      const potionCount = rpg.data.staminaPotions || 0;
       const bookEntries = Object.entries(rpg.data.skillBooks || {}).filter(([, c]) => c > 0);
       const shardSkills = TALISMANS.filter(t => (rpg.data.skillShards[t.id] || 0) > 0);
-      if (bookEntries.length === 0 && shardSkills.length === 0) {
-        matGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:10px;">Chưa có Bí Kíp hoặc mảnh kỹ năng.</div>';
+      if (potionCount > 0) {
+        const pCard = document.createElement('div');
+        pCard.style.cssText = 'grid-column:1 / -1;padding:7px 8px;border:1px solid #22c55e;border-radius:8px;background:rgba(20,83,45,0.22);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;';
+        pCard.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="./img/icon/icon_theluc.svg" style="width:32px;height:32px;object-fit:contain;flex-shrink:0;" />
+            <div style="min-width:0;">
+              <div style="font-size:11.5px;font-weight:800;color:#86efac;">Bình Thể Lực (x${potionCount})</div>
+              <div style="font-size:10px;color:#cbd5e1;">Mỗi bình hồi +20 Thể Lực · Nhấn để sử dụng</div>
+            </div>
+          </div>
+          <button type="button" class="btn-rd primary" style="padding:5px 10px;font-size:10.5px;flex-shrink:0;">Dùng</button>
+        `;
+        pCard.onclick = () => {
+          const maxUse = Math.max(1, rpg.data.staminaPotions || 0);
+          const html = `
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <img src="./img/icon/icon_theluc.svg" style="width:42px;height:42px;object-fit:contain;" />
+              <div style="text-align:left;">
+                <div style="font-weight:800;color:#86efac;">Bình Thể Lực (Đang có: ${maxUse})</div>
+                <div style="font-size:11px;color:#cbd5e1;">Mỗi bình hồi <strong>+20 Thể Lực</strong> (Tối đa 150)</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button type="button" class="btn-rd" id="potQty1" style="flex:1;padding:6px;">1 bình</button>
+              <button type="button" class="btn-rd" id="potQty5" style="flex:1;padding:6px;">5 bình</button>
+              <button type="button" class="btn-rd" id="potQty10" style="flex:1;padding:6px;">10 bình</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11.5px;color:#cbd5e1;">Số lượng:</span>
+              <input id="potQtyInput" type="number" min="1" max="${maxUse}" value="1" style="flex:1;margin:0;padding:6px 8px;" />
+            </div>
+          `;
+          showDetailModal('Sử Dụng Bình Thể Lực', html, [{
+            label: 'Xác nhận sử dụng',
+            cls: 'primary',
+            onClick: () => {
+              const q = Number(document.getElementById('potQtyInput')?.value || 1);
+              const res = rpg.useStaminaPotions(q);
+              toast(res.msg);
+              if (res.ok) {
+                sound.playSfx('upgrade', 0.4);
+                document.getElementById('detailModal').classList.remove('show');
+                renderAllViews();
+              }
+            }
+          }]);
+          setTimeout(() => {
+            const inp = document.getElementById('potQtyInput');
+            if (!inp) return;
+            document.getElementById('potQty1')?.addEventListener('click', () => { inp.value = Math.min(maxUse, 1); });
+            document.getElementById('potQty5')?.addEventListener('click', () => { inp.value = Math.min(maxUse, 5); });
+            document.getElementById('potQty10')?.addEventListener('click', () => { inp.value = Math.min(maxUse, 10); });
+          }, 0);
+        };
+        matGrid.appendChild(pCard);
+      }
+      if (potionCount === 0 && bookEntries.length === 0 && shardSkills.length === 0) {
+        matGrid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:10px;">Chưa có Bí Kíp, Bình Thể Lực hoặc mảnh kỹ năng.</div>';
       } else {
         bookEntries.forEach(([tid, cnt]) => {
           const t = TALISMAN_MAP[tid];
@@ -3382,8 +3440,8 @@
           <div style="font-weight:800;font-size:12px;color:${m.isRead ? '#cbd5e1' : '#fbbf24'};">${m.isRead ? '' : '🔴 '}${m.title}</div>
           <div style="font-size:11px;color:#cbd5e1;margin:4px 0;line-height:1.45;">${m.content}</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;">
-            <span style="font-size:10.5px;color:#fde68a;">${m.silver > 0 ? `🎁 Đính kèm: +${m.silver.toLocaleString('vi-VN')} lượng` : 'Thông báo hệ thống'}</span>
-            <button type="button" class="btn-rd ${m.isClaimed ? '' : 'gold'}" ${m.isClaimed ? 'disabled' : ''} style="padding:4px 10px;font-size:10.5px;">${m.isClaimed ? 'Đã nhận' : (m.silver > 0 ? 'Nhận Thưởng' : 'Đã đọc')}</button>
+            <span style="font-size:10.5px;color:#fde68a;">${(m.silver > 0 || m.staminaPotions > 0) ? `🎁 Đính kèm: ${[m.silver > 0 ? `+${m.silver.toLocaleString('vi-VN')} lượng` : '', m.staminaPotions > 0 ? `+${m.staminaPotions} Bình Thể Lực` : ''].filter(Boolean).join(' · ')}` : 'Thông báo hệ thống'}</span>
+            <button type="button" class="btn-rd ${m.isClaimed ? '' : 'gold'}" ${m.isClaimed ? 'disabled' : ''} style="padding:4px 10px;font-size:10.5px;">${m.isClaimed ? 'Đã nhận' : ((m.silver > 0 || m.staminaPotions > 0) ? 'Nhận Thưởng' : 'Đã đọc')}</button>
           </div>
         `;
         const btn = card.querySelector('button');
