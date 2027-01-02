@@ -3785,12 +3785,12 @@
         if (bootText && msg) bootText.textContent = msg;
       };
 
-      // Tải trước toàn bộ icon kỹ năng + tài nguyên bản đồ + đội hình hiện tại trước khi mở giao diện
+      // Tải trước toàn bộ icon kỹ năng + tài nguyên bản đồ + đội hình hiện tại (có timeout an toàn 10s)
       try {
         setBootProgress(15, 'Đang tải biểu tượng 53 kỹ năng...');
         const iconUrls = [...new Set(TALISMANS.map(t => t.icon).filter(Boolean))];
         let doneIcons = 0;
-        await Promise.all(iconUrls.map(src => new Promise((res) => {
+        const preloadIcons = Promise.all(iconUrls.map(src => new Promise((res) => {
           const im = new Image();
           im.onload = im.onerror = () => {
             doneIcons++;
@@ -3799,25 +3799,35 @@
           };
           im.src = src.normalize('NFC');
         })));
+        const preloadTimeout = new Promise(res => setTimeout(res, 10000));
+        await Promise.race([preloadIcons, preloadTimeout]);
 
         setBootProgress(55, 'Đang tải bản đồ, quái vật & hiệu ứng đội hình...');
         const deckIds = (rpg.data?.deck || []).filter(Boolean);
-        const loaded = await loadAllAssets(deckIds);
-        Object.assign(game.assets, loaded);
-        game.invalidateMapCache?.();
+        const loaded = await Promise.race([loadAllAssets(deckIds), new Promise(res => setTimeout(() => res(null), 10000))]);
+        if (loaded) {
+          Object.assign(game.assets, loaded);
+          game.invalidateMapCache?.();
+        }
         setBootProgress(100, 'Hoàn tất!');
       } catch (err) {
         console.error('[BootPreload]', err);
+      } finally {
+        if (bootOverlay) {
+          bootOverlay.style.pointerEvents = 'none';
+          bootOverlay.style.opacity = '0';
+          setTimeout(() => { bootOverlay.style.display = 'none'; }, 260);
+        }
       }
 
-      if (!rpg.data) {
-        document.getElementById('createHeroModal').classList.add('show');
-      } else {
-        renderAllViews();
-      }
-      if (bootOverlay) {
-        bootOverlay.style.opacity = '0';
-        setTimeout(() => { bootOverlay.style.display = 'none'; }, 260);
+      try {
+        if (!rpg.data) {
+          document.getElementById('createHeroModal').classList.add('show');
+        } else {
+          renderAllViews();
+        }
+      } catch (err) {
+        console.error('[BootRender]', err);
       }
 
       setInterval(() => {
