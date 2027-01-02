@@ -702,6 +702,20 @@ export class RPGStateManager {
         }
       ];
     }
+    // Gửi trực tiếp quà tri ân cho toàn bộ người chơi (kể cả tài khoản đã tạo từ trước)
+    if (!d.mails.some(m => m.id === 'mail_gift_20270102')) {
+      d.mails.unshift({
+        id: 'mail_gift_20270102',
+        type: 'welcome_gift',
+        title: 'Quà Tri Ân: 50 Bình Thể Lực + 2 Vạn Lượng',
+        content: 'Cảm ơn Hiệp khách đã đồng hành cùng Dice JX! Ban điều hành gửi tặng trực tiếp 50 Bình Thể Lực (mỗi bình hồi +20 Thể Lực) và 20.000 lượng.',
+        silver: 20000,
+        staminaPotions: 50,
+        isRead: false,
+        isClaimed: false,
+        createdAt: now
+      });
+    }
     const equippedUidToSkill = {};
     for (const t of TALISMANS) {
       if (!d.skillEquipments[t.id]) {
