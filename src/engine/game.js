@@ -2293,9 +2293,19 @@ export class JX1DiceGame {
 
   _getEffectiveHp(e) {
     if (!e || e.isDummy) return e ? e.hp : 0;
-    const poisonRem = (e.poisonTimer > 0 && (e.poisonPool || 0) > 0)
-      ? (e.poisonPool * (1 + (e.poisonAmp || 0)))
-      : 0;
+    // Tính thời gian còn lại trước khi quái chạm cổng (trừ 0.6s đệm an toàn để không lọt cổng)
+    const effSpeed = Math.max(1, (e.speed || 0) * (1 - (e.slowPct || 0)));
+    const remainDist = Math.max(0, (this.totalPathLength || 0) - (e.dist || 0));
+    const safeTimeToExit = (this.totalPathLength > 0 && e.speed > 0)
+      ? Math.max(0, (remainDist / effSpeed) - 0.6)
+      : Infinity;
+    let poisonRem = 0;
+    if (e.poisonTimer > 0 && (e.poisonPool || 0) > 0) {
+      const poisonRatio = Number.isFinite(safeTimeToExit)
+        ? Math.min(1, safeTimeToExit / e.poisonTimer)
+        : 1;
+      poisonRem = e.poisonPool * (1 + (e.poisonAmp || 0)) * poisonRatio;
+    }
     let inFlightRaw = 0;
     for (let i = 0; i < this.projectiles.length; i++) {
       const p = this.projectiles[i];
