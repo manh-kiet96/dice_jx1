@@ -1794,7 +1794,7 @@
         unlockNotes.push({ lv: 20, text: `Cấp 20: 9 đường kiếm (mỗi kiếm còn 70% ST)` });
       } else {
         if (t.lv20Count && t.lv20Count > (t.lv10Count || 1)) unlockNotes.push({ lv: 20, text: `Cấp 20: Xuất ${t.lv20Count} ${projWord}` });
-        if (t.ring360OnLv20) unlockNotes.push({ lv: 20, text: `Cấp 20: Tối đa 20 luân & 70% ST` });
+        if (t.ring360OnLv20) unlockNotes.push({ lv: 20, text: `Cấp 20: Tối đa 10 luân & 75% ST` });
       }
       if (t.unlockLv20Fan) unlockNotes.push({ lv: 20, text: `Cấp 20: Xòe quạt tối đa` });
       const unlockHtml = unlockNotes.length
@@ -2916,7 +2916,7 @@
               <img src="./img/icon/bi_kip_cap2.webp" style="width:32px;height:32px;object-fit:contain;" />
               <div>
                 <div style="font-weight:800;color:#60a5fa;font-size:12px;">Bí Kíp: ${t?.name || entry.talismanId}</div>
-                <div class="muted" style="font-size:10px;">Nhấn để xem thông tin chiêu</div>
+                <div class="muted" style="font-size:10px;">${t?.role === 'cast' ? '⚔️ Kỹ năng Công' : '🛡️ Kỹ năng Hỗ Trợ'} · Nhấn để xem chiêu</div>
               </div>
             </div>
             <button class="btn-rd ${entry.sold ? '' : 'gold'}" ${entry.sold ? 'disabled' : ''}>${entry.sold ? 'Đã mua' : fmtSilver(entry.priceSilver)}</button>
@@ -3300,7 +3300,15 @@
         }
       });
       game.invalidateMapCache?.();
-      if (loadOv) loadOv.style.display = 'none';
+      if (loadOv) {
+        const txtEl = loadOv.querySelector('div:nth-of-type(2)');
+        for (let sec = 3; sec >= 1; sec--) {
+          if (txtEl) txtEl.textContent = `Chuẩn bị xuất trận... ${sec}`;
+          await new Promise(r => setTimeout(r, 1000));
+        }
+        if (txtEl) txtEl.textContent = 'Đang tải dữ liệu ải & hiệu ứng...';
+        loadOv.style.display = 'none';
+      }
       game.paused = false;
       maybeShowBattleTutorial();
     }
@@ -3380,7 +3388,15 @@
         }
       });
       game.invalidateMapCache?.();
-      if (loadOv) loadOv.style.display = 'none';
+      if (loadOv) {
+        const txtEl = loadOv.querySelector('div:nth-of-type(2)');
+        for (let sec = 3; sec >= 1; sec--) {
+          if (txtEl) txtEl.textContent = `Chuẩn bị xuất trận... ${sec}`;
+          await new Promise(r => setTimeout(r, 1000));
+        }
+        if (txtEl) txtEl.textContent = 'Đang tải dữ liệu ải & hiệu ứng...';
+        loadOv.style.display = 'none';
+      }
       game.paused = false;
     }
 

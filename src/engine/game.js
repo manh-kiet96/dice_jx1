@@ -339,7 +339,7 @@ export class JX1DiceGame {
     this.bossTimer = 30;
     this._bossChallengeSpawned = true;
     const stageMult = this.stageConfig?.hpMult || 1.0;
-    const bossHp = 38000 * stageMult;
+    const bossHp = 120000 * stageMult;
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const bossArmor = Math.min(0.55, 0.15 + (this.bossChallengeTier - 1) * 0.12);
     this.enemies = [{
@@ -571,7 +571,7 @@ export class JX1DiceGame {
   _spawnEnemy(isBoss = false) {
     const stageMult = this.stageConfig?.hpMult || 1.0;
     const scale = (1 + (this.wave - 1) * 0.42) * stageMult;
-    const baseHp = isBoss ? 38000 * scale : (2600 + this.enemiesSpawnedInWave * 260) * scale;
+    const baseHp = isBoss ? 75000 * scale : (2600 + this.enemiesSpawnedInWave * 260) * scale;
     const speed = isBoss ? 34 : 54 + Math.min(22, this.wave * 2);
     const element = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
     const pos = this.getPointAtDistance(0);
@@ -1852,7 +1852,7 @@ export class JX1DiceGame {
         targetId: target.id,
         x: target.x,
         y: target.y,
-        aoeRadius: lv >= 20 ? 40 : 28,
+        aoeRadius: lv >= 20 ? 52 : 38,
         elapsed: 0,
         life: Math.max(latchDur, ticks * dotInterval),
         dotInterval,

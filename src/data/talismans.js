@@ -2316,9 +2316,9 @@ export const TALISMANS = [
       "src": "./skill/skill_buff/buff_team/Tĩnh_Tâm_Quyết_buff/cast_buff_team.png",
       "fps": 18
     },
-    "buffSpGain": 40,
+    "buffSpGain": 5,
     "buffSpeedPct": 0.18,
-    "desc": "Tăng tốc độ hồi chiêu (-22% hồi chiêu), +40 SP & +18% Tốc đánh cho 4 ô cạnh.",
+    "desc": "Tăng tốc độ hồi chiêu (-22% hồi chiêu), +5 SP & +18% Tốc đánh cho 4 ô cạnh.",
     "hitCount": 0,
     "buffCdrPct": 0.22
   },
