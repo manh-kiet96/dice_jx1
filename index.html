@@ -788,6 +788,14 @@
       box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
       border-color: #fde047 !important;
     }
+    @keyframes equipLineSparkle {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+    }
+    .equip-line-sparkle {
+      font-weight: 800;
+      animation: equipLineSparkle 1.8s ease-in-out infinite;
+    }
     .sparkle-inner {
       background: #121926;
       border-radius: 10px;
@@ -1956,7 +1964,7 @@
           const txt = `${ln.label}: +${ln.value}${ln.unit} <span style="color:#94a3b8;font-size:10.5px;">(max ${maxV}${ln.unit})</span>`;
           if (!ln.hidden) return `<div class="jx1-tip-blue">• ${txt}</div>`;
           return isUnlocked
-            ? `<div class="jx1-tip-gold">✦ ${txt} (Đã kích)</div>`
+            ? `<div class="equip-line-sparkle" style="color:${theme.color};text-shadow:0 0 8px ${theme.color}, 0 0 14px ${theme.border};">✦ ${txt} (Đã kích)</div>`
             : `<div style="color:#64748b;font-size:12px;">• ${txt} (Cần ${ln.reqParts}/5 Ngũ Hành)</div>`;
         }).join('');
       } else {
@@ -2322,6 +2330,8 @@
         const onUp = (ev) => {
           cleanup();
           if (!dragging) {
+            ev.preventDefault?.();
+            ev.stopPropagation?.();
             if (onTap) onTap();
             return;
           }

@@ -1314,7 +1314,12 @@ export class RPGStateManager {
       if (!profile || !profile.created || !profile.deck) {
         return { ok: false, msg: 'File .vnqt không hợp lệ!' };
       }
+      // Giữ nguyên Cửa Hàng hiện tại trên máy nếu chưa hết 20 phút, tránh spam save/import để đổi đồ bán
+      const prevShop = this.data?.shopPersonal;
       this.data = profile;
+      if (prevShop && Array.isArray(prevShop.items) && prevShop.resetAt > Date.now()) {
+        this.data.shopPersonal = prevShop;
+      }
       this._ensureDefaults();
       this.save();
       return { ok: true, msg: `Đã nhập dữ liệu nhân vật ${this.data.name}!` };
